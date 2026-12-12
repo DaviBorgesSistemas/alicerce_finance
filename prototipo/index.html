@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alicerce · Finanças da família</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><path d="M4 27h24" /><path d="M6 27v-6h20v6" /><path d="M10 21v-6h12v6" /><path d="M14 15V9h4v6" /></svg>
+        </span>
+        <span class="brand-name">Alicerce</span>
+      </div>
+      <nav class="nav" id="nav"></nav>
+      <div class="nav-footer" id="nav-footer"></div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <button class="icon-btn menu-toggle" id="menu-toggle" aria-label="Abrir menu"></button>
+        <h1 class="page-title" id="page-title"></h1>
+        <div class="topbar-actions">
+          <button class="icon-btn" id="btn-notif" aria-label="Alertas"></button>
+          <div class="user-menu">
+            <button class="user-chip" id="user-chip">
+              <span class="avatar" id="user-avatar"></span>
+              <span id="user-name"></span>
+              <span class="chev"></span>
+            </button>
+            <div class="dropdown" id="user-dropdown" hidden></div>
+          </div>
+        </div>
+      </header>
+      <main class="content" id="view"></main>
+    </div>
+  </div>
+
+  <div class="modal-root" id="modal-root"></div>
+  <div class="toast-root" id="toast-root"></div>
+
+  <script src="js/icons.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/pages/home.js"></script>
+  <script src="js/pages/lancamentos.js"></script>
+  <script src="js/pages/plano.js"></script>
+  <script src="js/pages/futuro.js"></script>
+  <script src="js/pages/patrimonio.js"></script>
+  <script src="js/pages/investimentos.js"></script>
+  <script src="js/pages/protecao.js"></script>
+  <script src="js/pages/contas.js"></script>
+  <script src="js/pages/categorias.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
