@@ -21,8 +21,8 @@ window.PAGES = window.PAGES || {};
       const msgIcon = { good: ['check', 'var(--blue)'], warn: ['alert', 'var(--amber)'], bad: ['alert', 'var(--neg)'] };
 
       view.innerHTML = `
+        <div class="home-hero">${UI.gauge(sc.total)}</div>
         <div class="card">
-          <div class="home-hero">${UI.gauge(sc.total)}</div>
           <div class="pillar-tabs seg" role="tablist">
             ${PILLARS.map((x) => `<button role="tab" class="${x.key === active ? 'active' : ''} ${sc[x.key].msgs.some((m) => m.level !== 'good') ? 'flag' : ''}" data-p="${x.key}"><span class="dot" style="background:${x.color}"></span>${x.label}</button>`).join('')}
           </div>

@@ -2,19 +2,19 @@
 (function () {
   /** Classificações (grupos). kind: income | expense | neutral | invest */
   const GROUPS = [
-    { id: 'renda', name: 'Renda', color: '#8cc63f', kind: 'income' },
-    { id: 'obrig', name: 'Despesas obrigatórias', color: '#1f6150', kind: 'expense' },
-    { id: 'naoobrig', name: 'Despesas não obrigatórias', color: '#e2833a', kind: 'expense' },
-    { id: 'dizimo', name: 'Dízimo e ofertas', color: '#9a7b5a', kind: 'expense' },
-    { id: 'empresa', name: 'Empresa e autônomo', color: '#5b63c9', kind: 'expense' },
-    { id: 'financ', name: 'Financiamentos', color: '#e2ad16', kind: 'expense' },
-    { id: 'dividas', name: 'Dívidas', color: '#c2577a', kind: 'expense' },
-    { id: 'projetos', name: 'Projetos', color: '#5aa469', kind: 'expense' },
-    { id: 'invest', name: 'Investimentos', color: '#2a9d8f', kind: 'invest' },
-    { id: 'neutra', name: 'Classificação neutra', color: '#9aa39e', kind: 'neutral' }
+    { id: 'renda', name: 'Renda', color: '#3aa76d', kind: 'income' },
+    { id: 'obrig', name: 'Despesas obrigatórias', color: '#2f6aa3', kind: 'expense' },
+    { id: 'naoobrig', name: 'Despesas não obrigatórias', color: '#c25a1e', kind: 'expense' },
+    { id: 'dizimo', name: 'Dízimo e ofertas', color: '#8a6d4f', kind: 'expense' },
+    { id: 'empresa', name: 'Empresa e autônomo', color: '#4b2d8f', kind: 'expense' },
+    { id: 'financ', name: 'Financiamentos', color: '#e0a526', kind: 'expense' },
+    { id: 'dividas', name: 'Dívidas', color: '#b03a5b', kind: 'expense' },
+    { id: 'projetos', name: 'Projetos', color: '#7aa84a', kind: 'expense' },
+    { id: 'invest', name: 'Investimentos', color: '#2a9d9a', kind: 'invest' },
+    { id: 'neutra', name: 'Classificação neutra', color: '#9a9a9a', kind: 'neutral' }
   ];
   // Cores do tema anterior: usadas para atualizar dados já salvos no navegador
-  const LEGACY_GROUP_COLORS = { renda: '#2f9e6e', obrig: '#3d74c0', naoobrig: '#d06a2a', dizimo: '#8a6d4f', empresa: '#6a4cc0', financ: '#d9a61c', dividas: '#b0609a', projetos: '#7f9a2e', invest: '#25939a', neutra: '#8b918e' };
+  const LEGACY_GROUP_COLORS = [{ renda: '#2f9e6e', obrig: '#3d74c0', naoobrig: '#d06a2a', dizimo: '#8a6d4f', empresa: '#6a4cc0', financ: '#d9a61c', dividas: '#b0609a', projetos: '#7f9a2e', invest: '#25939a', neutra: '#8b918e' }, { renda: '#8cc63f', obrig: '#1f6150', naoobrig: '#e2833a', dizimo: '#9a7b5a', empresa: '#5b63c9', financ: '#e2ad16', dividas: '#c2577a', projetos: '#5aa469', invest: '#2a9d8f', neutra: '#9aa39e' }];
 
   const c = (id, group, name, icon, desc) => ({ id, group, name, icon, desc: desc || '' });
 

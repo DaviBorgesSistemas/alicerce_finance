@@ -17,14 +17,14 @@ window.PAGES = window.PAGES || {};
   function goalBar(label, sub, value, target, color) {
     const pct = target > 0 ? value / target : (value > 0 ? 1 : 0);
     return `<div class="goal-bar">
-      <span class="top-v">${U.money(target)}</span>
-      <div class="track"><div class="fill" style="height:${U.clamp(pct, 0, 1) * 100}%;--c:${color}"></div><span class="pct">${U.pct(Math.min(pct, 9.99), 0)}</span></div>
-      <small>${label}${sub ? `<br>(${sub})` : ''}</small>
+      <div class="gb-head"><span>${label}${sub ? ` <small>${sub}</small>` : ''}</span><span class="top-v num">${U.money(value)} <small>de ${U.money(target)}</small></span></div>
+      <div class="track"><div class="fill" style="width:${U.clamp(pct, 0, 1) * 100}%;--c:${color}"></div></div>
+      <span class="pct">${U.pct(Math.min(pct, 9.99), 0)} alocado</span>
     </div>`;
   }
 
   PAGES.investimentos = {
-    render(view) {
+    render(view, params, fresh) {
       const s = S.state;
       const total = S.totalInvestments();
       const free = S.allocatedTo('livre');
@@ -39,8 +39,8 @@ window.PAGES = window.PAGES || {};
       view.innerHTML = `
         <div class="grid grid-main-side" style="align-items:center;margin-bottom:18px">
           <div class="kpis">
-            <div class="kpi"><small>Investimentos totais</small><div class="v">${U.money(total)}</div></div>
-            <div class="kpi"><small>Meta de investimento mensal</small><div class="v">${U.money(s.investGoal)}</div><button class="link-btn muted" data-act="goal" style="font-size:12.5px">${s.investGoal ? 'Alterar meta' : 'Definir meta'}</button></div>
+            <div class="kpi"><small>Investimentos totais</small><div class="v">${UI.amt(total)}</div></div>
+            <div class="kpi"><small>Meta de investimento mensal</small><div class="v">${UI.amt(s.investGoal)}</div><button class="link-btn muted" data-act="goal" style="font-size:12.5px">${s.investGoal ? 'Alterar meta' : 'Definir meta'}</button></div>
           </div>
           <div class="callout feature">
             <span class="bubble" style="--c:var(--pos)">${icon('moneyBag')}</span>
@@ -97,6 +97,7 @@ window.PAGES = window.PAGES || {};
         const tr = b.closest('[data-inv]');
         if (b.dataset.act === 'new') invForm(null);
         if (b.dataset.act === 'edit') invForm(S.state.investments.find((i) => i.id === tr.dataset.inv));
+        if (b.dataset.act === 'move') moveForm(S.state.investments.find((i) => i.id === tr.dataset.inv));
         if (b.dataset.act === 'goal') UI.formModal({
           title: 'Meta de investimento mensal', size: 'sm',
           fields: [{ name: 'v', label: 'Quanto investir por mês?', type: 'money', value: s.investGoal, hint: 'Sugestão do plano de aposentadoria: ' + U.money(sim.requiredPMT) }],
@@ -109,8 +110,46 @@ window.PAGES = window.PAGES || {};
           inv.goal = e.target.value; S.save();
         }
       };
+      if (fresh && params && params.new) invForm(null);
     }
   };
+
+  /** Aporte ou resgate: atualiza o saldo do ativo e, se quiser, lança no extrato e na conta */
+  function moveForm(inv) {
+    const acc = S.account(inv.accountId);
+    UI.formModal({
+      title: 'Movimentar · ' + inv.product, size: 'sm',
+      fields: [
+        { name: 'kind', label: 'Tipo', type: 'select', value: 'aporte', half: true, options: [{ value: 'aporte', label: 'Aporte (aplicar)' }, { value: 'resgate', label: 'Resgate (retirar)' }, { value: 'rend', label: 'Atualizar rendimento' }] },
+        { name: 'date', label: 'Data', type: 'date', value: S.TODAY, half: true, required: true },
+        { name: 'amount', label: 'Valor', type: 'money', value: 0, hint: 'Saldo atual do ativo: ' + U.money(inv.balance) + '. Em "Atualizar rendimento", informe o novo saldo total.' },
+        { name: 'account', label: 'Conta de origem / destino', type: 'select', value: inv.accountId, options: S.state.accounts.map((a) => ({ value: a.id, label: a.bank + ' – ' + a.owner + ' (' + U.money(a.checking) + ')' })) },
+        { name: 'register', label: 'Lançar no extrato e ajustar o saldo da conta', type: 'checkbox', value: true }
+      ],
+      submitText: 'Registrar',
+      onSubmit(v) {
+        if (!v.amount) { UI.toast('Informe o valor', 'err'); return false; }
+        if (v.kind === 'rend') {
+          const diff = v.amount - inv.balance;
+          inv.balance = v.amount;
+          if (acc) acc.updatedAt = S.TODAY;
+          S.save(); UI.toast('Saldo atualizado (' + U.signed(diff) + ')');
+          return;
+        }
+        if (v.kind === 'resgate' && v.amount > inv.balance + 0.005) { UI.toast('O resgate é maior que o saldo do ativo', 'err'); return false; }
+        const sign = v.kind === 'aporte' ? 1 : -1;
+        inv.balance = Math.round((inv.balance + sign * v.amount) * 100) / 100;
+        const a = S.account(v.account);
+        if (v.register && a) {
+          S.state.transactions.push({ id: U.uid(), date: v.date, categoryId: v.kind === 'aporte' ? 'aplicacao' : 'resgate', merchant: acc ? acc.bank : '', description: (v.kind === 'aporte' ? 'Aplicação · ' : 'Resgate · ') + inv.product, payment: a.id, tag: '', amount: -sign * v.amount });
+          a.checking = Math.round((a.checking - sign * v.amount) * 100) / 100;
+          a.updatedAt = S.TODAY;
+        }
+        if (acc) acc.updatedAt = S.TODAY;
+        S.save(); UI.toast(v.kind === 'aporte' ? 'Aporte registrado' : 'Resgate registrado');
+      }
+    });
+  }
 
   function table(total) {
     const list = S.state.investments.slice().sort((a, b) => b.balance - a.balance);
@@ -125,7 +164,7 @@ window.PAGES = window.PAGES || {};
           <td class="r num">${U.money(i.balance)}</td>
           <td class="r num">${U.pct(total ? i.balance / total : 0, 2)}</td>
           <td><select class="input" style="height:32px;width:auto;font-size:13px" data-goal-select>${GOALS.map((g) => `<option value="${g.id}" ${i.goal === g.id ? 'selected' : ''}>${g.label}</option>`).join('')}</select></td>
-          <td><div class="row-actions"><button class="icon-btn" data-act="edit" aria-label="Editar">${icon('edit')}</button></div></td>
+          <td><div class="row-actions" style="opacity:1"><button class="btn btn-outline btn-sm" data-act="move" title="Registrar aporte ou resgate">${icon('swap')} Movimentar</button><button class="icon-btn" data-act="edit" aria-label="Editar">${icon('edit')}</button></div></td>
         </tr>`; }).join('')}</tbody></table></div></div>`;
   }
 

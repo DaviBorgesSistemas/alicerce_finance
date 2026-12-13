@@ -92,18 +92,18 @@
 
   /** Velocímetro semicircular com 5 faixas */
   function gauge(score) {
-    const cx = 160, cy = 160, r = 130, w = 22;
+    const cx = 160, cy = 160, r = 130, w = 16;
     const bands = [['var(--neg)', 0, 25], ['var(--orange)', 25, 45], ['var(--amber)', 45, 65], ['var(--pos)', 65, 85], ['var(--blue)', 85, 100]];
     const pt = (v, rad) => { const a = Math.PI * (1 - v / 100); return [cx + rad * Math.cos(a), cy - rad * Math.sin(a)]; };
     const arcs = bands.map(([col, a, b]) => {
-      const [x1, y1] = pt(a + 0.6, r), [x2, y2] = pt(b - 0.6, r);
+      const [x1, y1] = pt(a + 1.2, r), [x2, y2] = pt(b - 1.2, r);
       return `<path d="M${x1} ${y1} A${r} ${r} 0 0 1 ${x2} ${y2}" stroke="${col}" stroke-width="${w}" fill="none" stroke-linecap="butt"/>`;
     }).join('');
     const [nx, ny] = pt(score, r);
     const z = S.zone(score);
     return `<svg class="gauge" viewBox="0 0 320 190" role="img" aria-label="Nota ${score} de 100, ${z.label}">
       ${arcs}
-      <circle cx="${nx}" cy="${ny}" r="13" fill="var(--surface)" stroke="var(--ink)" stroke-width="3"/>
+      <circle cx="${nx}" cy="${ny}" r="9" fill="#fff" stroke="rgba(0,0,0,.12)" stroke-width="1"/>
       <text x="160" y="140" text-anchor="middle" class="gauge-num">${score}</text>
       <text x="160" y="176" text-anchor="middle" class="gauge-label">${z.label}</text>
     </svg>`;

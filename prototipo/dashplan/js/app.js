@@ -1,14 +1,14 @@
 /* Roteador, navegação e menu do usuário */
 (function () {
   const NAV = [
-    { key: 'home', label: 'Início', icon: 'home', title: () => saudacao() },
-    { key: 'lancamentos', label: 'Lançamentos', icon: 'arrows', title: 'Lançamentos' },
-    { key: 'plano', label: 'Plano', icon: 'target', title: 'Plano de gastos' },
-    { key: 'futuro', label: 'Futuro', icon: 'umbrella', title: 'Futuro' },
-    { key: 'patrimonio', label: 'Patrimônio', icon: 'bank', title: 'Patrimônio' },
-    { key: 'investimentos', label: 'Investimentos', icon: 'bars', title: 'Investimentos' },
-    { key: 'protecao', label: 'Proteção', icon: 'shield', title: 'Proteção' },
-    { key: 'contas', label: 'Contas e cartões', icon: 'wallet', title: 'Contas e cartões' }
+    { key: 'home', label: 'Home', icon: 'home', title: () => saudacao() },
+    { key: 'lancamentos', label: 'Lançamentos', icon: 'arrows', title: 'Meus Lançamentos' },
+    { key: 'plano', label: 'Plano', icon: 'target', title: 'Meu Plano' },
+    { key: 'futuro', label: 'Futuro', icon: 'umbrella', title: 'Meu Futuro' },
+    { key: 'patrimonio', label: 'Patrimônio', icon: 'bank', title: 'Meu Patrimônio' },
+    { key: 'investimentos', label: 'Investimentos', icon: 'bars', title: 'Meus Investimentos' },
+    { key: 'protecao', label: 'Proteção', icon: 'shield', title: 'Minha Proteção' },
+    { key: 'contas', label: 'Contas', icon: 'wallet', title: 'Minhas Contas' }
   ];
   const EXTRA = [{ key: 'categorias', label: 'Categorias', icon: 'tags', title: 'Categorias' }];
 
@@ -43,12 +43,12 @@
   }
 
   function renderShell() {
-    document.getElementById('nav').innerHTML = '<div class="nav-label">Menu</div>' + NAV.map((n) => `<a href="#/${n.key}" data-key="${n.key}">${icon(n.icon)}<span>${n.label}</span></a>`).join('');
+    document.getElementById('nav').innerHTML = NAV.map((n) => `<a href="#/${n.key}" data-key="${n.key}">${icon(n.icon)}<span>${n.label}</span></a>`).join('');
     document.getElementById('nav-footer').innerHTML = `
-      <div class="nav-label">Geral</div>
       ${EXTRA.map((n) => `<a href="#/${n.key}" data-key="${n.key}">${icon(n.icon)}<span>${n.label}</span></a>`).join('')}`;
     document.getElementById('menu-toggle').innerHTML = icon('menu');
-    document.getElementById('user-avatar').textContent = S.state.profile.user.slice(0, 1).toUpperCase();
+    document.getElementById('btn-news').innerHTML = icon('calendar');
+    document.getElementById('user-avatar').innerHTML = icon('user');
     document.getElementById('user-name').textContent = S.state.profile.user;
     document.querySelector('.user-chip .chev').innerHTML = icon('chevD');
     updateBell();

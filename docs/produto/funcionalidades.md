@@ -1,0 +1,247 @@
+# Inventário de funcionalidades
+
+Lista de tudo o que existe hoje nas três fontes do projeto, para servir de base ao escopo do app.
+
+| Sigla | Fonte | Onde está |
+|---|---|---|
+| **P** | Protótipo navegável do Alicerce | [`prototipo/`](../../prototipo/) |
+| **R** | App de planejamento usado hoje pela família (capturas de tela) | [`referencia/other app/`](../../referencia/other%20app/) |
+| **X** | Planilha `Financeiro 2026.xlsx` | [`referencia/`](../../referencia/) |
+| **D** | Dashboards de inspiração visual (dois mockups) | [`referencia/*.jpg`](../../referencia/) |
+
+**Situação** de cada item:
+- **Protótipo**: já implementado no protótipo.
+- **Lacuna**: aparece em R ou X, mas não no protótipo.
+- **A confirmar**: aparece em R, mas a tela não mostra o que o recurso faz.
+- **Ideia**: só aparece nos dashboards de inspiração (D). É opcional.
+
+Os IDs (`LAN-01`, `PLA-03`…) servem para citar o item no roadmap e nas tarefas.
+
+---
+
+## 1. Estrutura geral e navegação (GER)
+
+| ID | Funcionalidade | Detalhes | Fontes | Situação |
+|---|---|---|---|---|
+| GER-01 | Menu lateral | Início, Lançamentos, Plano, Futuro, Patrimônio, Investimentos, Proteção, Contas e cartões. Em "Geral": Categorias | P, R | Protótipo |
+| GER-02 | Saudação no Início | "Bom dia / Boa tarde / Boa noite, {nome da família}!", conforme a hora | P, R | Protótipo |
+| GER-03 | Sino de alertas | Mostra um ponto quando há lançamentos sem categoria no mês atual. O clique abre Lançamentos já filtrado | P, R | Protótipo |
+| GER-04 | Menu do usuário | Avatar com a inicial, nome da família e nº de membros. Opções: perfil da família, exportar backup, importar backup, restaurar dados de exemplo | P, R | Protótipo |
+| GER-05 | Segundo ícone no cabeçalho | Ícone ao lado do sino no app de referência (parece novidades ou tutoriais) | R | A confirmar |
+| GER-06 | Dicas de primeiro uso | Balões explicativos, ex.: "Acompanhe a distribuição dos lançamentos por categorias aqui" | R | Lacuna |
+| GER-07 | Componentes base | Modal (fecha com Esc ou clique fora), diálogo de confirmação, toast de sucesso/erro, estado vazio com ação, máscara de moeda (R$ 1.234,56) | P | Protótipo |
+| GER-08 | Layout responsivo | Menu lateral recolhível (botão hambúrguer) em telas pequenas | P | Protótipo |
+| GER-09 | Título da janela por tela | "{Tela} · Alicerce" | P | Protótipo |
+
+## 2. Perfil e família (FAM)
+
+| ID | Funcionalidade | Detalhes | Fontes | Situação |
+|---|---|---|---|---|
+| FAM-01 | Perfil da família | Nome usado na saudação, nome do usuário, idade | P | Protótipo |
+| FAM-02 | Titulares | Lista de adultos (ex.: Ana, Davi). Usados em contas, cartões, bens, apólices e proteção | P, R | Protótipo |
+| FAM-03 | Dependentes | Lista de pessoas sem login (ex.: Elisa) | P | Protótipo |
+| FAM-04 | Idade sincronizada | A idade do perfil atualiza a idade atual do simulador de aposentadoria | P | Protótipo |
+| FAM-05 | Renda por pessoa | A planilha separa "Renda 1" e "Renda 2" (cada cônjuge) e lista as fontes de cada um: salário, vale-alimentação, auxílio-creche, 13º | X | Lacuna (o protótipo tem só as categorias "Renda" e "Renda cônjuge") |
+
+## 3. Início: saúde financeira (SAU)
+
+| ID | Funcionalidade | Detalhes | Fontes | Situação |
+|---|---|---|---|---|
+| SAU-01 | Nota geral 0–100 | Velocímetro semicircular com 5 faixas. Nota = média dos 4 pilares | P, R | Protótipo |
+| SAU-02 | Faixas da nota | 0–24 *Na contramão!* · 25–44 *Desvio de rota!* · 45–64 *Zona de atenção* · 65–84 *No caminho certo* · 85–100 *A todo vapor!* | P, R | Protótipo |
+| SAU-03 | Abas dos 4 pilares | Organização financeira, Meu patrimônio, Liberdade financeira, Gestão de ativos. Um ponto vermelho marca o pilar com alerta | P, R | Protótipo |
+| SAU-04 | Nota por pilar | Anel "N de 100" com o rótulo da faixa | P, R | Protótipo |
+| SAU-05 | Mensagens com ação | Cada pilar lista mensagens (bom / atenção / ruim) com um link de ação ("Ajustar plano", "Categorizar", "Ver futuro"…) | P, R | Protótipo |
+| SAU-06 | Pilar Organização | 70% pelo gasto ÷ renda do plano (100 até 80%, 0 a partir de 140%) e 30% pelo peso de dívidas e financiamentos nas despesas (100 até 10%, 0 a partir de 35%). Também avisa sobre lançamentos sem categoria no mês | P, R | Protótipo |
+| SAU-07 | Pilar Patrimônio | 50% pela razão dívidas ÷ ativos (0 a 50%) e 50% pela fatia dos ativos que gera renda (investimentos ÷ ativos) | P, R | Protótipo |
+| SAU-08 | Pilar Liberdade | Patrimônio projetado na aposentadoria ÷ patrimônio necessário. Mostra o aporte mensal que falta | P, R | Protótipo |
+| SAU-09 | Pilar Gestão de ativos | 60% pela reserva de emergência alocada ÷ meta e 40% pelo valor alocado ÷ necessário dos projetos de curto prazo (até 24 meses) | P, R | Protótipo |
+| SAU-10 | Mensagem de projetos × poupança | "Vocês pouparão mais do que os projetos consumirão nos próximos 6 anos" | R | Lacuna |
+| SAU-11 | Ação "Falar com planejador" | Botão nas mensagens de alerta para contatar um consultor | R | Lacuna (depende do perfil "Planejador", previsto para o futuro) |
+| SAU-12 | Cartões rápidos | Entradas e saídas do mês, saldo nas contas, total investido | P | Protótipo |
+
+## 4. Lançamentos (LAN)
+
+| ID | Funcionalidade | Detalhes | Fontes | Situação |
+|---|---|---|---|---|
+| LAN-01 | Indicadores do mês | Entradas, saídas e saldo disponível nas contas. A classificação neutra não entra na conta | P, R, X | Protótipo |
+| LAN-02 | Meta de investimento no topo | Barra "Investido no mês: X de Y" ou o convite "Criar meta" | P, R | Protótipo |
+| LAN-03 | Navegação por mês | Setas ‹ › com "Outubro de 2026". A seleção é limpa ao trocar de mês | P, R, X (uma aba por mês) | Protótipo |
+| LAN-04 | Tabela | Colunas: seleção, categoria (ícone), data, estabelecimento, descrição, meio de pagamento, tag, valor (verde/vermelho com sinal) e ações | P, R, X | Protótipo |
+| LAN-05 | Ordenação | Por categoria, data, estabelecimento ou valor (clique alterna crescente/decrescente) | P, R | Protótipo |
+| LAN-06 | Filtros | Busca (estabelecimento, descrição, tag, categoria), classificação, meio de pagamento, tipo (entradas/saídas) e "sem categoria". Botão Limpar | P, R | Protótipo |
+| LAN-07 | Aviso de sem categoria | "N lançamentos sem categoria em outubro" com o atalho Filtrar / Ver todos | P, R | Protótipo |
+| LAN-08 | Seleção em massa | Selecionar todos ou um a um. Ações: categorizar, adicionar tag, excluir | P, R | Protótipo |
+| LAN-09 | Categoria inline | Clicar no ícone da linha abre o seletor de categoria | P, R | Protótipo |
+| LAN-10 | Aplicar aos semelhantes | Ao categorizar, oferece aplicar a mesma categoria aos outros sem categoria com o mesmo estabelecimento (ou a mesma descrição, exceto PIX/transferência) | P | Protótipo |
+| LAN-11 | Tag | Uma tag livre por lançamento (ex.: Férias, 13º). Botão "+" na linha | P, R, X | Protótipo |
+| LAN-12 | Novo / editar lançamento | Saída/entrada, valor, data, categoria, estabelecimento, descrição, meio de pagamento, tag. Escolher a categoria ajusta o tipo (renda → entrada; despesa ou investimento → saída) | P | Protótipo |
+| LAN-13 | Repetir / parcelar | Ao criar: repetir 2, 3, 4, 5, 6, 10 ou 12 vezes por mês. Cria um lançamento por mês com "(1/n)" na descrição e ajusta o dia ao fim do mês | P | Protótipo |
+| LAN-14 | Excluir | Pela linha, pelo formulário ou em massa, sempre com confirmação | P | Protótipo |
+| LAN-15 | Rodapé da tabela | Quantidade de lançamentos e total exibido | P | Protótipo |
+| LAN-16 | Distribuição das saídas | Rosca por categoria ou por classificação, com valor e %. Ignora entradas e neutras. Categorias da mesma classificação variam o tom da cor | P, R | Protótipo |
+| LAN-17 | Importar extrato CSV | Detecta o separador (`,` ou `;`), datas `dd/mm/aaaa` ou `aaaa-mm-dd` e valor; pede a conta ou o cartão; mostra uma prévia (quantidade e período) | P | Protótipo |
+| LAN-18 | Categorização automática na importação | Usa a categoria de um lançamento anterior com a mesma descrição | P | Protótipo |
+| LAN-19 | Engrenagem na barra de Lançamentos | Ícone de configurações ao lado de distribuição e filtro | R | A confirmar |
+| LAN-20 | Subcategoria no lançamento | Cada lançamento tem classificação → categoria → subcategoria (listas encadeadas na planilha) | X | Lacuna (no protótipo a subcategoria é só texto descritivo da categoria) |
+| LAN-21 | Forma de pagamento | A planilha registra a forma (ex.: "pix"), além da conta ou cartão | X | Lacuna |
+| LAN-22 | Resumo por classificação no mês | Soma das saídas por classificação e "seguindo metas" (meta − gasto) | X | Lacuna (parcialmente coberto pelo Plano) |
+
+## 5. Categorias e classificações (CAT)
+
+| ID | Funcionalidade | Detalhes | Fontes | Situação |
+|---|---|---|---|---|
+| CAT-01 | Classificações padrão | Renda · Despesas obrigatórias · Despesas não obrigatórias · Dízimo e ofertas · Empresa e autônomo · Financiamentos · Dívidas · Projetos · Investimentos · Classificação neutra. Cada uma tem cor e tipo (entrada, saída, investimento ou neutra) | P, R, X | Protótipo |
+| CAT-02 | Categorias padrão | ~60 categorias com ícone e descrição, iguais às do app de referência (lista em [`prototipo/js/data.js`](../../prototipo/js/data.js)) | P, R, X | Protótipo |
+| CAT-03 | Regra da neutra | Fatura de cartão, transferência entre contas da família, resgate, reembolso e despesa reembolsável não contam como entrada nem saída | P, R, X | Protótipo |
+| CAT-04 | Tela Categorias | Cartão por classificação, categorias com ícone, descrição e nº de lançamentos | P | Protótipo |
+| CAT-05 | Criar / editar categoria | Nome, classificação, descrição/subcategorias, ícone (44 opções) | P | Protótipo |
+| CAT-06 | Excluir categoria | Os lançamentos ficam sem categoria e a meta do plano é removida | P | Protótipo |
+| CAT-07 | Seletor de categoria | Busca por nome ou descrição, chips por classificação, lista com ícone e descrição, opção "Sem classificação" | P, R | Protótipo |
+| CAT-08 | Subcategorias como cadastro | Lista própria de subcategorias por categoria (ex.: Casa → Água, Energia, Gás, Internet, TV, Telefone Ana, Telefone Davi, Condomínio, Utensílios) | X | Lacuna |
+| CAT-09 | Criar / editar classificações | A planilha permite classificações próprias, como "Renda 1" e "Renda 2" | X | Lacuna (o protótipo só edita categorias) |
+
+## 6. Plano de gastos (PLA)
+
+| ID | Funcionalidade | Detalhes | Fontes | Situação |
+|---|---|---|---|---|
+| PLA-01 | Indicadores | Renda média, gastos médios, saldo do plano | P, R | Protótipo |
+| PLA-02 | Gráfico renda × gastos | Barra de renda ao lado de uma barra de gastos empilhada por classificação, com legenda. Alterna entre "Atual" (médias) e "Com metas" | P, R | Protótipo |
+| PLA-03 | Recalcular médias | Usa os 3 meses fechados anteriores. Não altera as metas e ignora a neutra | P, R | Protótipo |
+| PLA-04 | Aviso de saldo | "Vocês gastam R$ X (Y%) a mais do que ganham" ou "O plano sobra R$ X por mês" | P, R | Protótipo |
+| PLA-05 | Reserva de emergência ideal | Meses (padrão 6) × custo essencial (obrigatórias + financiamentos + dívidas + dízimo). O número de meses é editável | P, R | Protótipo |
+| PLA-06 | Médias por classificação | Lista com média e meta somadas, e botão Editar por classificação | P | Protótipo |
+| PLA-07 | Editar médias em lote | "Quanto vocês costumam gastar em {classificação}?": tabela com média e meta de cada categoria, barra proporcional e alternância Mensal/Anual que converte os valores | P, R | Protótipo |
+| PLA-08 | Economia ao cumprir metas | Soma de (média − meta) quando a meta é menor, por mês e por ano | P, R | Protótipo |
+| PLA-09 | Metas por categoria no período | Navegação por mês, período Mensal ou Anual (anual = gasto do ano × meta×12) | P, R | Protótipo |
+| PLA-10 | Barra de progresso com marcador | Gasto do período sobre a barra, marcador na meta, nome em vermelho com ícone ⓘ quando passa da meta, "Restam R$ X" | P, R | Protótipo |
+| PLA-11 | Média riscada | Média exibida riscada ao lado da barra, para comparar com a meta | R | Lacuna (o protótipo mostra a média sem risco) |
+| PLA-12 | Ordenação das metas | Alterna entre maior média, maior meta, maior gasto e nome | P, R | Protótipo |
+| PLA-13 | Adicionar meta | Escolhe uma categoria e informa média e meta | P, R | Protótipo |
+| PLA-14 | Metas no nível de subcategoria | Valor por subcategoria, somado na categoria e na classificação (ex.: Casa = água + energia + condomínio…) | X | Lacuna |
+| PLA-15 | Valor calculado na meta | Campo aceita conta, ex.: `20*21` (marmita × dias úteis), `270*4` (consulta × semanas) | X | Lacuna |
+| PLA-16 | Análise meta × gasto × restante | Tabela por categoria do mês | X | Lacuna (o protótipo mostra o equivalente em barras) |
+
+## 7. Futuro: aposentadoria e projetos (FUT)
+
+| ID | Funcionalidade | Detalhes | Fontes | Situação |
+|---|---|---|---|---|
+| FUT-01 | Simulador de independência financeira | Controles deslizantes: idade de aposentadoria, renda desejada, outras fontes de renda, investimento mensal, rentabilidade real a.a. | P, R | Protótipo |
+| FUT-02 | Cálculo | Taxa mensal equivalente à real anual; capital necessário = valor presente dos saques (renda − outras fontes) até a expectativa de vida (95); aporte necessário para chegar lá partindo do total investido hoje | P, R | Protótipo |
+| FUT-03 | Gráfico de projeção | Patrimônio total projetado (área), principal investido (área) e aposentadoria ideal (linha), por idade. Marcador na idade de aposentadoria | P, R | Protótipo |
+| FUT-04 | Intervalo do gráfico | 2 anos, 5 anos, 10 anos, Máximo | P, R | Protótipo |
+| FUT-05 | Mensagem do simulador | "Vocês precisam investir R$ X/mês para chegar à aposentadoria ideal com R$ Y acumulados" | P, R | Protótipo |
+| FUT-06 | Salvar / desfazer meta | Os ajustes ficam em rascunho até "Salvar meta" | P, R | Protótipo |
+| FUT-07 | Mostrar negativos | Chave "Negativos" no gráfico, provavelmente para exibir o patrimônio abaixo de zero após o esgotamento | R | Lacuna |
+| FUT-08 | Configurações do simulador | Engrenagem no gráfico, provavelmente idade atual, expectativa de vida e premissas | R | A confirmar (no protótipo, idade e expectativa vêm do perfil e de um padrão) |
+| FUT-09 | Projetos: cadastro | Nome, tipo (categoria de Projetos), prioridade (essencial, desejo, sonho), data prevista, ativo, valor necessário, valor já alocado | P, R | Protótipo |
+| FUT-10 | Projetos: visão Prioridade | Quadro com 3 colunas, total dos ativos e nº de ativos por coluna; cartão com data, "em N meses", barra alocado/meta | P, R | Protótipo |
+| FUT-11 | Projetos: visão Tabela | Projeto, prioridade, data, meta, alocado, quanto falta por mês, ativo | P, R | Protótipo |
+| FUT-12 | Projetos: visão Resumo | Curto (até 2 anos), médio (3–4) e longo prazo (5+): total, alocado, quanto guardar por mês | P, R | Protótipo |
+| FUT-13 | Ativar / desativar projeto | Chave no cartão e na tabela. Projetos inativos não entram nos totais | P, R | Protótipo |
+| FUT-14 | Ativar / desativar coluna inteira | Chave no topo de cada prioridade (Essencial, Desejo, Sonho) | R | Lacuna |
+
+## 8. Patrimônio (PAT)
+
+| ID | Funcionalidade | Detalhes | Fontes | Situação |
+|---|---|---|---|---|
+| PAT-01 | Investimentos por instituição | Banco – titular, data da última atualização, saldo e total | P, R | Protótipo |
+| PAT-02 | Bens | Cadastro com tipo (imóvel, veículo, outro), titular (ou família), descrição e valor estimado | P | Protótipo |
+| PAT-03 | Financiamentos e dívidas | Tipo (financiamento, empréstimo/dívida), instituição, descrição, saldo devedor, parcela mensal, parcelas restantes | P, R | Protótipo |
+| PAT-04 | Aviso de saldo zerado | Pede o saldo devedor dos itens com R$ 0,00 | P | Protótipo |
+| PAT-05 | Cartões de resumo | Ativos (investimentos + contas + bens), saldo dos financiamentos, saldo de empréstimos e dívidas, patrimônio líquido | P, R | Protótipo |
+| PAT-06 | Composição | Rosca: investimentos, saldo em conta, imóveis, veículos, outros bens | P | Protótipo |
+
+## 9. Investimentos (INV)
+
+| ID | Funcionalidade | Detalhes | Fontes | Situação |
+|---|---|---|---|---|
+| INV-01 | Indicadores | Total investido e meta de investimento mensal (definir/alterar) | P, R | Protótipo |
+| INV-02 | Progresso do mês | Investido no mês (categoria "Aplicação em investimentos") ÷ meta. Sem meta, sugere o aporte do simulador | P, R | Protótipo |
+| INV-03 | Aviso de saldo não alocado | "Ainda falta alocar R$ X do saldo de investimentos nos objetivos" | P, R | Protótipo |
+| INV-04 | Objetivo Reserva de emergência | Meta, valor alocado, barra vertical de liquidez diária | P, R | Protótipo |
+| INV-05 | Objetivo Projetos de vida | Barras de curto (1–2 anos), médio (3–4) e longo prazo (5+); nº de projetos ativos; valor alocado | P, R | Protótipo |
+| INV-06 | Objetivo Independência financeira | Capital necessário do simulador e % alocado | P, R | Protótipo |
+| INV-07 | Distribuir meta | Dividir a meta mensal de investimento entre os objetivos, com "meta mensal" em cada cartão | R | Lacuna |
+| INV-08 | Carteira: tabela | Produto, classe, categoria, liquidez, instituição, saldo, % da carteira e objetivo (alterável na própria linha) | P, R | Protótipo |
+| INV-09 | Carteira: resumo | Roscas por categoria, por classe e por objetivo | P, R | Protótipo |
+| INV-10 | Cadastro de ativo | Produto; classe (CDB, LCI/LCA, título público, fundo, ações, FII, ETF, previdência, cripto, poupança, outro); categoria (renda fixa, variável, multimercado, internacional, previdência, outros); liquidez (diária, D+1, D+30, no vencimento); instituição; saldo; objetivo. Salvar atualiza a data da conta | P | Protótipo |
+| INV-11 | Carteira: seleção, filtro e ordenação | Caixas de seleção, filtro e ordenação por coluna | R | Lacuna |
+| INV-12 | Vínculo com a instituição | Ícone de link na coluna Instituição | R | A confirmar |
+
+## 10. Proteção (PRO)
+
+| ID | Funcionalidade | Detalhes | Fontes | Situação |
+|---|---|---|---|---|
+| PRO-01 | Abas Família / titular | A visão Família soma todos; a visão por titular permite configurar | P, R | Protótipo |
+| PRO-02 | Cobertura necessária | Educação e dependentes + padrão de vida (renda mensal × 12 × anos) + sucessão patrimonial | P, R | Protótipo |
+| PRO-03 | Sugestão de sucessão | ~15% da parte do patrimônio de cada titular (ITCMD, inventário, honorários) | P | Protótipo |
+| PRO-04 | Cobertura atual e descoberto | Soma do capital das apólices de Vida, % coberto e valor descoberto | P, R | Protótipo |
+| PRO-05 | Apólices | Seguradora, tipo (vida, saúde, auto, residencial, viagem, outro), segurado, renovação, capital segurado, prêmio mensal, total de prêmios | P, R | Protótipo |
+| PRO-06 | Cobertura atual por bloco | "Cobertura atual" em cada bloco (educação, padrão de vida, sucessão) | R | Lacuna |
+
+## 11. Contas e cartões (CON)
+
+| ID | Funcionalidade | Detalhes | Fontes | Situação |
+|---|---|---|---|---|
+| CON-01 | Resumo das contas | Total em contas correntes e total em investimentos | P, R | Protótipo |
+| CON-02 | Conta | Banco, titular, saldo da conta corrente, investimentos ligados, sigla e cor do logo, data de atualização | P, R | Protótipo |
+| CON-03 | Excluir conta | Os lançamentos continuam no histórico, sem meio de pagamento | P | Protótipo |
+| CON-04 | Resumo dos cartões | Total utilizado de limite total e limite disponível | P, R | Protótipo |
+| CON-05 | Cartão | Nome, final (4 dígitos), titular, limite, dia de fechamento, dia de vencimento, cor | P, R | Protótipo |
+| CON-06 | Uso do cartão | Lançamentos do mês atual no cartão; % do limite; barra verde, amarela (> 50%) ou vermelha (> 80%) | P, R | Protótipo (a regra deveria usar a fatura, entre fechamentos) |
+| CON-07 | Variante do cartão | Platinum, Gold, Bandeirado, Company, exibida abaixo do cartão | R | Lacuna |
+| CON-08 | Fatura do cartão | Lançamentos entre dois fechamentos e pagamento da fatura como neutra | Docs de arquitetura | Lacuna (planejado, fora do protótipo) |
+
+## 12. Dados e backup (DAD)
+
+| ID | Funcionalidade | Detalhes | Fontes | Situação |
+|---|---|---|---|---|
+| DAD-01 | Salvamento automático | Estado salvo a cada alteração (no protótipo, `localStorage`) | P | Protótipo |
+| DAD-02 | Exportar backup | Arquivo `alicerce-backup-AAAA-MM-DD.json` | P | Protótipo |
+| DAD-03 | Importar backup | Valida a versão e a lista de lançamentos antes de substituir | P | Protótipo |
+| DAD-04 | Restaurar dados de exemplo | Volta ao estado inicial, com confirmação | P | Protótipo |
+| DAD-05 | Dados de exemplo | 3 meses de lançamentos da família, contas, cartões, plano, projetos e investimentos | P | Protótipo |
+| DAD-06 | Migração de versão | Converte dados salvos com o nome antigo do projeto e atualiza as cores padrão | P | Protótipo |
+| DAD-07 | Importar a planilha atual | Trazer lançamentos, metas e subcategorias de `Financeiro 2026.xlsx` | X | Lacuna (previsto no roadmap) |
+
+## 13. Ideias dos dashboards de inspiração (D)
+
+Opcionais, para avaliar depois.
+
+| ID | Ideia |
+|---|---|
+| IDE-01 | Variação em relação ao mês anterior nos indicadores (ex.: "+8,5%" em entradas) |
+| IDE-02 | Gráfico mensal de entradas × saídas ao longo do ano |
+| IDE-03 | Taxa de poupança (quanto da renda sobrou no mês) |
+| IDE-04 | Busca global de lançamentos no cabeçalho |
+| IDE-05 | Exportar lançamentos em PDF ou CSV |
+| IDE-06 | Seletor de intervalo de datas (ex.: janeiro a maio) |
+| IDE-07 | Cartão de destaque com dica ou novidade no Início |
+
+---
+
+## Resumo das lacunas
+
+O que existe no app de referência ou na planilha e ainda não está no protótipo:
+
+| ID | Lacuna | Fonte |
+|---|---|---|
+| CAT-08, LAN-20, PLA-14 | **Subcategorias** como cadastro próprio, usadas em lançamentos e metas | X |
+| PLA-15 | Valor de meta calculado por fórmula (`20*21`) | X |
+| CAT-09, FAM-05 | Classificações personalizadas e renda separada por pessoa | X |
+| LAN-21 | Forma de pagamento (pix, débito, boleto…) separada da conta | X |
+| LAN-22, PLA-16 | Resumo meta × gasto × restante por classificação e por categoria | X |
+| INV-07 | Distribuir a meta mensal de investimento entre os objetivos | R |
+| INV-11 | Seleção, filtro e ordenação na carteira | R |
+| FUT-07 | Mostrar valores negativos no gráfico de aposentadoria | R |
+| FUT-14 | Ativar / desativar todos os projetos de uma prioridade | R |
+| PRO-06 | Cobertura atual por bloco de proteção | R |
+| PLA-11 | Média riscada ao lado da meta | R |
+| CON-07 | Variante do cartão | R |
+| SAU-10 | Mensagem de poupança × projetos em 6 anos | R |
+| SAU-11 | Contato com planejador | R |
+| GER-06 | Dicas de primeiro uso | R |
+| DAD-07 | Importar a planilha atual | X |
+
+Itens **A confirmar** (é preciso abrir o app de referência para ver o que fazem): GER-05, LAN-19, FUT-08, INV-12.

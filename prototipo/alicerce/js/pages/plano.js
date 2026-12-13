@@ -76,9 +76,9 @@ window.PAGES = window.PAGES || {};
 
       view.innerHTML = `
         <div class="kpis" style="margin-bottom:18px">
-          <div class="kpi"><small>Renda média</small><div class="v pos">${U.money(t.income)}</div></div>
-          <div class="kpi"><small>Gastos médios</small><div class="v neg">${U.money(t.expense)}</div></div>
-          <div class="kpi"><small>Saldo do plano</small><div class="v ${balance < 0 ? 'neg' : ''}">${balance < 0 ? '−' : ''}${U.money(Math.abs(balance))}</div></div>
+          <div class="kpi"><small>Renda média</small><div class="v pos">${UI.amt(t.income)}</div></div>
+          <div class="kpi"><small>Gastos médios</small><div class="v neg">${UI.amt(t.expense)}</div></div>
+          <div class="kpi"><small>Saldo do plano</small><div class="v ${balance < 0 ? 'neg' : ''}">${UI.amt(balance)}</div></div>
         </div>
 
         <div class="grid grid-main-side" style="align-items:start">
@@ -191,11 +191,10 @@ window.PAGES = window.PAGES || {};
     const cats = S.state.categories.filter((c) => c.group === gid).sort((a, b) => S.planFor(b.id).avg - S.planFor(a.id).avg);
     let period = 'mensal';
     const maxAvg = Math.max(1, ...cats.map((c) => S.planFor(c.id).avg));
-    const verb = g.kind === 'income' ? 'costumam receber em' : 'costumam gastar em';
     UI.openModal({
-      title: 'Editar média de ' + (g.kind === 'income' ? 'renda' : 'gastos'), size: 'lg',
+      title: 'Médias e metas · ' + g.name, size: 'lg',
       body: `
-        <h3 style="font-size:22px;margin:0 0 16px;letter-spacing:-.01em">Quanto vocês ${verb} ${U.esc(g.name)}?</h3>
+        <p class="muted" style="margin:0 0 16px">Informe o valor típico de cada categoria e, se quiser, uma meta menor para economizar.</p>
         <div class="seg" style="margin-bottom:20px"><button class="active" data-per="mensal">Mensal</button><button data-per="anual">Anual</button></div>
         <div class="avg-head"><span></span><span>Categoria</span><span>Valor médio</span><span>Meta</span></div>
         ${cats.map((c) => { const p = S.planFor(c.id); return `

@@ -17,7 +17,7 @@
   // Reskin: troca as cores padrão antigas das classificações pelas do tema atual (preserva cores personalizadas)
   state.groups.forEach((g) => {
     const def = DATA.GROUPS.find((x) => x.id === g.id);
-    if (def && DATA.LEGACY_GROUP_COLORS[g.id] === g.color) g.color = def.color;
+    if (def && DATA.LEGACY_GROUP_COLORS.some((m) => m[g.id] === g.color)) g.color = def.color;
   });
 
   const listeners = new Set();

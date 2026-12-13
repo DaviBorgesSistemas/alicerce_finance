@@ -28,6 +28,9 @@ O protótipo navegável está em [`../prototipo/`](../prototipo/). Estes documen
 | 7 | [Infraestrutura e Docker](arquitetura/07-infraestrutura.md) | Containers, Compose, ambientes, CI/CD, opções de hospedagem |
 | 8 | [Roadmap](arquitetura/08-roadmap.md) | Fases, do protótipo ao produto |
 
+## Produto
+- [Inventário de funcionalidades](produto/funcionalidades.md): tudo o que existe no protótipo, no app de referência e na planilha, com as lacunas
+
 ## Artefatos
 - [`banco/schema.sql`](banco/schema.sql): DDL de referência para PostgreSQL 16, validado num container Docker
 - [`banco/seed-categorias.sql`](banco/seed-categorias.sql): classificações e categorias padrão (as mesmas do protótipo)

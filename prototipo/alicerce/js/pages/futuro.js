@@ -56,7 +56,7 @@ window.PAGES = window.PAGES || {};
   }
 
   PAGES.futuro = {
-    render(view) {
+    render(view, params, fresh) {
       const r = st.draft || { ...S.state.retirement };
       const sim = S.retirementSim(r);
       const dirty = st.draft && JSON.stringify(st.draft) !== JSON.stringify(S.state.retirement);
@@ -95,6 +95,7 @@ window.PAGES = window.PAGES || {};
         ${projects.length ? projectsView(projects) : `<div class="card">${UI.emptyState('star', 'Nenhum projeto cadastrado ainda.')}</div>`}`;
 
       bind(view);
+      if (fresh && params && params.new) projectForm(null);
     }
   };
 
@@ -132,7 +133,7 @@ window.PAGES = window.PAGES || {};
         const list = projects.filter((p) => p.priority === pr.id).sort((a, b) => a.date.localeCompare(b.date));
         const total = U.sum(list.filter((p) => p.active), (p) => p.target);
         return `<div class="kanban-col">
-          <div class="kanban-head"><b>${pr.label}</b><span class="v num">${U.money(total)}</span> <small class="muted">· ${list.filter((p) => p.active).length} ativo(s)</small></div>
+          <div class="kanban-head"><b>${pr.label}</b><span class="v num">${UI.amt(total)}</span> <small class="muted">· ${list.filter((p) => p.active).length} ativo(s)</small></div>
           ${list.map(projectCard).join('') || '<p class="muted" style="text-align:center;font-size:13px">Sem projetos</p>'}
         </div>`;
       }).join('')}</div>`;
@@ -161,7 +162,7 @@ window.PAGES = window.PAGES || {};
       const monthly = U.sum(list, (p) => Math.max(0, p.target - p.allocated) / Math.max(1, S.monthsUntil(p.date)));
       return `<div class="card stat-card"><h3>${h.label} <small class="muted" style="font-weight:400">(${h.sub})</small></h3>
         <p>${list.length} projeto(s) ativo(s)</p>
-        <span class="big">${U.money(target)}</span>
+        <span class="big">${UI.amt(target)}</span>
         <div style="margin:12px 0 8px">${UI.progress(alloc, target, { color: 'var(--pos)' })}</div>
         <div class="acc-line"><span class="muted">Alocado</span><b class="num">${U.money(alloc)}</b></div>
         <div class="acc-line"><span class="muted">Guardar por mês</span><b class="num">${U.money(monthly)}</b></div></div>`;

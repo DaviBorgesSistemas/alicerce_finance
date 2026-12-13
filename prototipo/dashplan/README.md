@@ -2,6 +2,8 @@
 
 Protótipo navegável em HTML, CSS e JavaScript puro. Não precisa de servidor nem de build.
 
+> **Uso interno.** O visual desta versão imita o app de referência (menu branco, fundo cinza, botões retangulares) para servir de comparação. Não hospedar nem publicar. A versão com identidade própria é a [v2](../prototipo-v2/).
+
 ## Como abrir
 Dê dois cliques em `index.html` (ou arraste o arquivo para o Chrome ou Edge).
 
