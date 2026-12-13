@@ -3,60 +3,66 @@
 ## Objetivo
 Substituir o aplicativo de planejamento financeiro usado hoje e a planilha `Financeiro 2026.xlsx` por um sistema próprio. Ele precisa:
 - concentrar lançamentos de todas as contas e cartões da família;
-- classificar cada gasto em categorias (classificações, categorias e subcategorias);
+- classificar cada gasto em classificações, categorias e subcategorias;
 - comparar o realizado com um **plano** (média e meta por categoria);
 - acompanhar patrimônio, investimentos, projetos de vida, proteção (seguros) e aposentadoria;
 - resumir a situação em uma **nota de saúde financeira** com alertas acionáveis.
 
+## Forma do produto
+| Fase | Como roda |
+|---|---|
+| **v1** | Aplicativo **desktop Windows** em Flutter, dados num arquivo SQLite criptografado no próprio computador. Sem servidor, sem login por e-mail, sem custo de hospedagem. ([ADR 0001](../adr/0001-flutter-multiplataforma.md), [ADR 0002](../adr/0002-sqlite-local-com-drift.md)) |
+| Servidor | **Serverpod + PostgreSQL** sincronizando os dados entre aparelhos; login por e-mail e senha; Docker ([ADR 0006](../adr/0006-esquema-pronto-para-sincronizacao.md)) |
+| Celular e web | O mesmo código Flutter compilado para Android, iOS e navegador |
+
 ## Usuários
-| Perfil | Descrição | Quantidade esperada |
+| Perfil | Descrição | v1 |
 |---|---|---|
-| Titular | Adulto da família com acesso total (ex.: Ana, Davi) | 1 a 4 por família |
-| Dependente | Pessoa sem login, usada em categorias, projetos e proteção (ex.: Elisa) | 0 a N |
-| Planejador (futuro) | Consultor convidado com acesso somente leitura | 0 a 1 |
+| Titular | Adulto da família (ex.: Ana, Davi) | Todos usam o mesmo computador e a mesma senha |
+| Dependente | Pessoa sem acesso próprio, usada em categorias, projetos e proteção (ex.: Elisa) | Cadastro em `people` |
+| Planejador (futuro) | Consultor convidado, somente leitura | Só com o servidor |
 
-O sistema é **multifamília** desde o início: cada família (`household`) é isolada ([ADR 0008](../adr/0008-multifamilia.md)). No começo existe uma só (a nossa), mas o modelo já permite outras famílias e uma eventual venda como produto.
-
-### Evolução para produto (futuro)
-Se o sistema for vendido, entram itens que **não fazem parte da versão 1**, mas que a arquitetura já comporta:
-- cadastro público de novas famílias e período de teste;
-- planos e cobrança recorrente (ex.: Stripe, Pagar.me, Asaas);
-- painel administrativo interno e suporte;
-- termos de uso, política de privacidade e papel de **controlador** de dados perante a LGPD;
-- limites por plano (número de titulares, importações por mês, Open Finance).
+O modelo de dados já separa os dados por família ([ADR 0007](../adr/0007-multifamilia-no-modelo.md)). Na v1 existe uma família por instalação.
 
 ## Escopo
-### Versão 1 (paridade com o protótipo)
-- Login por e-mail e senha (com redefinição de senha por e-mail), família, convite de titulares
-- Contas, cartões (limite, fechamento, vencimento) e faturas
-- Lançamentos: CRUD, categorização, tags, parcelas e recorrências, filtros, seleção em massa
+### Versão 1 (paridade com o protótipo, no desktop)
+- Senha de abertura e banco criptografado
+- Perfil da família: titulares e dependentes
+- Contas e cartões (limite, fechamento, vencimento) e faturas
+- Lançamentos: cadastro, categorização, tags, parcelas, recorrências, transferências, filtros, seleção em massa
 - Importação de extrato **CSV e OFX**, com deduplicação e regras de categorização automática
 - Plano: média e meta por categoria, por mês
 - Projetos, aposentadoria, patrimônio (bens e dívidas), carteira de investimentos e objetivos
 - Proteção: necessidade de cobertura por titular e apólices
+- Agenda de vencimentos, relatórios, busca global e atalhos de teclado
 - Nota de saúde financeira e alertas
-- Exportação e backup dos dados (JSON e CSV)
+- Backup: exportar e importar JSON; exportar lançamentos em CSV
+
+### Decisões de escopo pendentes
+Algumas lacunas do [inventário de funcionalidades](../produto/funcionalidades.md) mudam o banco e precisam de decisão antes da Fase 1. Lista em [Roadmap → Decisões pendentes](07-roadmap.md#decisões-pendentes).
 
 ### Fora da versão 1
-- Open Finance (conexão automática com bancos): avaliar na fase 4, ver [roadmap](08-roadmap.md)
+- Sincronização, login por e-mail e senha, servidor, Docker, hospedagem
+- Celular, web, macOS e Linux
+- Open Finance (conexão automática com bancos)
 - Cotação automática de investimentos
-- App nativo nas lojas (o PWA atende, ver [ADR 0005](../adr/0005-pwa.md))
-- Login com Google e verificação em duas etapas (podem entrar depois, sem mudar a arquitetura)
 - Cobrança e planos pagos
-- Multi-moeda (só BRL)
+- Multimoeda (só BRL)
+
+### Evolução para produto (futuro)
+Se o sistema for vendido, entram itens que a arquitetura já comporta: cadastro público de famílias, planos e cobrança, painel administrativo, termos de uso, política de privacidade e o papel de **controlador** de dados perante a LGPD.
 
 ## Requisitos não funcionais
 | Atributo | Requisito |
 |---|---|
-| Privacidade | Dados financeiros são sensíveis: criptografia em trânsito (TLS) e em repouso (disco e backups), isolamento por família, LGPD. Ver [segurança](06-seguranca.md). |
-| Exatidão | Nenhum erro de arredondamento: dinheiro em centavos inteiros ([ADR 0003](../adr/0003-dinheiro-em-centavos.md)). Somas da tela batem com as do banco. |
-| Disponibilidade | Uso pessoal: 99% basta. Indisponibilidade curta em deploy é aceitável. |
-| Desempenho | Telas principais em menos de 1 s com 10 anos de lançamentos (cerca de 50 mil linhas por família). |
-| Usabilidade | Funciona bem no celular (PWA instalável) e no desktop. Em português do Brasil. |
-| Custo | Infraestrutura barata enquanto for só a família (ordem de grandeza: dezenas de reais por mês). |
-| Manutenção | Uma pessoa consegue manter: uma linguagem só, um repositório, um banco. |
-| Portabilidade | Tudo roda em **containers Docker** ([ADR 0007](../adr/0007-docker.md)). A hospedagem pode ser escolhida e trocada sem reescrever nada. |
-| Escalabilidade | API sem estado: dá para rodar várias réplicas do container quando houver mais famílias. |
+| Privacidade | Arquivo do banco inteiro criptografado; nada sai do computador sem ação do usuário. Ver [Segurança](05-seguranca.md). |
+| Exatidão | Nenhum erro de arredondamento: dinheiro em centavos inteiros ([ADR 0003](../adr/0003-dinheiro-em-centavos.md)). |
+| Durabilidade | Gravações em transação; backup JSON restaurável ([ADR 0008](../adr/0008-backup-por-exportacao-json.md)). |
+| Desempenho | Telas principais em menos de 1 s com 10 anos de lançamentos (cerca de 36 mil linhas). Abertura do app em menos de 3 s. |
+| Usabilidade | Português do Brasil; teclado e mouse (atalhos como no protótipo); janela redimensionável a partir de 1024 × 680. |
+| Custo | Zero na v1: sem servidor nem serviços pagos. |
+| Manutenção | Uma pessoa consegue manter: uma linguagem (Dart), um repositório, testes automatizados nas regras de cálculo. |
+| Portabilidade | Mesmo código para celular e web nas fases seguintes; layouts responsivos desde a v1. |
 
 ## Glossário
 | Termo | Significado |
@@ -68,4 +74,4 @@ Se o sistema for vendido, entram itens que **não fazem parte da versão 1**, ma
 | Plano | Valor **médio** e **meta** mensal por categoria. |
 | Reserva de emergência | Meses (padrão 6) × custo essencial mensal. |
 | Projeto | Objetivo com valor e data. Prioridade: essencial, desejo ou sonho. |
-| Fatura | Conjunto de lançamentos de um cartão entre dois fechamentos. |
+| Fatura | Lançamentos de um cartão entre dois fechamentos. |

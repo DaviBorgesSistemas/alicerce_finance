@@ -5,7 +5,7 @@ Lista de tudo o que existe hoje nas três fontes do projeto, para servir de base
 | Sigla | Fonte | Onde está |
 |---|---|---|
 | **P** | Protótipo navegável do Alicerce | [`prototipo/`](../../prototipo/) |
-| **R** | App de planejamento usado hoje pela família (capturas de tela) | [`referencia/other app/`](../../referencia/other%20app/) |
+| **R** | App de planejamento usado hoje pela família (capturas de tela) | [`referencia/dashplan/`](../../referencia/dashplan/) |
 | **X** | Planilha `Financeiro 2026.xlsx` | [`referencia/`](../../referencia/) |
 | **D** | Dashboards de inspiração visual (dois mockups) | [`referencia/*.jpg`](../../referencia/) |
 
@@ -92,7 +92,7 @@ Os IDs (`LAN-01`, `PLA-03`…) servem para citar o item no roadmap e nas tarefas
 | ID | Funcionalidade | Detalhes | Fontes | Situação |
 |---|---|---|---|---|
 | CAT-01 | Classificações padrão | Renda · Despesas obrigatórias · Despesas não obrigatórias · Dízimo e ofertas · Empresa e autônomo · Financiamentos · Dívidas · Projetos · Investimentos · Classificação neutra. Cada uma tem cor e tipo (entrada, saída, investimento ou neutra) | P, R, X | Protótipo |
-| CAT-02 | Categorias padrão | ~60 categorias com ícone e descrição, iguais às do app de referência (lista em [`prototipo/js/data.js`](../../prototipo/js/data.js)) | P, R, X | Protótipo |
+| CAT-02 | Categorias padrão | ~60 categorias com ícone e descrição, iguais às do app de referência (lista em [`banco/categorias-padrao.json`](../banco/categorias-padrao.json)) | P, R, X | Protótipo |
 | CAT-03 | Regra da neutra | Fatura de cartão, transferência entre contas da família, resgate, reembolso e despesa reembolsável não contam como entrada nem saída | P, R, X | Protótipo |
 | CAT-04 | Tela Categorias | Cartão por classificação, categorias com ícone, descrição e nº de lançamentos | P | Protótipo |
 | CAT-05 | Criar / editar categoria | Nome, classificação, descrição/subcategorias, ícone (44 opções) | P | Protótipo |

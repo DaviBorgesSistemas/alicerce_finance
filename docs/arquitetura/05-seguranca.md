@@ -1,0 +1,45 @@
+# 5. Segurança e privacidade
+
+Dados financeiros da família são sensíveis. Na v1 tudo fica no computador, então a proteção principal é o **arquivo criptografado** e a **senha de abertura** ([ADR 0005](../adr/0005-banco-criptografado-e-senha.md)).
+
+## 5.1 Senha e criptografia do banco
+| Item | Decisão | Status |
+|---|---|---|
+| Criptografia | Arquivo SQLite inteiro com **SQLCipher 4** (AES-256, páginas autenticadas com HMAC) | Aceito |
+| Derivação da chave | Feita pelo SQLCipher a partir da senha (PBKDF2-HMAC-SHA512, 256 mil iterações por padrão) | Aceito |
+| Armazenamento da senha | **Nenhum**: a senha só existe na memória enquanto o app está aberto | Aceito |
+| Senha mínima | 8 caracteres, com medidor de força na criação | Proposto |
+| Senha errada | Mensagem genérica; espera crescente após 5 tentativas erradas | Proposto |
+| Trocar senha | `PRAGMA rekey`, pedindo a senha atual | Aceito |
+| Senha esquecida | **Sem recuperação**; só o backup restaura. Aviso claro e confirmação ao criar a senha. | Aceito |
+| Bloqueio automático | Pedir a senha de novo após X minutos sem uso (padrão 15, ajustável) | Proposto |
+| "Lembrar neste computador" | Guardar a chave no Cofre de Credenciais do Windows (DPAPI), opcional | Proposto (avaliar depois da v1) |
+
+## 5.2 Backups
+| Item | Decisão | Status |
+|---|---|---|
+| Formato | JSON versionado com todos os dados da família ([ADR 0008](../adr/0008-backup-por-exportacao-json.md)) | Aceito |
+| Proteção do arquivo | Opção de **proteger o backup com senha** (AES-256-GCM, chave derivada da senha com Argon2id ou PBKDF2) | Proposto |
+| Lembrete | Aviso na Início quando o último backup tiver mais de 30 dias | Proposto |
+| Cópia automática | Exportar para uma pasta escolhida (ex.: OneDrive) ao fechar o app | Proposto |
+| Teste de restauração | Importar um backup recém-gerado num banco temporário e comparar contagens e somas (teste automatizado) | Aceito |
+
+## 5.3 Proteções do aplicativo
+| Ameaça | Mitigação |
+|---|---|
+| Cópia do arquivo do banco | Criptografia SQLCipher |
+| Injeção SQL | Consultas do drift são parametrizadas; SQL manual só com variáveis vinculadas |
+| Arquivo de importação malicioso | Só CSV e OFX, limite de 10 MB, leitura como texto; o arquivo nunca é executado |
+| Dados em logs | Logs sem valores, descrições, nomes ou senhas; só IDs e tipos de erro |
+| Dependências vulneráveis | Revisão das dependências a cada atualização; poucas dependências |
+| Instalador adulterado | Distribuição só pelo canal oficial; assinatura de código avaliada em [Build e distribuição](06-build-e-distribuicao.md) |
+| Tela à vista | Opção de ocultar valores, como o "olho" dos apps de banco (Proposto) |
+
+## 5.4 Minimização de dados
+**Nunca armazenar:** número completo de cartão (só os 4 últimos dígitos), CVV, senhas de banco, CPF.
+
+## 5.5 LGPD
+Enquanto o sistema for só da família, é uso pessoal e doméstico, fora do escopo prático da LGPD. Se virar produto (com servidor), passam a valer: papel de controlador, política de privacidade e termos de uso, canal do encarregado de dados, exportação e exclusão de dados a pedido do titular e plano de resposta a incidentes.
+
+## 5.6 Fase do servidor (referência)
+Entram junto com o Serverpod: login por e-mail e senha com hash Argon2id, sessões revogáveis, limite de tentativas, TLS em toda comunicação, isolamento por família no PostgreSQL (Row Level Security) e backups criptografados do servidor. Os detalhes serão definidos no início dessa fase.

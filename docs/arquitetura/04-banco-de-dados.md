@@ -1,59 +1,48 @@
 # 4. Banco de dados
 
-**PostgreSQL 16**, rodando em container Docker ([ADR 0002](../adr/0002-postgresql.md), [ADR 0007](../adr/0007-docker.md)).
-DDL completo e executável: [`../banco/schema.sql`](../banco/schema.sql). Categorias padrão: [`../banco/seed-categorias.sql`](../banco/seed-categorias.sql).
+**SQLite** num arquivo local, acessado pelo **drift** e criptografado com **SQLCipher** ([ADR 0002](../adr/0002-sqlite-local-com-drift.md), [ADR 0005](../adr/0005-banco-criptografado-e-senha.md)).
 
-## 4.1 Convenções
+- Especificação das tabelas: [`../banco/schema.sql`](../banco/schema.sql), validada no SQLite 3.49 (24 tabelas).
+- Categorias padrão: [`../banco/categorias-padrao.json`](../banco/categorias-padrao.json) (10 classificações, 56 categorias, as mesmas do protótipo).
+
+## 4.1 Local do arquivo
+`%APPDATA%\Alicerce\alicerce.db` (pasta de dados do usuário do Windows). O app nunca grava dentro da pasta de instalação.
+
+## 4.2 Convenções
 | Regra | Detalhe |
 |---|---|
 | Nomes | Tabelas e colunas em inglês, `snake_case`, tabelas no plural. A interface fica em português. |
-| Chave primária | `uuid` (a API gera UUID v7, ordenável no tempo; o banco tem `gen_random_uuid()` como padrão) |
-| Dinheiro | `bigint` em **centavos**, sufixo `_cents` ([ADR 0003](../adr/0003-dinheiro-em-centavos.md)). R$ 1.234,56 = `123456`. |
-| Sinal | Em `transactions.amount_cents`: **negativo = saída**, **positivo = entrada**. Nas demais tabelas os valores são sempre ≥ 0. |
-| Datas de negócio | `date`. Meses de referência são `date` no dia 1 (`2026-12-01`), validados por `CHECK`. |
-| Instantes | `timestamptz` (`created_at`, `updated_at`), atualizados por trigger |
-| Percentuais | Inteiros em pontos-base: `real_rate_bp = 400` significa 4,00% |
-| Exclusão | Lógica (`deleted_at`, `archived_at`) em lançamentos, contas, cartões e categorias. Física apenas na exclusão da conta do usuário (LGPD). |
-| Enum | Tipos `ENUM` do Postgres para valores fechados (`group_kind`, `project_priority`…) |
+| Tabelas | `STRICT` (o SQLite recusa tipos errados) |
+| Chave primária | `id TEXT` com **UUID v7** gerado no app ([ADR 0006](../adr/0006-esquema-pronto-para-sincronizacao.md)) |
+| Família | `household_id` em toda tabela de dados ([ADR 0007](../adr/0007-multifamilia-no-modelo.md)) |
+| Dinheiro | `INTEGER` em **centavos**, sufixo `_cents` ([ADR 0003](../adr/0003-dinheiro-em-centavos.md)). R$ 1.234,56 = `123456`. |
+| Sinal | Em `transactions.amount_cents`: **negativo = saída**, **positivo = entrada**. Nas demais tabelas, valores ≥ 0. |
+| Datas | `TEXT 'AAAA-MM-DD'`; meses `TEXT 'AAAA-MM'`. Validadas por `CHECK`; comparação de texto já ordena corretamente. |
+| Instantes | `TEXT` ISO-8601 em UTC (`created_at`, `updated_at`, `deleted_at`), preenchidos pelo repositório |
+| Percentuais | Pontos-base: `real_rate_bp = 400` é 4,00% |
+| Valores fechados | `TEXT` com `CHECK (... IN (...))`, mapeados para `enum` no Dart |
+| Booleanos | `INTEGER` 0/1 |
+| Exclusão | **Lógica** (`deleted_at`) em todas as tabelas sincronizáveis. `archived_at` esconde contas, cartões e categorias sem excluir. |
+| Unicidade | Índices únicos parciais `WHERE deleted_at IS NULL`, para permitir recriar algo excluído |
 
-## 4.2 Multifamília (multi-tenant)
-Decisão: **banco único, schema único, coluna `household_id` em todas as tabelas de dados** ([ADR 0008](../adr/0008-multifamilia.md)). São três barreiras contra vazamento entre famílias:
-
-1. **Aplicação:** o `household_id` vem da sessão (nunca do corpo da requisição) e todo repositório filtra por ele.
-2. **Chaves estrangeiras compostas:** `(household_id, category_id) → categories(household_id, id)`. É impossível, até por bug, ligar um lançamento da família A a uma categoria da família B.
-3. **Row Level Security (RLS):** a API conecta com o papel `alicerce_app` e define `app.household_id` a cada transação. Se uma consulta esquecer o filtro, o Postgres devolve só as linhas daquela família. Sem a variável definida, não devolve nada.
-
-```ts
-// Exemplo (Prisma): toda requisição autenticada roda dentro disto
-await prisma.$transaction(async (tx) => {
-  await tx.$executeRaw`SELECT set_config('app.household_id', ${householdId}, true)`;
-  return handler(tx);
-});
-```
-
-> Alternativas avaliadas: um *schema* ou um banco por família isola mais, mas complica migrações, backups e relatórios. Só valeria com centenas de famílias ou exigência contratual.
+`settings` (preferências do aparelho) e `audit_log` (histórico local) **não** seguem as regras de sincronização.
 
 ## 4.3 Modelo de dados
 ```mermaid
 erDiagram
-    users ||--o{ household_members : "participa"
-    households ||--o{ household_members : "tem"
-    users ||--o{ sessions : "abre"
     households ||--o{ people : "titulares e dependentes"
     households ||--o{ category_groups : "classificações"
     category_groups ||--o{ categories : "agrupa"
     categories ||--o{ subcategories : "detalha"
-    households ||--o{ accounts : ""
-    households ||--o{ cards : ""
     people |o--o{ accounts : "titular"
     people |o--o{ cards : "titular"
-    accounts |o--o{ cards : "paga fatura"
-    households ||--o{ transactions : ""
+    accounts |o--o{ cards : "paga a fatura"
     accounts |o--o{ transactions : "meio (conta)"
     cards |o--o{ transactions : "meio (cartão)"
     categories |o--o{ transactions : "classifica"
     subcategories |o--o{ transactions : ""
-    transactions }o--o{ tags : "transaction_tags"
+    transactions ||--o{ transaction_tags : ""
+    tags ||--o{ transaction_tags : ""
     import_batches |o--o{ transactions : "originou"
     recurring_rules |o--o{ transactions : "gerou"
     categories ||--o{ categorization_rules : "alvo"
@@ -66,66 +55,77 @@ erDiagram
     households ||--o{ debts : "dívidas"
     people ||--o| protection_needs : "necessidade"
     people |o--o{ insurance_policies : "segurado"
-    households ||--o{ audit_log : ""
 ```
+Toda tabela também se liga a `households` por `household_id` (omitido no diagrama).
 
 ## 4.4 Tabelas por módulo
 | Módulo | Tabelas | Observações |
 |---|---|---|
-| Identidade | `users`, `sessions`, `password_resets`, `invitations` | Globais (fora do RLS). Sessão e tokens guardam só o **hash**. |
-| Família | `households`, `household_members`, `people` | Papéis: `owner`, `admin`, `member`, `viewer` (planejador). `people` inclui dependentes sem login. |
-| Categorias | `category_groups`, `categories`, `subcategories`, `categorization_rules` | Cada família recebe uma cópia das categorias padrão e pode editá-las. `code` identifica as padrão para relatórios e regras. |
+| Família | `households`, `people` | `people` inclui dependentes. Idade atual vem de `birth_date`. |
+| Categorias | `category_groups`, `categories`, `subcategories`, `categorization_rules` | Cada família recebe uma cópia das padrão e pode editá-las. `code` identifica as padrão para regras e importação. |
 | Contas | `accounts`, `cards` | `balance_cents` é o saldo informado ou conciliado. A fatura é calculada pelos lançamentos. |
-| Lançamentos | `transactions`, `tags`, `transaction_tags`, `recurring_rules`, `import_batches` | Exatamente um meio: `account_id` **ou** `card_id` (`CHECK num_nonnulls = 1`). Parcelas compartilham `series_id`. |
-| Plano | `budget_entries` | Versionado por mês: alterar a meta em março não muda o histórico de janeiro. |
-| Futuro | `projects`, `retirement_plans` | Idade atual = `people.birth_date` da pessoa de referência. |
+| Lançamentos | `transactions`, `tags`, `transaction_tags`, `recurring_rules`, `import_batches` | Exatamente um meio: `account_id` **ou** `card_id`. Parcelas compartilham `series_id`. Os dois lados de uma transferência compartilham `transfer_id`. |
+| Plano | `budget_entries` | Versionado por mês: mudar a meta em março não altera janeiro. |
+| Futuro | `projects`, `retirement_plans` | |
 | Patrimônio e investimentos | `investments`, `investment_balances`, `assets`, `debts` | `investments.goal` alimenta a reserva e os objetivos. |
 | Proteção | `protection_needs`, `insurance_policies` | |
-| Transversal | `audit_log` | Quem alterou o quê (`changes` em JSONB) |
+| Local | `settings`, `audit_log` | Não sincronizadas |
 
 ## 4.5 Consultas críticas e índices
 | Tela | Consulta | Índice |
 |---|---|---|
-| Lançamentos | Lançamentos do mês da família, ordenados por data | `transactions_household_date_idx (household_id, date DESC)` parcial `deleted_at IS NULL` |
-| Plano | Soma por categoria em um período | `transactions_household_category_date_idx` |
-| Contas | Uso da fatura aberta do cartão | `transactions_card_statement_idx (card_id, statement_month)` |
-| Alerta "sem categoria" | Contagem de pendentes | `transactions_uncategorized_idx` parcial |
-| Importação | Deduplicação | Únicos parciais `(account_id, external_id)` e `(card_id, external_id)` + `dedup_hash` |
+| Lançamentos | Lançamentos do mês, ordenados por data | `transactions_household_date_idx` (parcial, sem excluídos) |
+| Plano | Soma por categoria num período | `transactions_household_category_date_idx` |
+| Contas | Uso da fatura aberta do cartão | `transactions_card_statement_idx` |
+| Alerta "sem categoria" | Contagem de pendentes | `transactions_uncategorized_idx` |
+| Importação | Deduplicação | Únicos `(account_id, external_id)` e `(card_id, external_id)` + `dedup_hash` |
+| Sincronização (futuro) | O que mudou desde X | `transactions_sync_idx (household_id, updated_at)` |
 
-Exemplo, gasto do mês por categoria (tela Plano):
+Gasto do mês por categoria (tela Plano):
 ```sql
-SELECT c.id, c.name, -sum(t.amount_cents) AS spent_cents
+SELECT c.id, c.name, -SUM(t.amount_cents) AS spent_cents
 FROM transactions t
-JOIN categories c ON c.household_id = t.household_id AND c.id = t.category_id
-WHERE t.household_id = $1
-  AND t.date >= $2::date AND t.date < ($2::date + interval '1 month')
+JOIN categories c ON c.id = t.category_id
+WHERE t.household_id = :household
+  AND t.date >= :inicio AND t.date < :fim        -- '2026-12-01' e '2027-01-01'
   AND t.deleted_at IS NULL
 GROUP BY c.id, c.name;
 ```
 
-Exemplo, plano vigente em um mês (última versão com `effective_month <= mês`):
+Plano vigente num mês (última versão com `effective_month <= mês`):
 ```sql
-SELECT DISTINCT ON (category_id) category_id, avg_cents, goal_cents
-FROM budget_entries
-WHERE household_id = $1 AND effective_month <= $2
-ORDER BY category_id, effective_month DESC;
+SELECT b.category_id, b.avg_cents, b.goal_cents
+FROM budget_entries b
+WHERE b.household_id = :household AND b.deleted_at IS NULL
+  AND b.effective_month = (
+    SELECT MAX(effective_month) FROM budget_entries x
+    WHERE x.category_id = b.category_id AND x.deleted_at IS NULL AND x.effective_month <= :mes
+  );
 ```
 
-## 4.6 Regras de negócio que vivem no banco
-- Lançamento com valor zero é proibido (`CHECK amount_cents <> 0`).
-- `statement_month` só existe para lançamentos de cartão.
+## 4.6 Regras garantidas pelo banco
+- Lançamento com valor zero é proibido.
+- Exatamente um meio de pagamento (conta ou cartão).
+- `statement_month` só existe em lançamento de cartão.
 - Parcela `n` de `N` exige `1 ≤ n ≤ N`.
-- Dia de fechamento e de vencimento entre 1 e 31. Em meses curtos, o `packages/domain` usa o último dia do mês.
+- Dias de fechamento e vencimento entre 1 e 31 (em meses curtos, o core usa o último dia).
 - Expectativa de vida maior que a idade de aposentadoria.
+- Datas e meses no formato correto.
 
-Regras mais complexas (nota de saúde financeira, simulação de aposentadoria, cálculo do mês da fatura) ficam em `packages/domain`, com testes unitários.
+Regras mais complexas ficam em `alicerce_core`, com testes.
 
-## 4.7 Migrações e dados
-- **Prisma Migrate** gera as migrações a partir do `schema.prisma`. Em migrações SQL manuais ficam o RLS, os índices parciais e as FKs com `SET NULL (coluna)`, que o Prisma não expressa.
-- As migrações rodam num container de uso único (`docker compose run --rm api pnpm prisma migrate deploy`) antes de subir a nova versão da API.
-- **Seed:** `create_default_categories(household_id)` é chamado quando uma família é criada.
-- **Migração do protótipo:** um script lê o JSON exportado pelo protótipo (menu do usuário → *Exportar backup*) e grava no banco, convertendo reais em centavos.
-- **Migração da planilha:** importador opcional das abas `Lançamentos - <mês>`, que mapeia *Classificação* e *Categoria* para os `code` padrão.
+## 4.7 Migrações
+- O drift numera as versões do esquema (`schemaVersion`) e roda as migrações ao abrir o banco.
+- Cada migração tem teste: o drift gera "fotografias" do esquema para verificar a passagem de uma versão para a seguinte.
+- Antes de migrar, o app faz uma cópia do arquivo (`alicerce.db.bak-v<N>`).
 
-## 4.8 Volume e crescimento
-Uma família ativa gera cerca de 100 a 300 lançamentos por mês, ou até ~36 mil em 10 anos. Mesmo com mil famílias são dezenas de milhões de linhas, volume tranquilo para um Postgres bem indexado. Particionar `transactions` por data só seria necessário muito além disso.
+## 4.8 Primeira execução e importações
+1. O usuário cria a senha. O app cria o banco, a família, os titulares e as categorias de `categorias-padrao.json`.
+2. Importações disponíveis:
+   - **Backup JSON** do próprio Alicerce (restauração);
+   - **Backup JSON do protótipo** (menu do usuário → Exportar backup), convertendo reais em centavos;
+   - **Planilha `Financeiro 2026.xlsx`**: abas `Lançamentos - <mês>`, mapeando *Classificação* e *Categoria* para os `code` padrão;
+   - **Extratos CSV/OFX** por conta ou cartão.
+
+## 4.9 Volume
+Uma família ativa gera cerca de 100 a 300 lançamentos por mês, ou até ~36 mil em 10 anos. É um volume pequeno para o SQLite com os índices acima.
