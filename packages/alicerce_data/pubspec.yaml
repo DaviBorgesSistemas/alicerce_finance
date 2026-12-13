@@ -8,14 +8,14 @@ resolution: workspace
 environment:
   sdk: ^3.11.5
 
-# Add regular dependencies here.
 dependencies:
   alicerce_core:
     path: ../alicerce_core
-  drift: ^2.36.0
+  drift: ">=2.34.0 <2.35.0"
   sqlite3: ^3.5.2
-  # path: ^1.9.0
 
 dev_dependencies:
+  build_runner: ^2.15.1
+  drift_dev: ">=2.34.0 <2.35.0"
   lints: ^6.0.0
   test: ^1.25.6

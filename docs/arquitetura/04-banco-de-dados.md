@@ -4,6 +4,8 @@
 
 - Especificação das tabelas: [`../banco/schema.sql`](../banco/schema.sql), validada no SQLite 3.49 (26 tabelas).
 - Categorias padrão: [`../banco/categorias-padrao.json`](../banco/categorias-padrao.json) (10 classificações, 56 categorias, as mesmas do protótipo).
+- **Do documento para o código:** `packages/alicerce_data/tool/reference_files.dart` gera `lib/src/db/schema.drift` (lido pelo drift) e a constante das categorias a partir desses dois arquivos. Um teste falha se as cópias ficarem desatualizadas, e outro compara a estrutura do banco criado pelo drift com a do `schema.sql`. Fluxo para mudar o esquema: editar o `schema.sql`, rodar `dart run tool/reference_files.dart`, depois `dart run build_runner build`, e escrever a migração.
+- **Gravações** nas tabelas sincronizáveis passam só pelo `SyncedWriter` (`lib/src/sync/synced_writer.dart`), que preenche `created_at`/`updated_at` pelo relógio lógico e registra a linha na `sync_outbox`, na mesma transação.
 
 ## 4.1 Local do arquivo
 `%APPDATA%\Alicerce\alicerce.db` (pasta de dados do usuário do Windows). O app nunca grava dentro da pasta de instalação.

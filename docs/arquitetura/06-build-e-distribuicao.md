@@ -34,11 +34,13 @@ flutter build windows --release                        # gera o executável
 - Atualização na v1: baixar e rodar o novo instalador. Os dados ficam em `%APPDATA%\Alicerce` e não são tocados.
 
 ## 6.4 Integração contínua
+Workflow em [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml), num runner Windows com o Flutter 3.41.7.
+
 | Item | Proposta | Status |
 |---|---|---|
-| Onde hospedar o código | GitHub (repositório privado) | Proposto |
-| A cada push | `dart format --set-exit-if-changed`, `flutter analyze`, `flutter test` | Proposto |
-| A cada versão (tag) | `flutter build windows --release` num runner Windows + geração do instalador como artefato | Proposto |
+| Onde hospedar o código | GitHub (`alicerce_finance`) | Aceito |
+| A cada push | `dart format --set-exit-if-changed`, `flutter analyze`, `flutter test` (GitHub Actions) | Aceito |
+| A cada versão (tag) | `flutter build windows --release` num runner Windows; executável como artefato (o instalador entra quando for escolhido) | Aceito |
 
 ## 6.5 Requisitos do computador da família
 - Windows 10 (64 bits) ou 11

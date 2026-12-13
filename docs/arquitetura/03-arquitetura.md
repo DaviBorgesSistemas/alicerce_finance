@@ -27,7 +27,7 @@ flowchart TB
 
 | Pacote | Pode usar | Não pode usar |
 |---|---|---|
-| `alicerce_core` | Só Dart (`dart:core`, `collection`, `meta`) | Flutter, drift, `dart:io` |
+| `alicerce_core` | Só Dart (`dart:core`, `collection`, `meta`, `uuid`) | Flutter, drift, `dart:io` |
 | `alicerce_data` | `alicerce_core`, drift, `dart:io` | Flutter (widgets) |
 | `alicerce_app` | Todos | Acesso direto às tabelas: sempre pelos repositórios |
 

@@ -33,7 +33,7 @@ Uma tela nova costuma pedir os quatro ao mesmo tempo.
 - **Pergunte antes de decidir** stack, banco, hospedagem, escopo ou algo marcado como **Proposto** nos docs. Decisão aceita vira ADR em `docs/adr/` (copie `template.md`) e atualiza o `docs/README.md`.
 - **Git é só dele:** nunca rode `git add`, `commit` ou `push`. Ao terminar, liste os arquivos alterados e **sugira a mensagem de commit**.
 - Quando ele pedir **"o comando"**, responda com o comando; não execute.
-- Siga a ordem do [roadmap](docs/arquitetura/07-roadmap.md) e marque os itens concluídos.
+- **Ritmo: um item do [roadmap](docs/arquitetura/07-roadmap.md) por vez.** O Davi diz o que fazer ("próximo item", "item X"); siga a ordem do roadmap. Ao terminar cada item: marque `[x]` no roadmap, pare e entregue o que foi feito, o que foi testado, os arquivos alterados e a mensagem de commit. Só siga para o próximo quando ele pedir.
 - Antes de dizer que terminou: `dart format`, análise e testes passando (comandos abaixo). Se algo falhar, diga.
 
 ## Skills e MCPs disponíveis
@@ -52,10 +52,11 @@ Uma tela nova costuma pedir os quatro ao mesmo tempo.
 ## Comandos (na raiz, salvo indicação)
 ```powershell
 flutter pub get                                   # dependências do workspace
+cd packages/alicerce_data; dart run build_runner build   # gera o código do drift (*.g.dart não vai para o git)
 dart format .                                     # formatação
 dart analyze packages; cd apps/alicerce_app; flutter analyze   # análise
 cd packages/alicerce_core; dart test              # testes do core (idem alicerce_data)
 cd apps/alicerce_app; flutter test                # testes do app
 cd apps/alicerce_app; flutter run -d windows      # rodar
-dart run build_runner build -d                    # geração de código (drift), no pacote que usa
+cd packages/alicerce_data; dart run tool/reference_files.dart   # depois de mudar docs/banco/schema.sql ou categorias-padrao.json
 ```

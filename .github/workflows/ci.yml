@@ -1,0 +1,92 @@
+# Integração contínua do Alicerce (docs/arquitetura/06-build-e-distribuicao.md, 6.4).
+# A cada push e pull request: formatação, análise e testes.
+# A cada tag de versão (v1.0.0...): executável Windows em modo release.
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: '3.41.7'
+
+jobs:
+  verificar:
+    name: Formatação, análise e testes
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Dependências
+        run: flutter pub get
+
+      # Antes do build_runner: o código gerado (*.g.dart) não entra na checagem.
+      - name: Formatação
+        run: dart format --output=none --set-exit-if-changed apps packages
+
+      - name: Código gerado (drift)
+        working-directory: packages/alicerce_data
+        run: dart run build_runner build
+
+      - name: Análise dos pacotes
+        run: dart analyze --fatal-infos packages
+
+      - name: Análise do app
+        working-directory: apps/alicerce_app
+        run: flutter analyze --fatal-infos
+
+      - name: Testes do alicerce_core
+        working-directory: packages/alicerce_core
+        run: dart test
+
+      - name: Testes do alicerce_data
+        working-directory: packages/alicerce_data
+        run: dart test
+
+      - name: Testes do app
+        working-directory: apps/alicerce_app
+        run: flutter test
+
+  executavel:
+    name: Executável Windows (release)
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: verificar
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Dependências
+        run: flutter pub get
+
+      - name: Código gerado (drift)
+        working-directory: packages/alicerce_data
+        run: dart run build_runner build
+
+      - name: Build release
+        working-directory: apps/alicerce_app
+        run: flutter build windows --release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: alicerce-${{ github.ref_name }}-windows
+          path: apps/alicerce_app/build/windows/x64/runner/Release/

@@ -21,7 +21,7 @@ PRAGMA foreign_keys = ON;
 -- Configurações locais do aparelho (não sincronizadas)
 -- ---------------------------------------------------------------------
 CREATE TABLE settings (
-  key        TEXT PRIMARY KEY,
+  "key"      TEXT PRIMARY KEY,                -- entre aspas: KEY é palavra reservada
   value      TEXT NOT NULL,          -- JSON
   updated_at TEXT NOT NULL
 ) STRICT;
@@ -416,7 +416,7 @@ CREATE TABLE audit_log (
   household_id TEXT NOT NULL REFERENCES households(id),
   entity       TEXT NOT NULL,                       -- 'transaction', 'budget_entry'...
   entity_id    TEXT,
-  action       TEXT NOT NULL CHECK (action IN ('create', 'update', 'delete', 'import', 'restore')),
+  "action"     TEXT NOT NULL CHECK ("action" IN ('create', 'update', 'delete', 'import', 'restore')),
   changes      TEXT,                                -- JSON {campo: [antes, depois]}
   created_at   TEXT NOT NULL
 ) STRICT;

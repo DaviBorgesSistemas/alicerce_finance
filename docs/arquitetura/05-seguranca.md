@@ -8,11 +8,11 @@ Dados financeiros da família são sensíveis. Na v1 tudo fica no computador, en
 | Criptografia | Arquivo SQLite inteiro com **SQLCipher 4** (AES-256, páginas autenticadas com HMAC) | Aceito |
 | Derivação da chave | Feita pelo SQLCipher a partir da senha (PBKDF2-HMAC-SHA512, 256 mil iterações por padrão) | Aceito |
 | Armazenamento da senha | **Nenhum**: a senha só existe na memória enquanto o app está aberto | Aceito |
-| Senha mínima | 8 caracteres, com medidor de força na criação | Proposto |
-| Senha errada | Mensagem genérica; espera crescente após 5 tentativas erradas | Proposto |
+| Senha mínima | 8 caracteres, com medidor de força na criação | Aceito |
+| Senha errada | Mensagem genérica; espera crescente após 5 tentativas erradas | Aceito |
 | Trocar senha | `PRAGMA rekey`, pedindo a senha atual | Aceito |
 | Senha esquecida | **Sem recuperação**; só o backup restaura. Aviso claro e confirmação ao criar a senha. | Aceito |
-| Bloqueio automático | Pedir a senha de novo após X minutos sem uso (padrão 15, ajustável) | Proposto |
+| Bloqueio automático | Pedir a senha de novo após X minutos sem uso (padrão 15, ajustável) | Aceito |
 | "Lembrar neste computador" | Guardar a chave no Cofre de Credenciais do Windows (DPAPI), opcional | Proposto (avaliar depois da v1) |
 
 ## 5.2 Backups

@@ -2,6 +2,8 @@
 
 Fases incrementais: cada uma termina com algo **utilizável pela família**. Não há prazos fixos; a ordem importa mais que as datas.
 
+**Andamento:** `- [x]` = feito, `- [ ]` = a fazer. Fase 0 concluída em 13/12/2026; próxima: **Fase 1**.
+
 ```mermaid
 flowchart LR
     F0[Fase 0<br/>Fundação] --> F1[Fase 1<br/>Lançamentos]
@@ -28,15 +30,15 @@ Precisam de resposta **antes da Fase 1**, porque mudam o banco ou o escopo. Deta
 | Itens "Proposto" | Aprovar ou trocar as escolhas da [stack](02-stack.md), da [segurança](05-seguranca.md) e da [distribuição](06-build-e-distribuicao.md) | — |
 
 ## Fase 0: Fundação
-- [ ] Workspace Dart com `alicerce_core`, `alicerce_data` e `alicerce_app`; análise estática e formatação
-- [ ] **Teste técnico do SQLCipher no Windows** com drift: criar, abrir com senha, recusar senha errada, trocar senha (maior risco técnico; fazer primeiro)
-- [ ] Banco a partir de [`schema.sql`](../banco/schema.sql); seed de [`categorias-padrao.json`](../banco/categorias-padrao.json)
-- [ ] `Money`, `Month` e UUID v7 no core, com testes
-- [ ] Relógio lógico no `updated_at` e registro na `sync_outbox` em toda gravação dos repositórios ([ADR 0009](../adr/0009-sincronizacao-por-pasta-compartilhada.md)); barato agora, caro de migrar depois
-- [ ] Tema (cores, fontes Manrope e Sora, espaçamentos) a partir do protótipo; shell com menu lateral e barra superior
-- [ ] Telas de criar senha, abrir e trocar senha; primeira execução (família, titulares, dependentes)
-- [ ] Componentes base: cartão, KPI, painel lateral de formulário, seletor de categoria, campo de dinheiro
-- [ ] CI com análise e testes; build `--release` gerando o executável
+- [x] Workspace Dart com `alicerce_core`, `alicerce_data` e `alicerce_app`; análise estática e formatação (regras padrão; as regras de import entre pacotes ficam para depois)
+- [x] **Teste técnico do SQLCipher no Windows** com drift: criar, abrir com senha, recusar senha errada, trocar senha (maior risco técnico; fazer primeiro). Resultado: SQLCipher 4.18.0 (SQLite 3.53.4) pelo pacote `sqlite3` com `source: sqlcipher`; o `sqlcipher.dll` vai junto no build do Windows. Código em `alicerce_data/lib/src/db/encrypted_database.dart`, 11 testes
+- [x] Banco a partir de [`schema.sql`](../banco/schema.sql); seed de [`categorias-padrao.json`](../banco/categorias-padrao.json)
+- [x] `Money`, `Month` e UUID v7 no core, com testes
+- [x] Relógio lógico no `updated_at` e registro na `sync_outbox` em toda gravação dos repositórios ([ADR 0009](../adr/0009-sincronizacao-por-pasta-compartilhada.md)); barato agora, caro de migrar depois
+- [x] Tema (cores, fontes Manrope e Sora, espaçamentos) a partir do protótipo; shell com menu lateral e barra superior
+- [x] Telas de criar senha, abrir e trocar senha; primeira execução (família, titulares, dependentes); espera crescente após 5 senhas erradas; bloqueio após 15 min sem uso
+- [x] Componentes base: cartão, KPI, painel lateral de formulário, seletor de categoria, campo de dinheiro (e valor em reais no desenho do protótipo)
+- [x] CI com análise e testes; build `--release` gerando o executável (`.github/workflows/ci.yml`)
 
 **Pronto quando:** o app abre com senha, cria a família com as categorias padrão e mostra o menu com as telas vazias.
 

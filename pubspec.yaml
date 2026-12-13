@@ -8,3 +8,10 @@ workspace:
   - packages/alicerce_core
   - packages/alicerce_data
   - apps/alicerce_app
+
+# SQLCipher no lugar do SQLite comum (ADR 0005). O pacote sqlite3 baixa a build
+# pronta do GitHub e confere o sha256; vale para todos os pacotes do workspace.
+hooks:
+  user_defines:
+    sqlite3:
+      source: sqlcipher
