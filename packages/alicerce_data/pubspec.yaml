@@ -12,6 +12,8 @@ environment:
 dependencies:
   alicerce_core:
     path: ../alicerce_core
+  drift: ^2.36.0
+  sqlite3: ^3.5.2
   # path: ^1.9.0
 
 dev_dependencies:
