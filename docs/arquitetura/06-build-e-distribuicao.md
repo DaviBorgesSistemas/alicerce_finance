@@ -28,6 +28,7 @@ flutter build windows --release                        # gera o executável
 **Assinatura de código:** sem certificado, o Windows mostra um aviso na primeira execução. Para uso da família isso é aceitável. Um certificado de assinatura (custo anual) só se justifica se o app for distribuído a terceiros.
 
 ## 6.3 Versionamento e atualização
+- Identificador do app: **`br.com.dcbsys.alicerce`** (organização `br.com.dcbsys`). No Windows aparece como empresa no executável `alicerce.exe`; será o `applicationId` do Android, o bundle id do iOS e a identidade do MSIX quando essas plataformas entrarem.
 - Versão semântica no `pubspec.yaml` do app (`1.0.0+1`), exibida em "Sobre".
 - O esquema do banco tem numeração própria (`schemaVersion` do drift); o app migra ao abrir, com cópia de segurança antes ([Banco de dados §4.7](04-banco-de-dados.md#47-migrações)).
 - Atualização na v1: baixar e rodar o novo instalador. Os dados ficam em `%APPDATA%\Alicerce` e não são tocados.

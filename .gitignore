@@ -1,0 +1,5 @@
+# Dart/Flutter (raiz do workspace)
+.dart_tool/
+build/
+*.iml
+.idea/

@@ -1,0 +1,19 @@
+name: alicerce_data
+description: Acesso a dados do Alicerce (drift + SQLCipher, repositórios, importação, backup, sincronização).
+publish_to: none
+version: 1.0.0
+
+resolution: workspace
+
+environment:
+  sdk: ^3.11.5
+
+# Add regular dependencies here.
+dependencies:
+  alicerce_core:
+    path: ../alicerce_core
+  # path: ^1.9.0
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.6
