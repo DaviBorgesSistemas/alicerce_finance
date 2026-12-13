@@ -12,17 +12,18 @@ Substituir o aplicativo de planejamento financeiro usado hoje e a planilha `Fina
 | Fase | Como roda |
 |---|---|
 | **v1** | Aplicativo **desktop Windows** em Flutter, dados num arquivo SQLite criptografado no próprio computador. Sem servidor, sem login por e-mail, sem custo de hospedagem. ([ADR 0001](../adr/0001-flutter-multiplataforma.md), [ADR 0002](../adr/0002-sqlite-local-com-drift.md)) |
+| Vários computadores | Cada computador com seu banco, sincronizando por uma **pasta compartilhada** (OneDrive, Drive, Syncthing), com arquivos criptografados. Sem servidor. ([ADR 0009](../adr/0009-sincronizacao-por-pasta-compartilhada.md)) |
 | Servidor | **Serverpod + PostgreSQL** sincronizando os dados entre aparelhos; login por e-mail e senha; Docker ([ADR 0006](../adr/0006-esquema-pronto-para-sincronizacao.md)) |
 | Celular e web | O mesmo código Flutter compilado para Android, iOS e navegador |
 
 ## Usuários
 | Perfil | Descrição | v1 |
 |---|---|---|
-| Titular | Adulto da família (ex.: Ana, Davi) | Todos usam o mesmo computador e a mesma senha |
+| Titular | Adulto da família (ex.: Ana, Davi) | Sem login individual; cada computador tem sua senha de abertura e, com a sincronização, todos veem os mesmos dados |
 | Dependente | Pessoa sem acesso próprio, usada em categorias, projetos e proteção (ex.: Elisa) | Cadastro em `people` |
 | Planejador (futuro) | Consultor convidado, somente leitura | Só com o servidor |
 
-O modelo de dados já separa os dados por família ([ADR 0007](../adr/0007-multifamilia-no-modelo.md)). Na v1 existe uma família por instalação.
+O modelo de dados já separa os dados por família ([ADR 0007](../adr/0007-multifamilia-no-modelo.md)). Na v1 existe uma família por instalação; com a sincronização, vários computadores compartilham a mesma família.
 
 ## Escopo
 ### Versão 1 (paridade com o protótipo, no desktop)
@@ -42,7 +43,7 @@ O modelo de dados já separa os dados por família ([ADR 0007](../adr/0007-multi
 Algumas lacunas do [inventário de funcionalidades](../produto/funcionalidades.md) mudam o banco e precisam de decisão antes da Fase 1. Lista em [Roadmap → Decisões pendentes](07-roadmap.md#decisões-pendentes).
 
 ### Fora da versão 1
-- Sincronização, login por e-mail e senha, servidor, Docker, hospedagem
+- Servidor, login por e-mail e senha, Docker, hospedagem (a sincronização entre computadores vem antes, sem servidor: [Roadmap, Fase 2](07-roadmap.md#fase-2-sincronização-entre-computadores))
 - Celular, web, macOS e Linux
 - Open Finance (conexão automática com bancos)
 - Cotação automática de investimentos
@@ -55,12 +56,12 @@ Se o sistema for vendido, entram itens que a arquitetura já comporta: cadastro 
 ## Requisitos não funcionais
 | Atributo | Requisito |
 |---|---|
-| Privacidade | Arquivo do banco inteiro criptografado; nada sai do computador sem ação do usuário. Ver [Segurança](05-seguranca.md). |
+| Privacidade | Arquivo do banco inteiro criptografado; nada sai do computador sem ação do usuário; o que vai para a pasta de sincronização sai criptografado. Ver [Segurança](05-seguranca.md). |
 | Exatidão | Nenhum erro de arredondamento: dinheiro em centavos inteiros ([ADR 0003](../adr/0003-dinheiro-em-centavos.md)). |
 | Durabilidade | Gravações em transação; backup JSON restaurável ([ADR 0008](../adr/0008-backup-por-exportacao-json.md)). |
 | Desempenho | Telas principais em menos de 1 s com 10 anos de lançamentos (cerca de 36 mil linhas). Abertura do app em menos de 3 s. |
 | Usabilidade | Português do Brasil; teclado e mouse (atalhos como no protótipo); janela redimensionável a partir de 1024 × 680. |
-| Custo | Zero na v1: sem servidor nem serviços pagos. |
+| Custo | Zero na v1: sem servidor nem serviços pagos (a sincronização usa a nuvem pessoal que a família já tem, ou Syncthing). |
 | Manutenção | Uma pessoa consegue manter: uma linguagem (Dart), um repositório, testes automatizados nas regras de cálculo. |
 | Portabilidade | Mesmo código para celular e web nas fases seguintes; layouts responsivos desde a v1. |
 

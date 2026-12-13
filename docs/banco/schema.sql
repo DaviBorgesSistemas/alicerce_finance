@@ -12,7 +12,8 @@
 --   datas         TEXT 'AAAA-MM-DD'   meses TEXT 'AAAA-MM'
 --   instantes     TEXT ISO-8601 em UTC ('2026-12-13T14:05:00.000Z')
 --   booleanos     INTEGER 0/1
---   deleted_at    exclusão lógica (a linha continua para a sincronização futura)
+--   deleted_at    exclusão lógica (a linha continua para a sincronização propagar)
+--   updated_at    relógio lógico: max(agora, maior updated_at visto + 1 ms) (ADR 0009)
 -- =====================================================================
 PRAGMA foreign_keys = ON;
 
@@ -420,3 +421,26 @@ CREATE TABLE audit_log (
   created_at   TEXT NOT NULL
 ) STRICT;
 CREATE INDEX audit_log_entity_idx ON audit_log (entity, entity_id);
+
+-- ---------------------------------------------------------------------
+-- Sincronização entre computadores (local, não sincronizado) · ADR 0009
+-- ---------------------------------------------------------------------
+-- Fila de saída: o que ESTE computador gravou e ainda não enviou.
+-- Guarda só o ponteiro; o envio lê a linha atual (várias edições viram uma).
+CREATE TABLE sync_outbox (
+  seq        INTEGER PRIMARY KEY,
+  entity     TEXT NOT NULL,                         -- nome da tabela: 'transactions'...
+  entity_id  TEXT NOT NULL,
+  updated_at TEXT NOT NULL                          -- para limpar só se a linha não mudou desde o envio
+) STRICT;
+CREATE UNIQUE INDEX sync_outbox_entity_uq ON sync_outbox (entity, entity_id);
+
+-- Outros computadores da família e o último lote aplicado de cada um.
+-- O id deste computador, a pasta e a chave de sincronização ficam em settings ('sync').
+CREATE TABLE sync_peers (
+  device_id    TEXT PRIMARY KEY,
+  name         TEXT NOT NULL,
+  last_seq     INTEGER NOT NULL DEFAULT 0 CHECK (last_seq >= 0),
+  last_seen_at TEXT,
+  removed_at   TEXT
+) STRICT;

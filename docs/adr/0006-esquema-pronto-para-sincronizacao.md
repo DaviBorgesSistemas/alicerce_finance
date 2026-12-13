@@ -20,7 +20,7 @@ Também ficam preparados desde já:
 - `household_id` em todas as tabelas de dados ([ADR 0007](0007-multifamilia-no-modelo.md));
 - regras de negócio em `alicerce_core`, reaproveitáveis pelo servidor Serverpod ([ADR 0004](0004-monolito-modular-em-pacotes.md)).
 
-O protocolo de sincronização em si (detecção de conflito, última gravação vence por linha ou por campo) é decidido na fase do servidor.
+O protocolo de sincronização (última gravação vence por linha, relógio lógico no `updated_at`, fila de saída) foi definido antes do servidor, para sincronizar computadores por pasta compartilhada: ver [ADR 0009](0009-sincronizacao-por-pasta-compartilhada.md). O servidor reaproveita o mesmo protocolo.
 
 ## Alternativas consideradas
 | Alternativa | Por que não |

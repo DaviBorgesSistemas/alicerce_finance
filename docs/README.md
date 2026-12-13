@@ -12,6 +12,7 @@ O protótipo navegável (referência visual) está em [`../prototipo/alicerce/`]
 | Organização | Monólito modular em 3 pacotes; regras de negócio em Dart puro, reaproveitáveis pelo servidor |
 | Modelo de dados | Dinheiro em centavos; UUID v7, `updated_at` e exclusão lógica (pronto para sincronizar); `household_id` em tudo (pronto para várias famílias) |
 | Backup | Exportação e importação em JSON |
+| Vários computadores | Sincronização por **pasta compartilhada** (OneDrive, Drive, Syncthing), lotes criptografados, sem servidor |
 | Bancos | Importação de CSV/OFX na v1; Open Finance numa fase futura |
 | Depois da v1 | Servidor **Serverpod + PostgreSQL** (com Docker e login por e-mail e senha), depois celular e web |
 
@@ -20,9 +21,9 @@ O protótipo navegável (referência visual) está em [`../prototipo/alicerce/`]
 |---|---|---|
 | 1 | [Visão geral](arquitetura/01-visao-geral.md) | Objetivo, usuários, escopo da v1, requisitos não funcionais, glossário |
 | 2 | [Stack tecnológica](arquitetura/02-stack.md) | Flutter, drift, SQLCipher e bibliotecas, com status Aceito ou Proposto |
-| 3 | [Arquitetura da solução](arquitetura/03-arquitetura.md) | Pacotes, estrutura do repositório, fluxo de dados, regras de cálculo, evolução para o servidor |
+| 3 | [Arquitetura da solução](arquitetura/03-arquitetura.md) | Pacotes, estrutura do repositório, fluxo de dados, regras de cálculo, sincronização sem servidor, evolução para o servidor |
 | 4 | [Banco de dados](arquitetura/04-banco-de-dados.md) | Convenções SQLite, modelo, índices, migrações, primeira execução |
-| 5 | [Segurança e privacidade](arquitetura/05-seguranca.md) | Senha, criptografia, backups, LGPD |
+| 5 | [Segurança e privacidade](arquitetura/05-seguranca.md) | Senha, criptografia, backups, sincronização, LGPD |
 | 6 | [Build e distribuição](arquitetura/06-build-e-distribuicao.md) | Ambiente, instalador Windows, versões, integração contínua |
 | 7 | [Roadmap](arquitetura/07-roadmap.md) | Decisões pendentes e fases, da fundação ao produto |
 
@@ -44,6 +45,7 @@ O protótipo navegável (referência visual) está em [`../prototipo/alicerce/`]
 | [0006](adr/0006-esquema-pronto-para-sincronizacao.md) | Esquema pronto para sincronização futura | Aceito |
 | [0007](adr/0007-multifamilia-no-modelo.md) | Modelo de dados pronto para várias famílias | Aceito |
 | [0008](adr/0008-backup-por-exportacao-json.md) | Backup por exportação e importação em JSON | Aceito |
+| [0009](adr/0009-sincronizacao-por-pasta-compartilhada.md) | Sincronização entre computadores por pasta compartilhada, sem servidor | Aceito |
 
 **Aceito** = decidido. **Proposto** (nos documentos) = recomendação técnica que aguarda aprovação.
 Para registrar uma nova decisão, copie [`adr/template.md`](adr/template.md).

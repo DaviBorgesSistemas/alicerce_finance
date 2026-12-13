@@ -5,12 +5,13 @@ Fases incrementais: cada uma termina com algo **utilizável pela família**. Nã
 ```mermaid
 flowchart LR
     F0[Fase 0<br/>Fundação] --> F1[Fase 1<br/>Lançamentos]
-    F1 --> F2[Fase 2<br/>Plano e saúde]
-    F2 --> F3[Fase 3<br/>Patrimônio e futuro]
-    F3 --> F4[Fase 4<br/>Servidor e sincronização]
-    F4 --> F5[Fase 5<br/>Celular e web]
-    F5 --> F6[Fase 6<br/>Automação]
-    F6 --> F7[Fase 7<br/>Produto]
+    F1 --> F2[Fase 2<br/>Sincronização<br/>entre computadores]
+    F2 --> F3[Fase 3<br/>Plano e saúde]
+    F3 --> F4[Fase 4<br/>Patrimônio e futuro]
+    F4 --> F5[Fase 5<br/>Servidor]
+    F5 --> F6[Fase 6<br/>Celular e web]
+    F6 --> F7[Fase 7<br/>Automação]
+    F7 --> F8[Fase 8<br/>Produto]
 ```
 
 ## Decisões pendentes
@@ -31,6 +32,7 @@ Precisam de resposta **antes da Fase 1**, porque mudam o banco ou o escopo. Deta
 - [ ] **Teste técnico do SQLCipher no Windows** com drift: criar, abrir com senha, recusar senha errada, trocar senha (maior risco técnico; fazer primeiro)
 - [ ] Banco a partir de [`schema.sql`](../banco/schema.sql); seed de [`categorias-padrao.json`](../banco/categorias-padrao.json)
 - [ ] `Money`, `Month` e UUID v7 no core, com testes
+- [ ] Relógio lógico no `updated_at` e registro na `sync_outbox` em toda gravação dos repositórios ([ADR 0009](../adr/0009-sincronizacao-por-pasta-compartilhada.md)); barato agora, caro de migrar depois
 - [ ] Tema (cores, fontes Manrope e Sora, espaçamentos) a partir do protótipo; shell com menu lateral e barra superior
 - [ ] Telas de criar senha, abrir e trocar senha; primeira execução (família, titulares, dependentes)
 - [ ] Componentes base: cartão, KPI, painel lateral de formulário, seletor de categoria, campo de dinheiro
@@ -51,7 +53,18 @@ Precisam de resposta **antes da Fase 1**, porque mudam o banco ou o escopo. Deta
 
 **Pronto quando:** a família para de usar a planilha para registrar gastos.
 
-## Fase 2: Plano e saúde financeira
+## Fase 2: Sincronização entre computadores
+Sem servidor, pela pasta compartilhada ([ADR 0009](../adr/0009-sincronizacao-por-pasta-compartilhada.md), [Arquitetura 3.7](03-arquitetura.md#37-sincronização-entre-computadores-sem-servidor)).
+- [ ] Interface `SyncTransport` e regra de fusão no core, com testes (conflito, empate, exclusão, chave natural repetida, relógio atrasado)
+- [ ] `FolderTransport`: lotes e fotos criptografados, gravação atômica, leitura tolerante a arquivo incompleto
+- [ ] Ativar sincronização, senha de sincronização e "Entrar numa família existente" na primeira execução
+- [ ] Sincronizar ao abrir, ao fechar, a cada 5 min e pelo botão; indicador de estado na barra superior
+- [ ] Fotos periódicas, limpeza de lotes lidos, remover computador e trocar a chave
+- [ ] Teste com dois computadores reais no OneDrive (ou Google Drive) e no Syncthing, editando com e sem internet
+
+**Pronto quando:** dois computadores usam os mesmos dados no dia a dia, sem perder lançamentos.
+
+## Fase 3: Plano e saúde financeira
 - [ ] Médias e metas por categoria (versionadas por mês), edição por classificação
 - [ ] Recalcular médias pelos últimos meses
 - [ ] Gráfico renda × gastos; economia ao cumprir metas
@@ -60,7 +73,7 @@ Precisam de resposta **antes da Fase 1**, porque mudam o banco ou o escopo. Deta
 - [ ] Recorrências e "Previstos"; Agenda de vencimentos
 - [ ] Relatórios (fluxo de caixa, tendências por categoria)
 
-## Fase 3: Patrimônio, investimentos, futuro e proteção
+## Fase 4: Patrimônio, investimentos, futuro e proteção
 - [ ] Carteira de investimentos, objetivos e histórico de saldos
 - [ ] Bens, financiamentos e dívidas; patrimônio líquido
 - [ ] Projetos (prioridade, tabela, resumo por prazo)
@@ -69,24 +82,25 @@ Precisam de resposta **antes da Fase 1**, porque mudam o banco ou o escopo. Deta
 
 **Pronto quando:** o aplicativo antigo pode ser cancelado (paridade completa com o protótipo).
 
-## Fase 4: Servidor e sincronização
-- [ ] Decidir hospedagem, protocolo de sincronização e tratamento de conflitos
+## Fase 5: Servidor
+- [ ] Decidir hospedagem
+- [ ] `ServerpodTransport` com o mesmo protocolo da Fase 2; migrar os computadores da pasta para o servidor
 - [ ] Serverpod + PostgreSQL em Docker, reaproveitando `alicerce_core`
 - [ ] Login por e-mail e senha; convite do segundo titular; papéis
 - [ ] Sincronização do SQLite local com o servidor (primeira carga a partir do backup JSON)
 - [ ] Backup automático no servidor
 
-## Fase 5: Celular e web
+## Fase 6: Celular e web
 - [ ] Layouts de celular e tablet (referência: versão responsiva do protótipo)
 - [ ] Build Android e iOS; web com SQLite em WebAssembly
 - [ ] Publicação nas lojas ou distribuição interna
 
-## Fase 6: Automação
+## Fase 7: Automação
 - [ ] Open Finance via agregador (ex.: Pluggy, Belvo)
 - [ ] Notificações: fatura vencendo, meta estourada, lançamentos sem categoria
 - [ ] Relatórios anuais (base para o imposto de renda)
 
-## Fase 7: Produto (se decidir vender)
+## Fase 8: Produto (se decidir vender)
 - [ ] Cadastro público, período de teste, planos e cobrança
 - [ ] Termos de uso, política de privacidade, encarregado de dados (LGPD)
 - [ ] Painel administrativo e métricas de uso
@@ -101,4 +115,6 @@ Precisam de resposta **antes da Fase 1**, porque mudam o banco ou o escopo. Deta
 | Formatos de CSV/OFX variam entre bancos | Perfis por banco e testes com arquivos reais anonimizados |
 | Mudança de esquema quebrar dados existentes | Migrações do drift testadas e cópia do arquivo antes de migrar |
 | Escopo crescer antes de usar | Cada fase entrega valor; a família usa desde a Fase 1 |
-| Sincronização complexa na Fase 4 | Esquema já preparado (UUID, `updated_at`, `deleted_at`) desde a v1 |
+| Sincronização complexa | Esquema já preparado (UUID, `updated_at`, `deleted_at`) desde a v1; protocolo validado na Fase 2 antes do servidor |
+| Pasta de nuvem atrasa, duplica ou corrompe arquivos | Cada computador escreve só na própria subpasta; gravação atômica; lotes autenticados (GCM) e reprocessáveis |
+| Edição do mesmo lançamento em dois computadores | Última gravação vence por linha; a versão perdedora fica no histórico |

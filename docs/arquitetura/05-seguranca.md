@@ -24,7 +24,20 @@ Dados financeiros da família são sensíveis. Na v1 tudo fica no computador, en
 | Cópia automática | Exportar para uma pasta escolhida (ex.: OneDrive) ao fechar o app | Proposto |
 | Teste de restauração | Importar um backup recém-gerado num banco temporário e comparar contagens e somas (teste automatizado) | Aceito |
 
-## 5.3 Proteções do aplicativo
+## 5.3 Sincronização por pasta compartilhada
+Aceito ([ADR 0009](../adr/0009-sincronizacao-por-pasta-compartilhada.md)). A pasta fica num serviço de terceiros (OneDrive, Drive...), então tudo o que vai para ela é criptografado.
+
+| Item | Decisão | Status |
+|---|---|---|
+| Chave de sincronização | Aleatória, 256 bits, gerada no primeiro computador; guardada dentro do banco SQLCipher de cada computador | Aceito |
+| Senha de sincronização | Comum à família, usada só para um computador novo entrar. Protege a cópia da chave em `household.json` (Argon2id + AES-256-GCM) | Aceito |
+| Lotes e fotos | AES-256-GCM com a chave de sincronização; nonce aleatório por arquivo; cabeçalho (família, computador, número do lote, versões) autenticado junto | Aceito |
+| O que fica visível na nuvem | Só nomes de arquivos (ids e números de lote), tamanhos e horários; nenhum valor, descrição ou nome | Aceito |
+| Trocar a senha de sincronização | Recifra só a cópia da chave em `household.json`; os lotes não mudam | Aceito |
+| Computador perdido ou roubado | Remover o computador da família e **trocar a chave** (gera chave nova e nova foto; os demais entram de novo com a senha) | Aceito |
+| Arquivo adulterado | Rejeitado pela autenticação do GCM e registrado; a sincronização continua com os demais | Aceito |
+
+## 5.4 Proteções do aplicativo
 | Ameaça | Mitigação |
 |---|---|
 | Cópia do arquivo do banco | Criptografia SQLCipher |
@@ -35,11 +48,11 @@ Dados financeiros da família são sensíveis. Na v1 tudo fica no computador, en
 | Instalador adulterado | Distribuição só pelo canal oficial; assinatura de código avaliada em [Build e distribuição](06-build-e-distribuicao.md) |
 | Tela à vista | Opção de ocultar valores, como o "olho" dos apps de banco (Proposto) |
 
-## 5.4 Minimização de dados
+## 5.5 Minimização de dados
 **Nunca armazenar:** número completo de cartão (só os 4 últimos dígitos), CVV, senhas de banco, CPF.
 
-## 5.5 LGPD
+## 5.6 LGPD
 Enquanto o sistema for só da família, é uso pessoal e doméstico, fora do escopo prático da LGPD. Se virar produto (com servidor), passam a valer: papel de controlador, política de privacidade e termos de uso, canal do encarregado de dados, exportação e exclusão de dados a pedido do titular e plano de resposta a incidentes.
 
-## 5.6 Fase do servidor (referência)
+## 5.7 Fase do servidor (referência)
 Entram junto com o Serverpod: login por e-mail e senha com hash Argon2id, sessões revogáveis, limite de tentativas, TLS em toda comunicação, isolamento por família no PostgreSQL (Row Level Security) e backups criptografados do servidor. Os detalhes serão definidos no início dessa fase.

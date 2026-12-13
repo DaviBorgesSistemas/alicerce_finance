@@ -20,6 +20,8 @@
 | IDs | UUID v7 (pacote `uuid`) | Aceito ([ADR 0006](../adr/0006-esquema-pronto-para-sincronizacao.md)) |
 | Dinheiro | `int` em centavos, tipo `Money` próprio | Aceito ([ADR 0003](../adr/0003-dinheiro-em-centavos.md)) |
 | Backup | JSON próprio (`dart:convert`) | Aceito ([ADR 0008](../adr/0008-backup-por-exportacao-json.md)) |
+| Sincronização entre computadores | Lotes JSON numa pasta compartilhada (OneDrive, Drive, Syncthing...), sem servidor | Aceito ([ADR 0009](../adr/0009-sincronizacao-por-pasta-compartilhada.md)) |
+| Criptografia dos lotes e do backup | Pacote `cryptography` (AES-256-GCM, Argon2id) | Proposto |
 | Importação CSV | pacote `csv` | Proposto |
 | Importação OFX | Leitor próprio (OFX 1.x SGML e 2.x XML dos bancos brasileiros) | Proposto |
 

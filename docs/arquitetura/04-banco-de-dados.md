@@ -2,7 +2,7 @@
 
 **SQLite** num arquivo local, acessado pelo **drift** e criptografado com **SQLCipher** ([ADR 0002](../adr/0002-sqlite-local-com-drift.md), [ADR 0005](../adr/0005-banco-criptografado-e-senha.md)).
 
-- Especificação das tabelas: [`../banco/schema.sql`](../banco/schema.sql), validada no SQLite 3.49 (24 tabelas).
+- Especificação das tabelas: [`../banco/schema.sql`](../banco/schema.sql), validada no SQLite 3.49 (26 tabelas).
 - Categorias padrão: [`../banco/categorias-padrao.json`](../banco/categorias-padrao.json) (10 classificações, 56 categorias, as mesmas do protótipo).
 
 ## 4.1 Local do arquivo
@@ -18,14 +18,14 @@
 | Dinheiro | `INTEGER` em **centavos**, sufixo `_cents` ([ADR 0003](../adr/0003-dinheiro-em-centavos.md)). R$ 1.234,56 = `123456`. |
 | Sinal | Em `transactions.amount_cents`: **negativo = saída**, **positivo = entrada**. Nas demais tabelas, valores ≥ 0. |
 | Datas | `TEXT 'AAAA-MM-DD'`; meses `TEXT 'AAAA-MM'`. Validadas por `CHECK`; comparação de texto já ordena corretamente. |
-| Instantes | `TEXT` ISO-8601 em UTC (`created_at`, `updated_at`, `deleted_at`), preenchidos pelo repositório |
+| Instantes | `TEXT` ISO-8601 em UTC (`created_at`, `updated_at`, `deleted_at`), preenchidos pelo repositório. `updated_at` segue o relógio lógico da sincronização: nunca anda para trás ([ADR 0009](../adr/0009-sincronizacao-por-pasta-compartilhada.md)) |
 | Percentuais | Pontos-base: `real_rate_bp = 400` é 4,00% |
 | Valores fechados | `TEXT` com `CHECK (... IN (...))`, mapeados para `enum` no Dart |
 | Booleanos | `INTEGER` 0/1 |
 | Exclusão | **Lógica** (`deleted_at`) em todas as tabelas sincronizáveis. `archived_at` esconde contas, cartões e categorias sem excluir. |
 | Unicidade | Índices únicos parciais `WHERE deleted_at IS NULL`, para permitir recriar algo excluído |
 
-`settings` (preferências do aparelho) e `audit_log` (histórico local) **não** seguem as regras de sincronização.
+`settings` (preferências do aparelho), `audit_log` (histórico local), `sync_outbox` e `sync_peers` (controle da sincronização) **não** seguem as regras de sincronização.
 
 ## 4.3 Modelo de dados
 ```mermaid
@@ -70,6 +70,7 @@ Toda tabela também se liga a `households` por `household_id` (omitido no diagra
 | Patrimônio e investimentos | `investments`, `investment_balances`, `assets`, `debts` | `investments.goal` alimenta a reserva e os objetivos. |
 | Proteção | `protection_needs`, `insurance_policies` | |
 | Local | `settings`, `audit_log` | Não sincronizadas |
+| Sincronização | `sync_outbox`, `sync_peers` | Locais. Fila do que este computador gravou e ainda não enviou; último lote lido de cada outro computador ([Arquitetura 3.7](03-arquitetura.md#37-sincronização-entre-computadores-sem-servidor)) |
 
 ## 4.5 Consultas críticas e índices
 | Tela | Consulta | Índice |
@@ -79,7 +80,8 @@ Toda tabela também se liga a `households` por `household_id` (omitido no diagra
 | Contas | Uso da fatura aberta do cartão | `transactions_card_statement_idx` |
 | Alerta "sem categoria" | Contagem de pendentes | `transactions_uncategorized_idx` |
 | Importação | Deduplicação | Únicos `(account_id, external_id)` e `(card_id, external_id)` + `dedup_hash` |
-| Sincronização (futuro) | O que mudou desde X | `transactions_sync_idx (household_id, updated_at)` |
+| Sincronização | O que mudou desde X (foto completa, servidor) | `transactions_sync_idx (household_id, updated_at)` |
+| Sincronização | Próximo lote a enviar | `sync_outbox` (ordem de `seq`), único `(entity, entity_id)` |
 
 Gasto do mês por categoria (tela Plano):
 ```sql
@@ -121,6 +123,7 @@ Regras mais complexas ficam em `alicerce_core`, com testes.
 
 ## 4.8 Primeira execução e importações
 1. O usuário cria a senha. O app cria o banco, a família, os titulares e as categorias de `categorias-padrao.json`.
+   Alternativa: **Entrar numa família existente** pela pasta de sincronização; nesse caso nada é semeado e os dados vêm da foto mais recente ([Arquitetura 3.7](03-arquitetura.md#entrar-com-um-computador-novo)).
 2. Importações disponíveis:
    - **Backup JSON** do próprio Alicerce (restauração);
    - **Backup JSON do protótipo** (menu do usuário → Exportar backup), convertendo reais em centavos;
