@@ -1,0 +1,67 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../navigation/destinations.dart';
+import '../session/idle_lock.dart';
+import '../session/session.dart';
+import '../theme/app_sizes.dart';
+import 'sidebar.dart';
+import 'top_bar.dart';
+
+/// Moldura das telas do app: menu lateral, barra superior e o conteúdo da
+/// página atual. Bloqueia sozinho depois de um tempo sem uso.
+class AppShell extends ConsumerWidget {
+  const AppShell({super.key, required this.location, required this.child});
+
+  final String location;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final destination = Destination.fromPath(location);
+    final session = ref.watch(sessionProvider);
+    final familyName = session is Unlocked ? session.household.name : null;
+
+    return IdleLock(
+      child: Scaffold(
+        body: LayoutBuilder(
+          builder: (context, constraints) => Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Sidebar(
+                current: destination,
+                isCompact: constraints.maxWidth < AppSizes.compactBreakpoint,
+              ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    TopBar(
+                      title: _pageTitle(destination, familyName),
+                      subtitle: destination?.subtitle ?? '',
+                    ),
+                    Expanded(child: child),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Na Início o título é uma saudação, como no protótipo.
+  static String _pageTitle(Destination? destination, String? familyName) {
+    if (destination != Destination.inicio || familyName == null) {
+      return destination?.title ?? '';
+    }
+    final hour = DateTime.now().hour;
+    final greeting = hour < 12
+        ? 'Bom dia'
+        : hour < 18
+        ? 'Boa tarde'
+        : 'Boa noite';
+    return '$greeting, $familyName!';
+  }
+}

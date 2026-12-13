@@ -1,0 +1,113 @@
+import 'package:alicerce_app/app/alicerce_app.dart';
+import 'package:alicerce_app/app/session/session.dart';
+import 'package:alicerce_data/alicerce_data.dart';
+import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+
+/// Controlador que só devolve um estado fixo, para testar as telas sem banco.
+class _FixedSession extends SessionController {
+  _FixedSession(this.fixed);
+
+  final SessionState fixed;
+
+  @override
+  SessionState build() => fixed;
+}
+
+void main() {
+  setUpAll(() => initializeDateFormatting('pt_BR'));
+
+  Future<void> pumpApp(WidgetTester tester, SessionState session) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [sessionProvider.overrideWith(() => _FixedSession(session))],
+        child: const AlicerceApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('sem banco, abre na criação da senha', (tester) async {
+    await pumpApp(tester, const NeedsPassword());
+
+    expect(find.text('Crie a senha da família'), findsOneWidget);
+  });
+
+  testWidgets('com banco bloqueado, pede a senha', (tester) async {
+    await pumpApp(tester, const Locked());
+
+    expect(find.text('Bem-vindos de volta'), findsOneWidget);
+  });
+
+  testWidgets('aberto, mostra o shell e navega pelo menu', (tester) async {
+    final database = AppDatabase(NativeDatabase.memory());
+    addTearDown(database.close);
+    final writer = await tester.runAsync(() => SyncedWriter.open(database));
+    final session = Unlocked(
+      OpenConnection(database: database, writer: writer!),
+      const Household(
+        id: 'h1',
+        name: 'Família Borges',
+        emergencyMonths: 6,
+        monthlyInvestGoalCents: 0,
+        createdAt: '',
+        updatedAt: '',
+      ),
+    );
+
+    await pumpApp(tester, session);
+
+    expect(find.textContaining('Família Borges!'), findsOneWidget);
+    expect(find.text('Início chega na Fase 3'), findsOneWidget);
+
+    await tester.tap(find.text('Lançamentos'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Entradas e saídas do mês, por categoria'), findsWidgets);
+    expect(find.text('Lançamentos chega na Fase 1'), findsOneWidget);
+  });
+
+  testWidgets('em janela estreita, o menu mostra só ícones', (tester) async {
+    tester.view.physicalSize = const Size(1024, 700);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final database = AppDatabase(NativeDatabase.memory());
+    addTearDown(database.close);
+    final writer = await tester.runAsync(() => SyncedWriter.open(database));
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sessionProvider.overrideWith(
+            () => _FixedSession(
+              Unlocked(
+                OpenConnection(database: database, writer: writer!),
+                const Household(
+                  id: 'h1',
+                  name: 'Família',
+                  emergencyMonths: 6,
+                  monthlyInvestGoalCents: 0,
+                  createdAt: '',
+                  updatedAt: '',
+                ),
+              ),
+            ),
+          ),
+        ],
+        child: const AlicerceApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Patrimônio'), findsNothing);
+    expect(find.byTooltip('Patrimônio'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+}

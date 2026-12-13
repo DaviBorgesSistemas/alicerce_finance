@@ -1,0 +1,102 @@
+import 'package:alicerce_core/alicerce_core.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../app/theme/app_typography.dart';
+import 'format/formatters.dart';
+
+/// Campo para digitar um valor em reais no formato brasileiro
+/// (`1.234,56`). Trabalha em centavos: entrega um [Money] ou `null`.
+///
+/// Ao sair do campo, o texto é reescrito no formato padrão.
+class MoneyField extends StatefulWidget {
+  const MoneyField({
+    super.key,
+    required this.label,
+    this.initialValue,
+    this.onChanged,
+    this.allowNegative = false,
+    this.isRequired = true,
+    this.autofocus = false,
+  });
+
+  final String label;
+  final Money? initialValue;
+  final ValueChanged<Money?>? onChanged;
+
+  /// Lançamentos aceitam negativo (saída); metas e saldos, não.
+  final bool allowNegative;
+  final bool isRequired;
+  final bool autofocus;
+
+  @override
+  State<MoneyField> createState() => _MoneyFieldState();
+}
+
+class _MoneyFieldState extends State<MoneyField> {
+  late final _controller = TextEditingController(
+    text: switch (widget.initialValue) {
+      final value? => Formatters.amount(value),
+      null => '',
+    },
+  );
+  final _focusNode = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    _focusNode.addListener(_rewriteOnBlur);
+  }
+
+  @override
+  void dispose() {
+    _focusNode.dispose();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _rewriteOnBlur() {
+    if (_focusNode.hasFocus) return;
+    final value = Money.tryParse(_controller.text);
+    if (value != null) _controller.text = Formatters.amount(value);
+  }
+
+  String? _validate(String? text) {
+    final trimmed = text?.trim() ?? '';
+    if (trimmed.isEmpty) return widget.isRequired ? 'Informe o valor.' : null;
+    final value = Money.tryParse(trimmed);
+    if (value == null) return 'Use o formato 1.234,56.';
+    if (value.isNegative && !widget.allowNegative) {
+      return 'O valor não pode ser negativo.';
+    }
+    return null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return TextFormField(
+      controller: _controller,
+      focusNode: _focusNode,
+      autofocus: widget.autofocus,
+      decoration: InputDecoration(
+        labelText: widget.label,
+        prefixText: r'R$ ',
+        hintText: '0,00',
+      ),
+      style: AppTypography.number(size: 15),
+      textAlign: TextAlign.right,
+      keyboardType: TextInputType.numberWithOptions(
+        decimal: true,
+        signed: widget.allowNegative,
+      ),
+      inputFormatters: [
+        FilteringTextInputFormatter.allow(
+          RegExp(widget.allowNegative ? r'[\d.,\-]' : r'[\d.,]'),
+        ),
+      ],
+      autovalidateMode: AutovalidateMode.onUserInteraction,
+      validator: _validate,
+      onChanged: (text) => widget.onChanged?.call(Money.tryParse(text)),
+    );
+  }
+}
