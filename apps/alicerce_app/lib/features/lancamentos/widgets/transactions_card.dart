@@ -12,6 +12,7 @@ import '../../../ui/load_error.dart';
 import '../../../ui/skeleton_lines.dart';
 import '../../../ui/format/formatters.dart';
 import '../../categorias/categories_provider.dart';
+import '../importacao/import_statement_panel.dart';
 import '../lancamentos_controller.dart';
 import '../lancamentos_providers.dart';
 import '../payment_means_option.dart';
@@ -59,6 +60,8 @@ class TransactionsCard extends ConsumerWidget {
               isFilterBarOpen: view.isFilterBarOpen,
               isFilterActive: view.filter.isActive,
               onToggleFilters: controller.toggleFilterBar,
+              onImportStatement: () =>
+                  showImportStatementPanel(context).ignore(),
               onNewTransfer: () =>
                   showNewEntryPanel(context, startsAsTransfer: true).ignore(),
               onNewTransaction: () => showNewEntryPanel(context).ignore(),
@@ -263,10 +266,22 @@ class _EmptyMonth extends StatelessWidget {
       message:
           'Nenhum lançamento em ${Formatters.month(month)}.\n'
           'Registre as entradas e saídas para ver para onde vai o dinheiro.',
-      action: FilledButton.icon(
-        onPressed: () => showNewEntryPanel(context).ignore(),
-        icon: const Icon(LucideIcons.plus, size: 18),
-        label: const Text('Novo lançamento'),
+      action: Wrap(
+        spacing: 10,
+        runSpacing: 10,
+        alignment: WrapAlignment.center,
+        children: [
+          FilledButton.icon(
+            onPressed: () => showNewEntryPanel(context).ignore(),
+            icon: const Icon(LucideIcons.plus, size: 18),
+            label: const Text('Novo lançamento'),
+          ),
+          OutlinedButton.icon(
+            onPressed: () => showImportStatementPanel(context).ignore(),
+            icon: const Icon(LucideIcons.upload, size: 17),
+            label: const Text('Importar extrato'),
+          ),
+        ],
       ),
     );
   }

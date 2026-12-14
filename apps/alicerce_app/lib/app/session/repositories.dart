@@ -35,6 +35,26 @@ final creditCardRepositoryProvider = Provider<CreditCardRepository>((ref) {
   );
 });
 
+final cardStatementRepositoryProvider = Provider<CardStatementRepository>((
+  ref,
+) {
+  final session = _unlockedSession(ref);
+  return DriftCardStatementRepository(
+    database: session.connection.database,
+    writer: session.connection.writer,
+    householdId: session.household.id,
+  );
+});
+
+final backupRepositoryProvider = Provider<BackupRepository>((ref) {
+  final session = _unlockedSession(ref);
+  return DriftBackupRepository(
+    database: session.connection.database,
+    writer: session.connection.writer,
+    householdId: session.household.id,
+  );
+});
+
 final categoryRepositoryProvider = Provider<CategoryRepository>((ref) {
   final session = _unlockedSession(ref);
   return DriftCategoryRepository(
@@ -61,6 +81,23 @@ final transactionRepositoryProvider = Provider<TransactionRepository>((ref) {
     householdId: session.household.id,
   );
 });
+
+final statementImportRepositoryProvider = Provider<StatementImportRepository>((
+  ref,
+) {
+  final session = _unlockedSession(ref);
+  return DriftStatementImportRepository(
+    database: session.connection.database,
+    writer: session.connection.writer,
+    householdId: session.household.id,
+  );
+});
+
+/// Leitor dos arquivos de extrato (CSV e OFX); os testes de tela podem
+/// trocar por um leitor de mentira.
+final statementReaderProvider = Provider<StatementReader>(
+  (_) => const FileStatementReader(),
+);
 
 /// Relógio das telas ("hoje"), trocado nos testes por um dia fixo.
 final clockProvider = Provider<DateTime Function()>((_) => DateTime.now);

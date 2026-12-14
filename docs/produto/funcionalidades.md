@@ -189,17 +189,18 @@ Os IDs (`LAN-01`, `PLA-03`…) servem para citar o item no roadmap e nas tarefas
 | CON-03 | Excluir conta | Os lançamentos continuam no histórico, sem meio de pagamento | P | Protótipo |
 | CON-04 | Resumo dos cartões | Total utilizado de limite total e limite disponível | P, R | Protótipo |
 | CON-05 | Cartão | Nome, final (4 dígitos), titular, limite, dia de fechamento, dia de vencimento, cor | P, R | Protótipo |
-| CON-06 | Uso do cartão | Lançamentos do mês atual no cartão; % do limite; barra verde, amarela (> 50%) ou vermelha (> 80%) | P, R | Protótipo (a regra deveria usar a fatura, entre fechamentos) |
+| CON-06 | Uso do cartão | Lançamentos do mês atual no cartão; % do limite; barra verde, amarela (> 50%) ou vermelha (> 80%) | P, R | Protótipo; no Alicerce a regra usa o que falta pagar de todas as faturas (inclusive parcelas futuras) |
 | CON-07 | Variante do cartão | Platinum, Gold, Bandeirado, Company, exibida abaixo do cartão | R | Lacuna |
-| CON-08 | Fatura do cartão | Lançamentos entre dois fechamentos e pagamento da fatura como neutra | Docs de arquitetura | Lacuna (planejado, fora do protótipo) |
+| CON-08 | Fatura do cartão | Lançamentos entre dois fechamentos e pagamento da fatura como neutra | Docs de arquitetura | Feito no Alicerce (Fase 1): painel da fatura por mês, situação e pagamento neutro |
 
 ## 12. Dados e backup (DAD)
 
 | ID | Funcionalidade | Detalhes | Fontes | Situação |
 |---|---|---|---|---|
 | DAD-01 | Salvamento automático | Estado salvo a cada alteração (no protótipo, `localStorage`) | P | Protótipo |
-| DAD-02 | Exportar backup | Arquivo `alicerce-backup-AAAA-MM-DD.json` | P | Protótipo |
-| DAD-03 | Importar backup | Valida a versão e a lista de lançamentos antes de substituir | P | Protótipo |
+| DAD-02 | Exportar backup | Arquivo `alicerce-backup-AAAA-MM-DD.json` | P | Protótipo; no Alicerce (Fase 1) pelo menu da família, sem criptografia |
+| DAD-03 | Importar backup | Valida a versão e a lista de lançamentos antes de substituir | P | Protótipo; no Alicerce (Fase 1) mostra o resumo e pede confirmação antes de substituir tudo |
+| DAD-08 | Exportar lançamentos em CSV | Todos os lançamentos (sem os excluídos) para planilha, com os nomes de categoria, conta e tags | R | Feito no Alicerce (Fase 1); filtrado por período e PDF ficam para depois |
 | DAD-04 | Restaurar dados de exemplo | Volta ao estado inicial, com confirmação | P | Protótipo |
 | DAD-05 | Dados de exemplo | 3 meses de lançamentos da família, contas, cartões, plano, projetos e investimentos | P | Protótipo |
 | DAD-06 | Migração de versão | Converte dados salvos com o nome antigo do projeto e atualiza as cores padrão | P | Protótipo |

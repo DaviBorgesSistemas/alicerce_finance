@@ -54,14 +54,22 @@ final class TransactionReferences {
 
   /// A categoria neutra "Transferência entre contas" da família; `null` se
   /// ela foi excluída (a transferência fica fora dos totais assim mesmo).
-  Future<String?> transferCategoryId() async {
+  Future<String?> transferCategoryId() =>
+      _categoryIdOf(DefaultCategoryCodes.transfer);
+
+  /// A categoria neutra "Pagamento fatura de cartão" da família; `null` se
+  /// ela foi excluída.
+  Future<String?> statementPaymentCategoryId() =>
+      _categoryIdOf(DefaultCategoryCodes.statementPayment);
+
+  Future<String?> _categoryIdOf(String code) async {
     final categories = _database.categories;
     final category =
         await (_database.select(categories)
               ..where(
                 (category) =>
                     category.householdId.equals(_householdId) &
-                    category.code.equals(DefaultCategoryCodes.transfer) &
+                    category.code.equals(code) &
                     category.deletedAt.isNull(),
               )
               ..limit(1))

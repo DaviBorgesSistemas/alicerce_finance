@@ -76,6 +76,13 @@ class LancamentosController extends Notifier<LancamentosView> {
     );
   }
 
+  /// Mostra só os sem categoria, com a barra de filtros aberta (atalho depois
+  /// de importar um extrato).
+  void showOnlyUncategorized() => state = state.copyWith(
+    filter: state.filter.copyWith(onlyUncategorized: true),
+    isFilterBarOpen: true,
+  );
+
   void sortBy(TransactionSortKey key) =>
       state = state.copyWith(sort: state.sort.toggledBy(key));
 

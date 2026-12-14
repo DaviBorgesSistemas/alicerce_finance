@@ -2,6 +2,10 @@
 /// casos de uso. Não depende de Flutter, banco nem arquivos.
 library;
 
+export 'src/backup/backup_document.dart';
+export 'src/backup/backup_failure.dart';
+export 'src/backup/backup_repository.dart';
+export 'src/backup/transactions_csv.dart';
 export 'src/categorizacao/categorization_rule_repository.dart';
 export 'src/categorizacao/similarity_key.dart';
 export 'src/categorias/category.dart';
@@ -9,10 +13,14 @@ export 'src/categorias/category_repository.dart';
 export 'src/contas/account.dart';
 export 'src/contas/account_draft.dart';
 export 'src/contas/account_repository.dart';
+export 'src/contas/card_statement.dart';
+export 'src/contas/card_statement_repository.dart';
+export 'src/contas/card_usage.dart';
 export 'src/contas/credit_card.dart';
 export 'src/contas/credit_card_draft.dart';
 export 'src/contas/credit_card_repository.dart';
 export 'src/contas/statement_cycle.dart';
+export 'src/contas/statement_payment_draft.dart';
 export 'src/familia/family_draft.dart';
 export 'src/familia/person.dart';
 export 'src/familia/person_repository.dart';

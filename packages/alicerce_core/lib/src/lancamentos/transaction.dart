@@ -22,6 +22,7 @@ final class Transaction {
     this.tags = const [],
     this.installment,
     this.transferId,
+    this.isStatementPayment = false,
   });
 
   final String id;
@@ -59,6 +60,11 @@ final class Transaction {
 
   /// Liga os dois lados de uma transferência entre contas.
   final String? transferId;
+
+  /// Um dos dois lados de um pagamento de fatura (a saída na conta ou o
+  /// crédito no cartão). Também é um lançamento neutro ([isTransfer]), mas
+  /// não se edita como transferência entre contas.
+  final bool isStatementPayment;
 
   bool get isIncome => amount.isPositive;
   bool get isTransfer => transferId != null;

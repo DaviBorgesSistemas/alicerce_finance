@@ -33,6 +33,9 @@ final class TransactionActions {
 
   /// Abre o painel de edição; numa transferência, edita os dois lados.
   Future<void> edit(BuildContext context, Transaction transaction) async {
+    if (transaction.isStatementPayment) {
+      return _explainStatementPayment(context);
+    }
     final transferId = transaction.transferId;
     if (transferId == null) {
       return showEditTransactionPanel(
@@ -55,6 +58,9 @@ final class TransactionActions {
   /// Abre um lançamento novo com os mesmos dados. No mês atual, a data
   /// passa a ser hoje (o mais comum é repetir uma compra de dias atrás).
   Future<void> duplicate(BuildContext context, Transaction transaction) async {
+    if (transaction.isStatementPayment) {
+      return _explainStatementPayment(context);
+    }
     final date = _duplicateDate(transaction.date);
     final transferId = transaction.transferId;
     if (transferId == null) {
@@ -207,6 +213,18 @@ final class TransactionActions {
       );
     }
   }
+
+  /// O pagamento de fatura mexe em duas contas e na fatura; mudar um valor
+  /// ali pede refazer o pagamento.
+  void _explainStatementPayment(BuildContext context) =>
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Pagamento de fatura não se edita. Exclua e pague de novo em '
+            'Contas e cartões.',
+          ),
+        ),
+      );
 
   DateTime _duplicateDate(DateTime original) {
     final isCurrentMonth = Month.of(_today).contains(original);

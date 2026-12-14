@@ -1,3 +1,4 @@
+import '../shared/money.dart';
 import 'statement_entry.dart';
 
 /// O formato do arquivo. Os nomes são os valores de `import_batches.source`.
@@ -30,6 +31,16 @@ final class StatementReading {
   final List<StatementIssue> issues;
 
   bool get isEmpty => entries.isEmpty;
+
+  /// Soma das entradas (valores positivos).
+  Money get totalIncome => Money.sum(
+    entries.map((entry) => entry.amount).where((amount) => amount.isPositive),
+  );
+
+  /// Soma das saídas, como número negativo.
+  Money get totalExpense => Money.sum(
+    entries.map((entry) => entry.amount).where((amount) => amount.isNegative),
+  );
 
   /// Primeira e última data, para a prévia ("de 01/12 a 31/12"); `null` se
   /// não há lançamentos.

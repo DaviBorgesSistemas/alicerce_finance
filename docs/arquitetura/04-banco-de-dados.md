@@ -68,7 +68,7 @@ Toda tabela também se liga a `households` por `household_id` (omitido no diagra
 | Família | `households`, `people` | `people` inclui dependentes. Idade atual vem de `birth_date`. |
 | Categorias | `category_groups`, `categories`, `subcategories`, `categorization_rules` | Cada família recebe uma cópia das padrão e pode editá-las. `code` identifica as padrão para regras e importação. |
 | Contas | `accounts`, `cards` | `balance_cents` é o saldo informado ou conciliado. A fatura é calculada pelos lançamentos. |
-| Lançamentos | `transactions`, `tags`, `transaction_tags`, `recurring_rules`, `import_batches` | Exatamente um meio: `account_id` **ou** `card_id`. Parcelas compartilham `series_id`. Os dois lados de uma transferência compartilham `transfer_id`. |
+| Lançamentos | `transactions`, `tags`, `transaction_tags`, `recurring_rules`, `import_batches` | Exatamente um meio: `account_id` **ou** `card_id`. Parcelas compartilham `series_id`. Os dois lados de uma transferência compartilham `transfer_id`. O pagamento de fatura também: saída na conta e crédito no cartão (com `statement_month`), os dois na categoria neutra `fatura`; o total da fatura é a soma, por `(card_id, statement_month)`, das compras sem `transfer_id`, e o pago é a soma dos créditos com `transfer_id`. |
 | Plano | `budget_entries` | Versionado por mês: mudar a meta em março não altera janeiro. |
 | Futuro | `projects`, `retirement_plans` | |
 | Patrimônio e investimentos | `investments`, `investment_balances`, `assets`, `debts` | `investments.goal` alimenta a reserva e os objetivos. |
@@ -81,7 +81,7 @@ Toda tabela também se liga a `households` por `household_id` (omitido no diagra
 |---|---|---|
 | Lançamentos | Lançamentos do mês, ordenados por data | `transactions_household_date_idx` (parcial, sem excluídos) |
 | Plano | Soma por categoria num período | `transactions_household_category_date_idx` |
-| Contas | Uso da fatura aberta do cartão | `transactions_card_statement_idx` |
+| Contas | Total e pago de cada fatura (`GROUP BY card_id, statement_month`), uso do limite | `transactions_card_statement_idx` |
 | Alerta "sem categoria" | Contagem de pendentes | `transactions_uncategorized_idx` |
 | Importação | Deduplicação | Únicos `(account_id, external_id)` e `(card_id, external_id)` + `dedup_hash` |
 | Sincronização | O que mudou desde X (foto completa, servidor) | `transactions_sync_idx (household_id, updated_at)` |
@@ -130,7 +130,7 @@ Regras mais complexas ficam em `alicerce_core`, com testes.
 1. O usuário cria a senha. O app cria o banco, a família, os titulares e as categorias de `categorias-padrao.json`.
    Alternativa: **Entrar numa família existente** pela pasta de sincronização; nesse caso nada é semeado e os dados vêm da foto mais recente ([Arquitetura 3.7](03-arquitetura.md#entrar-com-um-computador-novo)).
 2. Importações disponíveis:
-   - **Backup JSON** do próprio Alicerce (restauração);
+   - **Backup JSON** do próprio Alicerce (restauração): `{ app, formatVersion, schemaVersion, exportedAt, tables }`, com uma lista de linhas por tabela sincronizável (colunas e valores iguais aos do banco, centavos e ISO-8601). Restaurar **substitui** tudo, inclusive a família (o backup pode ser de outro computador), numa transação; a `sync_outbox` é refeita com todas as linhas;
    - **Backup JSON do protótipo** (menu do usuário → Exportar backup), convertendo reais em centavos;
    - **Planilha `Financeiro 2026.xlsx`**: abas `Lançamentos - <mês>`, mapeando *Classificação* e *Categoria* para os `code` padrão;
    - **Extratos CSV/OFX** por conta ou cartão.

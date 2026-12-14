@@ -2,7 +2,8 @@
 /// repositórios, importação, backup e sincronização.
 library;
 
-export 'src/db/app_database.dart' show AppDatabase, Household;
+export 'src/db/app_database.dart'
+    show AppDatabase, Household, currentSchemaVersion;
 export 'src/db/database_location.dart' show defaultDatabaseFile;
 export 'src/db/encrypted_database.dart'
     show
@@ -19,6 +20,10 @@ export 'src/importacao/file_statement_reader.dart'
     show FileStatementReader, maxStatementBytes, statementFileSha256;
 export 'src/repositories/drift_account_repository.dart'
     show DriftAccountRepository;
+export 'src/repositories/drift_backup_repository.dart'
+    show DriftBackupRepository;
+export 'src/repositories/drift_card_statement_repository.dart'
+    show DriftCardStatementRepository;
 export 'src/repositories/drift_categorization_rule_repository.dart'
     show DriftCategorizationRuleRepository;
 export 'src/repositories/drift_category_repository.dart'

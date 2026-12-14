@@ -13,11 +13,19 @@ class FormActions extends StatelessWidget {
     required this.onSave,
     this.errorMessage,
     this.leading = const [],
+    this.savingLabel = 'Salvando…',
+    this.canSave = true,
   });
 
   /// Verbo e objeto: "Salvar conta".
   final String saveLabel;
+
+  /// O texto do botão enquanto grava: "Importando…".
+  final String savingLabel;
   final bool isSaving;
+
+  /// `false` quando não há o que salvar (ex.: nada novo para importar).
+  final bool canSave;
   final VoidCallback onSave;
   final String? errorMessage;
 
@@ -57,8 +65,8 @@ class FormActions extends StatelessWidget {
                     child: const Text('Cancelar'),
                   ),
                   FilledButton(
-                    onPressed: isSaving ? null : onSave,
-                    child: Text(isSaving ? 'Salvando…' : saveLabel),
+                    onPressed: isSaving || !canSave ? null : onSave,
+                    child: Text(isSaving ? savingLabel : saveLabel),
                   ),
                 ],
               ),

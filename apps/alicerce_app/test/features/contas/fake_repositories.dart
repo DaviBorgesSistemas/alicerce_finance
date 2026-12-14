@@ -143,3 +143,31 @@ final class FakeCreditCardRepository implements CreditCardRepository {
   @override
   Future<void> restore(String id) async {}
 }
+
+final class FakeCardStatementRepository implements CardStatementRepository {
+  FakeCardStatementRepository({
+    this.totals = const [],
+    this.statementLines = const {},
+  });
+
+  final List<StatementTotals> totals;
+
+  /// Compras e pagamentos de cada fatura, por cartão e mês.
+  final Map<(String, Month), List<Transaction>> statementLines;
+
+  /// Os pagamentos pedidos pela tela, na ordem.
+  final payments = <StatementPaymentDraft>[];
+
+  @override
+  Stream<List<StatementTotals>> watchTotals() => Stream.value(totals);
+
+  @override
+  Stream<List<Transaction>> watchStatement(String cardId, Month month) =>
+      Stream.value(statementLines[(cardId, month)] ?? const []);
+
+  @override
+  Future<String> pay(StatementPaymentDraft draft) async {
+    payments.add(draft);
+    return 'pagamento-${payments.length}';
+  }
+}

@@ -9,32 +9,36 @@ import '../db/app_database.dart';
 /// ninguém digita.
 const tagSeparator = '\u001f';
 
-Transaction toTransaction(TransactionRow row, {required String? joinedTags}) =>
-    Transaction(
-      id: row.id,
-      date: parseStoredDate(row.date),
-      amount: Money.fromCents(row.amountCents),
-      means: _meansOf(row),
-      statementMonth: switch (row.statementMonth) {
-        final month? => Month.parse(month),
-        null => null,
-      },
-      categoryId: row.categoryId,
-      subcategoryId: row.subcategoryId,
-      merchant: row.merchant,
-      description: row.description,
-      notes: row.notes,
-      paymentMethod: switch (row.paymentMethod) {
-        final code? => _paymentMethodOf(code),
-        null => null,
-      },
-      personId: row.personId,
-      tags: TransactionDraft.normalizeTags(
-        joinedTags?.split(tagSeparator) ?? const [],
-      ),
-      installment: _installmentOf(row),
-      transferId: row.transferId,
-    );
+Transaction toTransaction(
+  TransactionRow row, {
+  required String? joinedTags,
+  bool isStatementPayment = false,
+}) => Transaction(
+  id: row.id,
+  date: parseStoredDate(row.date),
+  amount: Money.fromCents(row.amountCents),
+  means: _meansOf(row),
+  statementMonth: switch (row.statementMonth) {
+    final month? => Month.parse(month),
+    null => null,
+  },
+  categoryId: row.categoryId,
+  subcategoryId: row.subcategoryId,
+  merchant: row.merchant,
+  description: row.description,
+  notes: row.notes,
+  paymentMethod: switch (row.paymentMethod) {
+    final code? => _paymentMethodOf(code),
+    null => null,
+  },
+  personId: row.personId,
+  tags: TransactionDraft.normalizeTags(
+    joinedTags?.split(tagSeparator) ?? const [],
+  ),
+  installment: _installmentOf(row),
+  transferId: row.transferId,
+  isStatementPayment: isStatementPayment,
+);
 
 /// As colunas que o formulário de lançamento altera. Data, valor e fatura
 /// vêm à parte: numa compra parcelada, mudam de uma parcela para outra.

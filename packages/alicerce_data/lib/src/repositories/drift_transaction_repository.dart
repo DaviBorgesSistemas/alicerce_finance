@@ -45,6 +45,13 @@ final class DriftTransactionRepository implements TransactionRepository {
   final TransactionReferences _references;
   final TagLinks _tags;
 
+  /// Um pagamento de fatura é um par ligado por `transfer_id` em que um dos
+  /// lados é do cartão; a transferência entre contas só tem contas.
+  static const _isStatementPaymentSql =
+      't.transfer_id IS NOT NULL AND EXISTS ('
+      '  SELECT 1 FROM transactions side'
+      '  WHERE side.transfer_id = t.transfer_id AND side.card_id IS NOT NULL)';
+
   /// Uma consulta só, que já traz as tags de cada lançamento e usa o índice
   /// `transactions_household_date_idx`.
   @override
@@ -55,7 +62,8 @@ final class DriftTransactionRepository implements TransactionRepository {
       '  FROM transaction_tags link JOIN tags tag ON tag.id = link.tag_id'
       '  WHERE link.transaction_id = t.id'
       '    AND link.deleted_at IS NULL AND tag.deleted_at IS NULL'
-      ') AS joined_tags '
+      ') AS joined_tags, '
+      '$_isStatementPaymentSql AS is_statement_payment '
       'FROM transactions t '
       'WHERE t.household_id = ?1 AND t.deleted_at IS NULL '
       '  AND t.date BETWEEN ?2 AND ?3 '
@@ -77,6 +85,7 @@ final class DriftTransactionRepository implements TransactionRepository {
           toTransaction(
             _database.transactions.map(row.data),
             joinedTags: row.read<String?>('joined_tags'),
+            isStatementPayment: row.read<bool>('is_statement_payment'),
           ),
       ],
     );
@@ -168,6 +177,7 @@ final class DriftTransactionRepository implements TransactionRepository {
   @override
   Future<TransferDraft> findTransfer(String transferId) async {
     final (:outgoing, :incoming) = await _transferRows(transferId);
+    _checkIsBetweenAccounts(outgoing, incoming);
     return TransferDraft(
       fromAccountId: outgoing.accountId,
       toAccountId: incoming.accountId,
@@ -184,6 +194,7 @@ final class DriftTransactionRepository implements TransactionRepository {
       await _references.checkAccountExists(draft.fromAccountId!);
       await _references.checkAccountExists(draft.toAccountId!);
       final (:outgoing, :incoming) = await _transferRows(transferId);
+      _checkIsBetweenAccounts(outgoing, incoming);
       final [outgoingSide, incomingSide] = _transferSides(draft);
       await _writer.update(_database.transactions, outgoing.id, outgoingSide);
       await _writer.update(_database.transactions, incoming.id, incomingSide);
@@ -296,6 +307,17 @@ final class DriftTransactionRepository implements TransactionRepository {
       side(draft.fromAccountId!, -amount),
       side(draft.toAccountId!, amount),
     ];
+  }
+
+  static void _checkIsBetweenAccounts(
+    TransactionRow outgoing,
+    TransactionRow incoming,
+  ) {
+    if (outgoing.accountId == null || incoming.accountId == null) {
+      throw StateError(
+        'Pagamento de fatura: exclua e registre de novo em vez de editar',
+      );
+    }
   }
 
   Future<({TransactionRow outgoing, TransactionRow incoming})> _transferRows(

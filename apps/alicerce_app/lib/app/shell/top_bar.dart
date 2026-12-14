@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../features/backup/backup_actions.dart';
 import '../../features/senha/change_password_dialog.dart';
 import '../session/session.dart';
 import '../theme/app_colors.dart';
@@ -129,8 +130,8 @@ class _AlertsButton extends StatelessWidget {
   }
 }
 
-/// Avatar com a inicial da família e o menu com "Trocar senha" e
-/// "Bloquear agora".
+/// Avatar com a inicial da família e o menu com backup, exportação, "Trocar
+/// senha" e "Bloquear agora".
 class _FamilyMenu extends ConsumerWidget {
   const _FamilyMenu();
 
@@ -144,6 +145,22 @@ class _FamilyMenu extends ConsumerWidget {
     return MenuAnchor(
       alignmentOffset: const Offset(0, 8),
       menuChildren: [
+        MenuItemButton(
+          leadingIcon: const Icon(LucideIcons.download, size: 18),
+          onPressed: () => BackupActions(ref).exportBackup(context),
+          child: const Text('Exportar backup'),
+        ),
+        MenuItemButton(
+          leadingIcon: const Icon(LucideIcons.upload, size: 18),
+          onPressed: () => BackupActions(ref).restoreBackup(context),
+          child: const Text('Importar backup'),
+        ),
+        MenuItemButton(
+          leadingIcon: const Icon(LucideIcons.fileSpreadsheet, size: 18),
+          onPressed: () => BackupActions(ref).exportTransactionsCsv(context),
+          child: const Text('Exportar lançamentos (CSV)'),
+        ),
+        const Divider(height: 1),
         MenuItemButton(
           leadingIcon: const Icon(LucideIcons.keyRound, size: 18),
           onPressed: () => showChangePasswordDialog(context),

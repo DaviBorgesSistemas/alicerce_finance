@@ -47,6 +47,23 @@ class TransferBadge extends StatelessWidget {
   }
 }
 
+/// Marca de pagamento de fatura de cartão ao lado do nome.
+class StatementPaymentBadge extends StatelessWidget {
+  const StatementPaymentBadge({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Tooltip(
+      message: 'Pagamento de fatura: não conta como gasto nem renda',
+      child: _Pill(
+        background: colors.blue.withValues(alpha: 0.12),
+        child: Icon(LucideIcons.creditCard, size: 12, color: colors.blue),
+      ),
+    );
+  }
+}
+
 /// Tags do lançamento como etiquetas, com o "+" para acrescentar.
 class TagChips extends StatelessWidget {
   const TagChips({super.key, required this.tags, required this.onAdd});

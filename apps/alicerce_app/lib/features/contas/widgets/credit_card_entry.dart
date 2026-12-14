@@ -6,18 +6,21 @@ import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../ui/card_chip.dart';
 import '../../../ui/format/formatters.dart';
+import '../../../ui/limit_meter.dart';
 import '../../../ui/money_text.dart';
+import '../statement_status_label.dart';
 import 'list_entry.dart';
 
-/// Um cartão na lista: chip, nome e final, limite, fechamento, vencimento
-/// e a conta que paga a fatura.
+/// Um cartão na lista: chip, nome e final, limite e seu uso, fatura aberta,
+/// fatura a pagar (se houver), fechamento, vencimento e a conta que paga.
 class CreditCardEntry extends StatelessWidget {
   const CreditCardEntry({
     super.key,
     required this.card,
     required this.ownerName,
     required this.paymentAccountName,
-    required this.nextStatement,
+    required this.usage,
+    required this.onOpenStatement,
     required this.onEdit,
     required this.onDelete,
   });
@@ -28,8 +31,10 @@ class CreditCardEntry extends StatelessWidget {
   /// `null` = conta que paga a fatura não definida.
   final String? paymentAccountName;
 
-  /// A fatura em que entra uma compra feita hoje.
-  final StatementCycle nextStatement;
+  final CardUsage usage;
+
+  /// Abre a fatura do mês; recebe o mês da fatura escolhida.
+  final ValueChanged<Month> onOpenStatement;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
 
@@ -37,6 +42,8 @@ class CreditCardEntry extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final billingDays = card.billingDays;
+    final openStatement = usage.openStatement;
+    final statementToPay = usage.statementsToPay.firstOrNull;
     return ListEntry(
       leading: CardChip(colorHex: card.colorHex),
       title: Text.rich(
@@ -55,16 +62,33 @@ class CreditCardEntry extends StatelessWidget {
       itemName: 'cartão',
       onEdit: onEdit,
       onDelete: onDelete,
+      actions: [
+        TextButton.icon(
+          onPressed: () => onOpenStatement(openStatement.cycle.month),
+          icon: const Icon(LucideIcons.receipt, size: 15),
+          label: const Text('Ver fatura'),
+        ),
+        if (statementToPay != null)
+          TextButton.icon(
+            onPressed: () => onOpenStatement(statementToPay.cycle.month),
+            icon: const Icon(LucideIcons.banknote, size: 15),
+            label: const Text('Pagar fatura'),
+          ),
+      ],
       children: [
         EntryLine(label: 'Limite', value: MoneyText(card.limit, size: 15)),
+        LimitMeter(usage: usage),
         EntryLine(
           label: 'Fatura aberta',
-          value: Text(
-            'fecha ${Formatters.date(nextStatement.closingDate)}, '
-            'vence ${Formatters.date(nextStatement.dueDate)}',
-            style: AppTypography.number(size: 13).copyWith(color: colors.ink2),
-          ),
+          value: MoneyText(openStatement.charged, size: 15),
         ),
+        EntryMeta(
+          start:
+              'fecha ${Formatters.date(openStatement.cycle.closingDate)}, '
+              'vence ${Formatters.date(openStatement.cycle.dueDate)}',
+        ),
+        if (statementToPay != null)
+          _StatementToPayLine(statement: statementToPay),
         EntryMeta(
           start:
               '${ownerName.toUpperCase()} · fecha dia ${billingDays.closingDay}, '
@@ -98,6 +122,38 @@ class _PaymentAccount extends StatelessWidget {
           style: TextStyle(color: warning, fontWeight: FontWeight.w600),
         ),
       ],
+    );
+  }
+}
+
+/// "Fatura de janeiro · Atrasada ... R$ 800,00": a fatura fechada que
+/// espera o pagamento.
+class _StatementToPayLine extends StatelessWidget {
+  const _StatementToPayLine({required this.statement});
+
+  final CardStatement statement;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final status = statement.status;
+    return EntryLine(
+      label:
+          'Fatura de ${Formatters.monthName(statement.cycle.month)} '
+          '(${status.label.toLowerCase()}, vence '
+          '${Formatters.date(statement.cycle.dueDate)})',
+      value: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 6,
+        children: [
+          Icon(status.icon, size: 14, color: status.colorIn(colors)),
+          MoneyText(
+            statement.remaining,
+            size: 15,
+            color: status == StatementStatus.overdue ? colors.negative : null,
+          ),
+        ],
+      ),
     );
   }
 }

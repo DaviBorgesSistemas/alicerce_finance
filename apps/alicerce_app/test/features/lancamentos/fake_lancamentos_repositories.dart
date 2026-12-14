@@ -13,6 +13,56 @@ final class FakeCategoryRepository implements CategoryRepository {
   Stream<List<Category>> watchAll() => Stream.value(categories);
 }
 
+/// Importação em memória: lançamentos cuja descrição está em
+/// [knownDescriptions] contam como já importados.
+final class FakeStatementImportRepository implements StatementImportRepository {
+  FakeStatementImportRepository({
+    this.knownDescriptions = const {},
+    this.isFileAlreadyImported = false,
+  });
+
+  final Set<String> knownDescriptions;
+  final bool isFileAlreadyImported;
+
+  PaymentMeans? importedInto;
+  final importedEntries = <StatementEntry>[];
+
+  @override
+  Future<StatementImportPreview> preview(
+    PaymentMeans means,
+    List<StatementEntry> entries, {
+    String? fileSha256,
+  }) async {
+    final duplicateCount = entries.where(_isKnown).length;
+    return StatementImportPreview(
+      newCount: entries.length - duplicateCount,
+      duplicateCount: duplicateCount,
+      isFileAlreadyImported: isFileAlreadyImported,
+    );
+  }
+
+  @override
+  Future<StatementImportResult> import({
+    required PaymentMeans means,
+    required StatementSource source,
+    required List<StatementEntry> entries,
+    String? fileName,
+    String? fileSha256,
+  }) async {
+    importedInto = means;
+    importedEntries.addAll(entries.where((entry) => !_isKnown(entry)));
+    return StatementImportResult(
+      batchId: 'lote-1',
+      insertedCount: importedEntries.length,
+      duplicateCount: entries.length - importedEntries.length,
+      categorizedCount: 0,
+    );
+  }
+
+  bool _isKnown(StatementEntry entry) =>
+      knownDescriptions.contains(entry.description);
+}
+
 final class FakeCategorizationRuleRepository
     implements CategorizationRuleRepository {
   final remembered = <SimilarityKey, String>{};

@@ -17,6 +17,7 @@ import '../contas_providers.dart';
 import '../owner_names.dart';
 import 'credit_card_entry.dart';
 import 'credit_card_form.dart';
+import 'statement_panel.dart';
 
 /// Coluna "Cartões": limite total, lista de cartões e o botão de cadastrar.
 class CreditCardsSection extends ConsumerWidget {
@@ -27,6 +28,7 @@ class CreditCardsSection extends ConsumerWidget {
     final cards = ref.watch(creditCardsProvider);
     final accounts = ref.watch(accountsProvider);
     final people = ref.watch(peopleProvider);
+    final totals = ref.watch(statementTotalsProvider);
     final loadedAccounts = accounts.value;
     final loadedPeople = people.value;
     final canOpenForm = loadedAccounts != null && loadedPeople != null;
@@ -38,16 +40,21 @@ class CreditCardsSection extends ConsumerWidget {
     );
 
     final Widget content;
-    if (cards.hasError || accounts.hasError || people.hasError) {
+    if (cards.hasError ||
+        accounts.hasError ||
+        people.hasError ||
+        totals.hasError) {
       content = LoadError(
         message: 'Não foi possível carregar os cartões.',
         onRetry: () {
           ref.invalidate(creditCardsProvider);
           ref.invalidate(accountsProvider);
           ref.invalidate(peopleProvider);
+          ref.invalidate(statementTotalsProvider);
         },
       );
-    } else if (cards.value case final loaded? when canOpenForm) {
+    } else if (cards.value case final loaded?
+        when canOpenForm && totals.hasValue) {
       content = loaded.isEmpty
           ? EmptyState(
               icon: LucideIcons.creditCard,
@@ -64,6 +71,7 @@ class CreditCardsSection extends ConsumerWidget {
               cards: loaded,
               accounts: loadedAccounts,
               people: loadedPeople,
+              totals: totals.requireValue,
             );
     } else {
       content = const SkeletonLines();
@@ -93,11 +101,13 @@ class _CreditCardList extends ConsumerWidget {
     required this.cards,
     required this.accounts,
     required this.people,
+    required this.totals,
   });
 
   final List<CreditCard> cards;
   final List<Account> accounts;
   final List<Person> people;
+  final List<StatementTotals> totals;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -120,7 +130,9 @@ class _CreditCardList extends ConsumerWidget {
             card: card,
             ownerName: ownerNameOf(card.ownerPersonId, people),
             paymentAccountName: _accountName(card.paymentAccountId),
-            nextStatement: card.billingDays.cycleContaining(today),
+            usage: CardUsage(card: card, totals: totals, today: today),
+            onOpenStatement: (month) =>
+                showStatementPanel(context, card: card, month: month),
             onEdit: () => showCreditCardForm(
               context,
               people: people,

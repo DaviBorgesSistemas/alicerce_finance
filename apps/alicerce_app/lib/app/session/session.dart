@@ -107,6 +107,19 @@ class SessionController extends Notifier<SessionState> {
     state = Unlocked(connection, household!);
   }
 
+  /// Lê a família de novo no banco e refaz as telas com ela. Chame depois de
+  /// trocar os dados de uma vez (restauração de backup): a família do backup
+  /// pode ser outra.
+  Future<void> reloadHousehold() async {
+    final current = state;
+    if (current is! Unlocked) throw StateError('O app está bloqueado.');
+    final connection = current.connection;
+    final household = await findHousehold(connection.database);
+    state = household == null
+        ? NeedsFamily(connection)
+        : Unlocked(connection, household);
+  }
+
   /// Troca a senha. Lança [WrongPassword] se [currentPassword] não conferir.
   Future<void> changePassword({
     required String currentPassword,

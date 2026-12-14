@@ -19,10 +19,11 @@ Dados financeiros da família são sensíveis. Na v1 tudo fica no computador, en
 | Item | Decisão | Status |
 |---|---|---|
 | Formato | JSON versionado com todos os dados da família ([ADR 0008](../adr/0008-backup-por-exportacao-json.md)) | Aceito |
-| Proteção do arquivo | Opção de **proteger o backup com senha** (AES-256-GCM, chave derivada da senha com Argon2id ou PBKDF2) | Proposto |
+| Proteção do arquivo | Opção de **proteger o backup com senha** (AES-256-GCM, chave derivada da senha com Argon2id ou PBKDF2). Na Fase 1 o backup sai **sem criptografia** e a tela avisa para guardá-lo em lugar seguro; a proteção entra junto com a criptografia dos lotes da sincronização (Fase 2) | Proposto |
 | Lembrete | Aviso na Início quando o último backup tiver mais de 30 dias | Proposto |
 | Cópia automática | Exportar para uma pasta escolhida (ex.: OneDrive) ao fechar o app | Proposto |
-| Teste de restauração | Importar um backup recém-gerado num banco temporário e comparar contagens e somas (teste automatizado) | Aceito |
+| Teste de restauração | Importar um backup recém-gerado num banco temporário e comparar contagens e somas (teste automatizado, feito em `drift_backup_repository_test.dart`) | Aceito |
+| Arquivo não confiável | Ao restaurar, só viram SQL tabelas e colunas que existem no esquema (valores sempre vinculados); limite de 100 MB; uma família por arquivo; tudo numa transação, com conferência das referências no fim. No CSV, texto que começa com `=`, `+`, `-` ou `@` é gravado como texto, para a planilha não executar fórmulas | Aceito |
 
 ## 5.3 Sincronização por pasta compartilhada
 Aceito ([ADR 0009](../adr/0009-sincronizacao-por-pasta-compartilhada.md)). A pasta fica num serviço de terceiros (OneDrive, Drive...), então tudo o que vai para ela é criptografado.

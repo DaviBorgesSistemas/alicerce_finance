@@ -7,8 +7,8 @@ import '../../../app/theme/app_typography.dart';
 import '../../../ui/format/formatters.dart';
 import '../../../ui/notice_banner.dart';
 
-/// Topo do cartão de lançamentos: navegação por mês, filtros, transferir e
-/// novo lançamento; embaixo, o aviso de lançamentos sem categoria.
+/// Topo do cartão de lançamentos: navegação por mês, filtros, importar
+/// extrato, transferir e novo lançamento; embaixo, o aviso de lançamentos sem categoria.
 class TransactionsToolbar extends StatelessWidget {
   const TransactionsToolbar({
     super.key,
@@ -18,6 +18,7 @@ class TransactionsToolbar extends StatelessWidget {
     required this.isFilterBarOpen,
     required this.isFilterActive,
     required this.onToggleFilters,
+    required this.onImportStatement,
     required this.onNewTransfer,
     required this.onNewTransaction,
     required this.uncategorizedCount,
@@ -31,6 +32,7 @@ class TransactionsToolbar extends StatelessWidget {
   final bool isFilterBarOpen;
   final bool isFilterActive;
   final VoidCallback onToggleFilters;
+  final VoidCallback onImportStatement;
   final VoidCallback onNewTransfer;
   final VoidCallback onNewTransaction;
   final int uncategorizedCount;
@@ -76,6 +78,11 @@ class TransactionsToolbar extends StatelessWidget {
                       color: isFilterActive ? colors.forest2 : null,
                     ),
                     onPressed: onToggleFilters,
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: onImportStatement,
+                    icon: const Icon(LucideIcons.upload, size: 17),
+                    label: const Text('Importar extrato'),
                   ),
                   OutlinedButton.icon(
                     onPressed: onNewTransfer,

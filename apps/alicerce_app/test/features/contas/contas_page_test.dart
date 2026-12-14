@@ -56,6 +56,7 @@ void main() {
     WidgetTester tester, {
     required FakeAccountRepository accounts,
     FakeCreditCardRepository? cards,
+    FakeCardStatementRepository? statements,
   }) async {
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;
@@ -70,6 +71,9 @@ void main() {
           accountRepositoryProvider.overrideWithValue(accounts),
           creditCardRepositoryProvider.overrideWithValue(
             cards ?? FakeCreditCardRepository(),
+          ),
+          cardStatementRepositoryProvider.overrideWithValue(
+            statements ?? FakeCardStatementRepository(),
           ),
           clockProvider.overrideWithValue(() => today),
         ],
@@ -122,6 +126,121 @@ void main() {
     expect(find.text('fecha 05/01/2027, vence 12/01/2027'), findsOneWidget);
     expect(find.text('DAVI · fecha dia 5, vence dia 12'), findsOneWidget);
     expect(find.text('Paga com Nubank'), findsOneWidget);
+  });
+
+  testWidgets('cartão mostra o valor da fatura aberta e o uso do limite', (
+    tester,
+  ) async {
+    await pumpPage(
+      tester,
+      accounts: FakeAccountRepository([nubankDavi]),
+      cards: FakeCreditCardRepository([nubankPlatinum]),
+      statements: FakeCardStatementRepository(
+        totals: [
+          StatementTotals(
+            cardId: nubankPlatinum.id,
+            month: Month(2027, 1),
+            charged: const Money.fromCents(120000),
+            paid: Money.zero,
+          ),
+        ],
+      ),
+    );
+
+    expect(find.bySemanticsLabel(r'R$ 1.200,00'), findsOneWidget);
+    expect(find.text(r'14% em uso · R$ 7.650,00 disponível'), findsOneWidget);
+    expect(find.text('Pagar fatura'), findsNothing);
+  });
+
+  testWidgets('fatura fechada e vencida aparece como atrasada, com o botão '
+      'de pagar', (tester) async {
+    await pumpPage(
+      tester,
+      accounts: FakeAccountRepository([nubankDavi]),
+      cards: FakeCreditCardRepository([nubankPlatinum]),
+      statements: FakeCardStatementRepository(
+        totals: [
+          StatementTotals(
+            cardId: nubankPlatinum.id,
+            month: Month(2026, 12),
+            charged: const Money.fromCents(80000),
+            paid: const Money.fromCents(30000),
+          ),
+        ],
+      ),
+    );
+
+    expect(
+      find.text('Fatura de dezembro (atrasada, vence 12/12/2026)'),
+      findsOneWidget,
+    );
+    expect(find.bySemanticsLabel(r'R$ 500,00'), findsOneWidget);
+    expect(find.text('Pagar fatura'), findsOneWidget);
+  });
+
+  testWidgets('paga a fatura com a conta do cartão pelo painel', (
+    tester,
+  ) async {
+    final statements = FakeCardStatementRepository(
+      totals: [
+        StatementTotals(
+          cardId: nubankPlatinum.id,
+          month: Month(2026, 12),
+          charged: const Money.fromCents(80000),
+          paid: Money.zero,
+        ),
+      ],
+      statementLines: {
+        (nubankPlatinum.id, Month(2026, 12)): [
+          Transaction(
+            id: 't-1',
+            date: DateTime(2026, 12, 2),
+            amount: const Money.fromCents(-80000),
+            means: CardMeans(nubankPlatinum.id),
+            merchant: 'Supermercado Boa Compra',
+            statementMonth: Month(2026, 12),
+          ),
+        ],
+      },
+    );
+    await pumpPage(
+      tester,
+      accounts: FakeAccountRepository([nubankDavi]),
+      cards: FakeCreditCardRepository([nubankPlatinum]),
+      statements: statements,
+    );
+
+    await tester.tap(find.widgetWithText(TextButton, 'Pagar fatura'));
+    await tester.pumpAndSettle();
+    expect(find.text('Supermercado Boa Compra'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Pagar fatura'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Pagar fatura').last);
+    await tester.pumpAndSettle();
+
+    final payment = statements.payments.single;
+    expect(payment.cardId, nubankPlatinum.id);
+    expect(payment.statementMonth, Month(2026, 12));
+    expect(payment.accountId, nubankDavi.id);
+    expect(payment.amount, const Money.fromCents(80000));
+    expect(payment.date, today);
+  });
+
+  testWidgets('fatura sem compras explica como as compras entram nela', (
+    tester,
+  ) async {
+    await pumpPage(
+      tester,
+      accounts: FakeAccountRepository([nubankDavi]),
+      cards: FakeCreditCardRepository([nubankPlatinum]),
+    );
+
+    await tester.tap(find.widgetWithText(TextButton, 'Ver fatura'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Fatura de janeiro de 2027'), findsOneWidget);
+    expect(find.textContaining('Nenhuma compra nesta fatura'), findsOneWidget);
   });
 
   testWidgets('erro ao carregar explica e oferece tentar de novo', (

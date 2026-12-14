@@ -234,7 +234,10 @@ class _MainText extends StatelessWidget {
               ),
               if (installment != null)
                 InstallmentBadge(label: installment.label),
-              if (transaction.isTransfer) const TransferBadge(),
+              if (transaction.isStatementPayment)
+                const StatementPaymentBadge()
+              else if (transaction.isTransfer)
+                const TransferBadge(),
             ],
           ),
           if (isCompact)

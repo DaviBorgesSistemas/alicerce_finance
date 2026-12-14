@@ -70,4 +70,7 @@ final class Category {
 abstract final class DefaultCategoryCodes {
   /// "Transferência entre contas", da classificação neutra.
   static const transfer = 'transf';
+
+  /// "Pagamento fatura de cartão", da classificação neutra.
+  static const statementPayment = 'fatura';
 }

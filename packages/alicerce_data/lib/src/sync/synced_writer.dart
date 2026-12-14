@@ -34,6 +34,14 @@ final class SyncedWriter {
     return SyncedWriter(database, clock);
   }
 
+  /// Põe o relógio depois do maior `updated_at` gravado. Chame depois de
+  /// trocar os dados do banco de uma vez (restauração de backup): as linhas
+  /// novas podem ter instantes maiores que os do relógio.
+  Future<void> catchUpWithDatabase() async {
+    final latest = await _latestUpdatedAt(_database);
+    if (latest != null) _clock.observe(parseInstant(latest));
+  }
+
   /// Insere uma linha nova. [row] precisa trazer o `id`.
   Future<void> insert<T extends Table, D>(
     TableInfo<T, D> table,
