@@ -50,7 +50,7 @@ CREATE TABLE people (
   created_at   TEXT NOT NULL,
   updated_at   TEXT NOT NULL,
   deleted_at   TEXT
-) STRICT AS Person;
+) STRICT AS PersonRow;
 CREATE INDEX people_household_idx ON people (household_id);
 
 -- ---------------------------------------------------------------------
@@ -119,7 +119,7 @@ CREATE TABLE accounts (
   created_at         TEXT NOT NULL,
   updated_at         TEXT NOT NULL,
   deleted_at         TEXT
-) STRICT;
+) STRICT AS AccountRow;
 CREATE INDEX accounts_household_idx ON accounts (household_id);
 
 CREATE TABLE cards (
@@ -137,7 +137,7 @@ CREATE TABLE cards (
   created_at         TEXT NOT NULL,
   updated_at         TEXT NOT NULL,
   deleted_at         TEXT
-) STRICT;
+) STRICT AS CardRow;
 CREATE INDEX cards_household_idx ON cards (household_id);
 
 -- ---------------------------------------------------------------------

@@ -15,6 +15,7 @@ class MoneyField extends StatefulWidget {
     required this.label,
     this.initialValue,
     this.onChanged,
+    this.onSubmitted,
     this.allowNegative = false,
     this.isRequired = true,
     this.autofocus = false,
@@ -23,6 +24,9 @@ class MoneyField extends StatefulWidget {
   final String label;
   final Money? initialValue;
   final ValueChanged<Money?>? onChanged;
+
+  /// `Enter` no campo: em geral, salva o formulário.
+  final VoidCallback? onSubmitted;
 
   /// Lançamentos aceitam negativo (saída); metas e saldos, não.
   final bool allowNegative;
@@ -97,6 +101,7 @@ class _MoneyFieldState extends State<MoneyField> {
       autovalidateMode: AutovalidateMode.onUserInteraction,
       validator: _validate,
       onChanged: (text) => widget.onChanged?.call(Money.tryParse(text)),
+      onFieldSubmitted: (_) => widget.onSubmitted?.call(),
     );
   }
 }

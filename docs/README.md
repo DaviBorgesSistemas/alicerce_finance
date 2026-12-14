@@ -47,6 +47,7 @@ O protótipo navegável (referência visual) está em [`../prototipo/alicerce/`]
 | [0007](adr/0007-multifamilia-no-modelo.md) | Modelo de dados pronto para várias famílias | Aceito |
 | [0008](adr/0008-backup-por-exportacao-json.md) | Backup por exportação e importação em JSON | Aceito |
 | [0009](adr/0009-sincronizacao-por-pasta-compartilhada.md) | Sincronização entre computadores por pasta compartilhada, sem servidor | Aceito |
+| [0010](adr/0010-modelo-de-lancamentos.md) | Lançamentos: mês da fatura, subcategorias opcionais, forma de pagamento e renda por titular | Aceito |
 
 **Aceito** = decidido. **Proposto** (nos documentos) = recomendação técnica que aguarda aprovação.
 Para registrar uma nova decisão, copie [`adr/template.md`](adr/template.md).

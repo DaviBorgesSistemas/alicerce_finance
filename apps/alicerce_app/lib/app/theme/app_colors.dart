@@ -30,6 +30,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.amber,
     required this.orange,
     required this.blue,
+    required this.cardChip,
   });
 
   static const light = AppColors(
@@ -56,6 +57,7 @@ class AppColors extends ThemeExtension<AppColors> {
     amber: Color(0xFFDBA514),
     orange: Color(0xFFDF7F35),
     blue: Color(0xFF3772BD),
+    cardChip: Color(0xE6FFDC8C),
   );
 
   /// Fundo da página.
@@ -93,6 +95,9 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color amber;
   final Color orange;
   final Color blue;
+
+  /// Chip dourado desenhado na miniatura do cartão de crédito.
+  final Color cardChip;
 
   @override
   AppColors copyWith() => this;

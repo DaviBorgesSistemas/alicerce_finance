@@ -6,6 +6,8 @@
 - Categorias padrão: [`../banco/categorias-padrao.json`](../banco/categorias-padrao.json) (10 classificações, 56 categorias, as mesmas do protótipo).
 - **Do documento para o código:** `packages/alicerce_data/tool/reference_files.dart` gera `lib/src/db/schema.drift` (lido pelo drift) e a constante das categorias a partir desses dois arquivos. Um teste falha se as cópias ficarem desatualizadas, e outro compara a estrutura do banco criado pelo drift com a do `schema.sql`. Fluxo para mudar o esquema: editar o `schema.sql`, rodar `dart run tool/reference_files.dart`, depois `dart run build_runner build`, e escrever a migração.
 - **Gravações** nas tabelas sincronizáveis passam só pelo `SyncedWriter` (`lib/src/sync/synced_writer.dart`), que preenche `created_at`/`updated_at` pelo relógio lógico e registra a linha na `sync_outbox`, na mesma transação.
+- **Repositórios** (`lib/src/repositories/`): implementam as interfaces do core (`AccountRepository`, `CreditCardRepository`, `PersonRepository`...). O filtro por família e por `deleted_at IS NULL`, a exclusão lógica e o "desfazer" ficam num ponto só, `HouseholdRows`.
+- **Nomes das classes de linha do drift:** quando o core tem uma entidade com o mesmo nome, a linha da tabela ganha o sufixo `Row` (`accounts` → `AccountRow`, `cards` → `CardRow`, `people` → `PersonRow`), definido em `tool/reference_files.dart`. O app nunca vê essas classes, só as entidades do core.
 
 ## 4.1 Local do arquivo
 `%APPDATA%\Alicerce\alicerce.db` (pasta de dados do usuário do Windows). O app nunca grava dentro da pasta de instalação.

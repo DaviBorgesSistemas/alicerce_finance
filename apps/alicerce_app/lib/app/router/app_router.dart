@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/contas/contas_page.dart';
 import '../../features/em_breve/coming_soon_page.dart';
 import '../../features/familia/family_setup_page.dart';
 import '../../features/senha/create_password_page.dart';
@@ -46,15 +47,21 @@ final routerProvider = Provider<GoRouter>((ref) {
           for (final destination in Destination.values)
             GoRoute(
               path: destination.path,
-              pageBuilder: (_, _) => NoTransitionPage(
-                child: ComingSoonPage(destination: destination),
-              ),
+              pageBuilder: (_, _) =>
+                  NoTransitionPage(child: _pageFor(destination)),
             ),
         ],
       ),
     ],
   );
 });
+
+/// A tela de cada item do menu; as que ainda não existem dizem em que fase
+/// do roadmap chegam.
+Widget _pageFor(Destination destination) => switch (destination) {
+  Destination.contas => const ContasPage(),
+  _ => ComingSoonPage(destination: destination),
+};
 
 /// Para onde ir, dado o estado da sessão; `null` = fica onde está.
 String? _redirect(SessionState session, String location) {

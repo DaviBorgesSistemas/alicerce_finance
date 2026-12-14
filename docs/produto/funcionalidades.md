@@ -227,10 +227,10 @@ O que existe no app de referência ou na planilha e ainda não está no protóti
 
 | ID | Lacuna | Fonte |
 |---|---|---|
-| CAT-08, LAN-20, PLA-14 | **Subcategorias** como cadastro próprio, usadas em lançamentos e metas | X |
+| CAT-08, LAN-20, PLA-14 | **Subcategorias** como cadastro próprio, usadas em lançamentos e metas (decidido: opcional no lançamento; metas na Fase 3, [ADR 0010](../adr/0010-modelo-de-lancamentos.md)) | X |
 | PLA-15 | Valor de meta calculado por fórmula (`20*21`) | X |
-| CAT-09, FAM-05 | Classificações personalizadas e renda separada por pessoa | X |
-| LAN-21 | Forma de pagamento (pix, débito, boleto…) separada da conta | X |
+| CAT-09, FAM-05 | Classificações personalizadas e renda separada por pessoa (decidido: titular no lançamento, sem classificações próprias, [ADR 0010](../adr/0010-modelo-de-lancamentos.md)) | X |
+| LAN-21 | Forma de pagamento (pix, débito, boleto…) separada da conta (decidido: campo opcional, [ADR 0010](../adr/0010-modelo-de-lancamentos.md)) | X |
 | LAN-22, PLA-16 | Resumo meta × gasto × restante por classificação e por categoria | X |
 | INV-07 | Distribuir a meta mensal de investimento entre os objetivos | R |
 | INV-11 | Seleção, filtro e ordenação na carteira | R |

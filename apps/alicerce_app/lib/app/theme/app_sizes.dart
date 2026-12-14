@@ -24,6 +24,10 @@ abstract final class AppSizes {
   /// Abaixo desta largura de janela, o menu lateral mostra só os ícones.
   static const compactBreakpoint = 1100.0;
 
+  /// Largura mínima do conteúdo para mostrar duas colunas lado a lado
+  /// (ex.: contas e cartões); abaixo dela, uma coluna embaixo da outra.
+  static const twoColumnsMinWidth = 820.0;
+
   /// Tamanho mínimo da janela (docs/arquitetura/01-visao-geral.md).
   static const minimumWindowSize = Size(1024, 680);
 

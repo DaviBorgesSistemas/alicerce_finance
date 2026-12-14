@@ -44,9 +44,13 @@ List<ReferenceFile> referenceFiles() => [
 const _generatedNotice = 'GERADO por tool/reference_files.dart. Não edite.';
 
 /// Nome da classe de linha quando o singular que o drift deduz do nome da
-/// tabela sai errado (ex.: `people` viraria `PeopleData`).
+/// tabela sai errado (ex.: `people` viraria `PeopleData`) ou quando o core
+/// já tem uma entidade com o nome (sufixo `Row`: `Account` é do core,
+/// `AccountRow` é a linha da tabela).
 const _rowClassNames = {
-  'people': 'Person',
+  'people': 'PersonRow',
+  'accounts': 'AccountRow',
+  'cards': 'CardRow',
   'import_batches': 'ImportBatch',
   'audit_log': 'AuditEntry',
   'sync_outbox': 'OutboxEntry',

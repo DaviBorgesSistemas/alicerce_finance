@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../app/session/session.dart';
 import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_typography.dart';
+import '../../ui/notice_banner.dart';
 import '../../ui/password_field.dart';
 import 'widgets/auth_layout.dart';
 import 'widgets/password_strength_meter.dart';

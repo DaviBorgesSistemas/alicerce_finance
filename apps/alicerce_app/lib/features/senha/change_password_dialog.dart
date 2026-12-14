@@ -5,9 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../app/session/session.dart';
+import '../../ui/notice_banner.dart';
 import '../../ui/password_field.dart';
 import '../../ui/side_panel.dart';
-import 'widgets/auth_layout.dart';
 import 'widgets/password_strength_meter.dart';
 
 /// Abre o painel de troca de senha. Mostra uma confirmação ao terminar.

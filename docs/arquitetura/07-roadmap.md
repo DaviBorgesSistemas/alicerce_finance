@@ -2,7 +2,7 @@
 
 Fases incrementais: cada uma termina com algo **utilizável pela família**. Não há prazos fixos; a ordem importa mais que as datas.
 
-**Andamento:** `- [x]` = feito, `- [ ]` = a fazer. Fase 0 concluída em 13/12/2026; próxima: **Fase 1**.
+**Andamento:** `- [x]` = feito, `- [ ]` = a fazer. Fase 0 concluída em 13/12/2026; **Fase 1** em andamento.
 
 ```mermaid
 flowchart LR
@@ -17,17 +17,12 @@ flowchart LR
 ```
 
 ## Decisões pendentes
-Precisam de resposta **antes da Fase 1**, porque mudam o banco ou o escopo. Detalhes no [inventário de funcionalidades](../produto/funcionalidades.md).
+Subcategorias, renda por pessoa, forma de pagamento, classificações próprias e fatura do cartão foram decididas em 13/12/2026 ([ADR 0010](../adr/0010-modelo-de-lancamentos.md)). Continuam em aberto (detalhes no [inventário de funcionalidades](../produto/funcionalidades.md)):
 
-| Tema | Pergunta | Itens do inventário |
-|---|---|---|
-| Subcategorias | Viram cadastro próprio, com metas no nível da subcategoria? (o esquema já tem a tabela `subcategories`) | LAN-20, CAT-08, PLA-14 |
-| Renda por pessoa | Separar a renda de cada titular (Renda 1, Renda 2)? | FAM-05 |
-| Forma de pagamento | Registrar a forma (pix, débito, boleto) além da conta ou do cartão? | LAN-21 |
-| Classificações próprias | O usuário pode criar classificações, além de categorias? | CAT-09 |
-| Fatura do cartão | Confirmar o modelo: mês da fatura por lançamento e pagamento como neutra | CON-08 |
-| Valor calculado na meta | Aceitar contas como `20*21` nos campos de meta? | PLA-15 |
-| Itens "Proposto" | Aprovar ou trocar as escolhas da [stack](02-stack.md), da [segurança](05-seguranca.md) e da [distribuição](06-build-e-distribuicao.md) | — |
+| Tema | Pergunta | Itens do inventário | Decidir antes de |
+|---|---|---|---|
+| Valor calculado na meta | Aceitar contas como `20*21` nos campos de meta? | PLA-15 | Fase 3 (Plano) |
+| Itens "Proposto" | Aprovar ou trocar as escolhas da [stack](02-stack.md), da [segurança](05-seguranca.md) e da [distribuição](06-build-e-distribuicao.md) | — | O item da Fase 1 que usa cada um (importação CSV/OFX, backup, instalador) |
 
 ## Fase 0: Fundação
 - [x] Workspace Dart com `alicerce_core`, `alicerce_data` e `alicerce_app`; análise estática e formatação (regras padrão; as regras de import entre pacotes ficam para depois)
@@ -43,7 +38,7 @@ Precisam de resposta **antes da Fase 1**, porque mudam o banco ou o escopo. Deta
 **Pronto quando:** o app abre com senha, cria a família com as categorias padrão e mostra o menu com as telas vazias.
 
 ## Fase 1: Lançamentos (o essencial do dia a dia)
-- [ ] Contas e cartões (fechamento, vencimento, conta que paga a fatura)
+- [x] Contas e cartões (fechamento, vencimento, conta que paga a fatura). Tela Contas e cartões com cadastro, edição, "Atualizar saldo" e exclusão com "Desfazer"; regra do mês da fatura no core (`BillingDays`, `StatementCycle`). Uso do limite e fatura aberta em valores chegam com o item "Fatura do cartão"
 - [ ] Lançamentos: cadastro, filtros, ordenação, seleção em massa, tags, parcelas, transferências, duplicar
 - [ ] Seletor de categorias e "aplicar aos semelhantes" → regras de categorização
 - [ ] Importação CSV e OFX com deduplicação e perfis por banco

@@ -1,0 +1,145 @@
+import 'dart:async';
+
+import 'package:alicerce_core/alicerce_core.dart';
+
+/// Repositórios em memória para os testes de tela: guardam as linhas numa
+/// lista e emitem a lista nova a cada gravação, como os streams do drift.
+
+final class FakePersonRepository implements PersonRepository {
+  FakePersonRepository(this.people);
+
+  final List<Person> people;
+
+  @override
+  Stream<List<Person>> watchAll() => Stream.value(people);
+}
+
+final class FakeAccountRepository implements AccountRepository {
+  FakeAccountRepository([List<Account> initial = const []])
+    : _accounts = [...initial];
+
+  final List<Account> _accounts;
+  final _deleted = <String, Account>{};
+  final _changes = StreamController<List<Account>>.broadcast();
+  var _nextId = 1;
+
+  /// Faz a próxima leitura falhar (estado de erro da tela).
+  bool shouldFail = false;
+
+  List<Account> get accounts => List.unmodifiable(_accounts);
+
+  @override
+  Stream<List<Account>> watchAll() async* {
+    if (shouldFail) throw StateError('disco indisponível');
+    yield accounts;
+    yield* _changes.stream;
+  }
+
+  @override
+  Future<String> create(AccountDraft draft) async {
+    if (!draft.isValid) throw ArgumentError(draft.problems().values.join());
+    final id = 'conta-${_nextId++}';
+    _accounts.add(_fromDraft(id, draft));
+    _emit();
+    return id;
+  }
+
+  @override
+  Future<void> update(String id, AccountDraft draft) async {
+    final index = _accounts.indexWhere((account) => account.id == id);
+    _accounts[index] = _fromDraft(id, draft);
+    _emit();
+  }
+
+  @override
+  Future<void> updateBalance(String id, Money balance) async {
+    final index = _accounts.indexWhere((account) => account.id == id);
+    final current = _accounts[index];
+    _accounts[index] = _fromDraft(
+      id,
+      AccountDraft(
+        institution: current.institution,
+        colorHex: current.colorHex,
+        initials: current.initials,
+        balance: balance,
+      ),
+    );
+    _emit();
+  }
+
+  @override
+  Future<void> delete(String id) async {
+    final index = _accounts.indexWhere((account) => account.id == id);
+    _deleted[id] = _accounts.removeAt(index);
+    _emit();
+  }
+
+  @override
+  Future<void> restore(String id) async {
+    _accounts.add(_deleted.remove(id)!);
+    _emit();
+  }
+
+  void _emit() => _changes.add(accounts);
+
+  static Account _fromDraft(String id, AccountDraft draft) => Account(
+    id: id,
+    institution: draft.institution,
+    nickname: draft.nickname,
+    ownerPersonId: draft.ownerPersonId,
+    type: draft.type,
+    colorHex: draft.colorHex,
+    initials: draft.initials,
+    balance: draft.balance,
+    balanceUpdatedAt: DateTime(2026, 12, 13),
+  );
+}
+
+final class FakeCreditCardRepository implements CreditCardRepository {
+  FakeCreditCardRepository([List<CreditCard> initial = const []])
+    : _cards = [...initial];
+
+  final List<CreditCard> _cards;
+  final _changes = StreamController<List<CreditCard>>.broadcast();
+  var _nextId = 1;
+
+  List<CreditCard> get cards => List.unmodifiable(_cards);
+
+  @override
+  Stream<List<CreditCard>> watchAll() async* {
+    yield cards;
+    yield* _changes.stream;
+  }
+
+  @override
+  Future<String> create(CreditCardDraft draft) async {
+    if (!draft.isValid) throw ArgumentError(draft.problems().values.join());
+    final id = 'cartao-${_nextId++}';
+    _cards.add(
+      CreditCard(
+        id: id,
+        name: draft.name,
+        lastFourDigits: draft.lastFourDigits,
+        limit: draft.limit,
+        billingDays: draft.billingDays,
+        colorHex: draft.colorHex,
+        ownerPersonId: draft.ownerPersonId,
+        paymentAccountId: draft.paymentAccountId,
+      ),
+    );
+    _changes.add(cards);
+    return id;
+  }
+
+  @override
+  Future<void> update(String id, CreditCardDraft draft) async {}
+
+  @override
+  Future<void> delete(String id) async {
+    _cards.removeWhere((card) => card.id == id);
+    _changes.add(cards);
+  }
+
+  @override
+  Future<void> restore(String id) async {}
+}
