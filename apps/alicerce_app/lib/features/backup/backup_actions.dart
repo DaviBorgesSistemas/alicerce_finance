@@ -9,7 +9,8 @@ import 'backup_dialogs.dart';
 import 'backup_files.dart';
 
 /// O que se faz com backup e exportação, pelo menu da família: exportar o
-/// backup, restaurar um backup e exportar os lançamentos em CSV.
+/// backup, restaurar um backup (do Alicerce ou do protótipo) e exportar os
+/// lançamentos em CSV.
 ///
 /// Lê as dependências na criação, para continuar funcionando depois que o
 /// menu que pediu a ação fechou.
@@ -83,16 +84,46 @@ final class BackupActions {
 
   /// Escolhe o arquivo, mostra o que há nele e, confirmado, substitui os
   /// dados deste computador pelos do backup.
-  Future<void> restoreBackup(BuildContext context) async {
+  Future<void> restoreBackup(BuildContext context) => _readAndRestore(
+    context,
+    convert: (text) => (
+      BackupDocument.parse(text, currentSchemaVersion: currentSchemaVersion),
+      null,
+    ),
+  );
+
+  /// Igual a [restoreBackup], para o arquivo "Exportar backup" do protótipo:
+  /// converte reais em centavos e avisa o que não vem junto.
+  Future<void> restorePrototypeBackup(BuildContext context) => _readAndRestore(
+    context,
+    convert: (text) {
+      final conversion = PrototypeBackup.convert(
+        text,
+        schemaVersion: currentSchemaVersion,
+        now: _today,
+      );
+      return (
+        conversion.document,
+        PrototypeImportNotes(
+          notCarriedOver: conversion.notCarriedOver,
+          skippedTransactionCount: conversion.skippedTransactionCount,
+        ),
+      );
+    },
+  );
+
+  Future<void> _readAndRestore(
+    BuildContext context, {
+    required (BackupDocument, PrototypeImportNotes?) Function(String text)
+    convert,
+  }) async {
     final messenger = ScaffoldMessenger.of(context);
     final BackupDocument backup;
+    final PrototypeImportNotes? notes;
     try {
       final text = await _files.pickBackupText();
       if (text == null) return;
-      backup = BackupDocument.parse(
-        text,
-        currentSchemaVersion: currentSchemaVersion,
-      );
+      (backup, notes) = convert(text);
     } on BackupFailure catch (failure) {
       _showMessage(messenger, failure.message);
       return;
@@ -104,7 +135,13 @@ final class BackupActions {
       return;
     }
     if (!context.mounted) return;
-    if (!await confirmRestoreDialog(context, backup.preview)) return;
+    if (!await confirmRestoreDialog(
+      context,
+      backup.preview,
+      prototypeNotes: notes,
+    )) {
+      return;
+    }
 
     try {
       await _repository.restore(backup);

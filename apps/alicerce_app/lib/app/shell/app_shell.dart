@@ -5,6 +5,7 @@ import '../navigation/destinations.dart';
 import '../session/idle_lock.dart';
 import '../session/session.dart';
 import '../theme/app_sizes.dart';
+import 'app_shortcuts.dart';
 import 'sidebar.dart';
 import 'top_bar.dart';
 
@@ -23,28 +24,30 @@ class AppShell extends ConsumerWidget {
     final familyName = session is Unlocked ? session.household.name : null;
 
     return IdleLock(
-      child: Scaffold(
-        body: LayoutBuilder(
-          builder: (context, constraints) => Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Sidebar(
-                current: destination,
-                isCompact: constraints.maxWidth < AppSizes.compactBreakpoint,
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    TopBar(
-                      title: _pageTitle(destination, familyName),
-                      subtitle: destination?.subtitle ?? '',
-                    ),
-                    Expanded(child: child),
-                  ],
+      child: AppShortcuts(
+        child: Scaffold(
+          body: LayoutBuilder(
+            builder: (context, constraints) => Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Sidebar(
+                  current: destination,
+                  isCompact: constraints.maxWidth < AppSizes.compactBreakpoint,
                 ),
-              ),
-            ],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      TopBar(
+                        title: _pageTitle(destination, familyName),
+                        subtitle: destination?.subtitle ?? '',
+                      ),
+                      Expanded(child: child),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

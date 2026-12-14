@@ -83,6 +83,21 @@ class LancamentosController extends Notifier<LancamentosView> {
     isFilterBarOpen: true,
   );
 
+  /// Mostra só o que passa por [filter], com a barra de filtros aberta para
+  /// o usuário ver o que está filtrando (atalho da busca global).
+  void showFiltered(TransactionFilter filter) => state = state.copyWith(
+    filter: filter,
+    isFilterBarOpen: true,
+    selectedIds: const {},
+  );
+
+  /// Vai para [month] sem filtros, para o lançamento procurado aparecer.
+  void showMonthWithoutFilters(Month month) => state = state.copyWith(
+    month: month,
+    filter: TransactionFilter.none,
+    selectedIds: const {},
+  );
+
   void sortBy(TransactionSortKey key) =>
       state = state.copyWith(sort: state.sort.toggledBy(key));
 

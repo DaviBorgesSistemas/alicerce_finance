@@ -89,6 +89,22 @@ final class FakeTransactionRepository implements TransactionRepository {
   Map<String, TransferDraft> get transfers => Map.unmodifiable(_transfers);
 
   @override
+  Future<List<Transaction>> search(String text, {int limit = 8}) async {
+    if (shouldFail) throw StateError('disco indisponível');
+    final searchKey = normalizeForSearch(text);
+    if (searchKey.isEmpty) return const [];
+    final matching = [
+      for (final transaction in _transactions)
+        if (normalizeForSearch(
+          '${transaction.merchant} ${transaction.description} '
+          '${transaction.notes ?? ''} ${transaction.tags.join(' ')}',
+        ).contains(searchKey))
+          transaction,
+    ]..sort((a, b) => b.date.compareTo(a.date));
+    return matching.take(limit).toList();
+  }
+
+  @override
   Stream<List<Transaction>> watchMonth(Month month) async* {
     if (shouldFail) throw StateError('disco indisponível');
     yield _inMonth(month);

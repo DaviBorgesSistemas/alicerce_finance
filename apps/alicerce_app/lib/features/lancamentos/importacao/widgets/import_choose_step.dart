@@ -35,8 +35,9 @@ class ImportChooseStep extends StatelessWidget {
       children: [
         Text(
           'Baixe o extrato no site ou no app do banco, em CSV ou OFX '
-          '(até 10 MB), e escolha o arquivo aqui. O que já foi importado '
-          'não se repete.',
+          '(até 10 MB), e escolha o arquivo aqui. Também vale a planilha '
+          'Financeiro (.xlsx), com as abas "Geral" e "Lançamentos - mês". '
+          'O que já foi importado não se repete.',
           style: AppTypography.body().copyWith(color: colors.ink2),
         ),
         PaymentMeansField(

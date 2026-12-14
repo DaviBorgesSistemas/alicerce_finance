@@ -26,8 +26,8 @@ const _bytesPerMegabyte = 1024 * 1024;
 
 Future<PickedStatementFile?> pickStatementFileFromDisk() async {
   const statements = XTypeGroup(
-    label: 'Extratos (CSV ou OFX)',
-    extensions: ['csv', 'ofx', 'qfx'],
+    label: 'Extratos (CSV, OFX) e planilha do Financeiro (XLSX)',
+    extensions: ['csv', 'ofx', 'qfx', 'xlsx'],
   );
   final file = await openFile(acceptedTypeGroups: [statements]);
   if (file == null) return null;

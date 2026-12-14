@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../features/backup/backup_actions.dart';
+import '../../features/busca/key_cap.dart';
+import '../../features/busca/search_palette.dart';
 import '../../features/senha/change_password_dialog.dart';
 import '../session/session.dart';
 import '../theme/app_colors.dart';
@@ -65,7 +67,7 @@ class TopBar extends StatelessWidget {
   }
 }
 
-/// A busca global (Ctrl+K) chega na Fase 1; o botão já ocupa o lugar dela.
+/// Abre a busca global (Ctrl+K).
 class _SearchButton extends StatelessWidget {
   const _SearchButton();
 
@@ -73,35 +75,19 @@ class _SearchButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     return Tooltip(
-      message: 'A busca chega com os lançamentos (Fase 1)',
+      message: 'Buscar em tudo (Ctrl+K)',
       child: OutlinedButton.icon(
-        onPressed: null,
+        onPressed: () => showSearchPalette(context).ignore(),
         icon: const Icon(LucideIcons.search, size: 17),
         label: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             const Text('Buscar'),
             const SizedBox(width: 18),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-              decoration: BoxDecoration(
-                color: colors.surface2,
-                border: Border.all(color: colors.line2),
-                borderRadius: BorderRadius.circular(6),
-              ),
-              child: Text(
-                'Ctrl K',
-                style: AppTypography.small(
-                  weight: FontWeight.w700,
-                ).copyWith(fontSize: 11, color: colors.muted),
-              ),
-            ),
+            const KeyCap('Ctrl K'),
           ],
         ),
-        style: OutlinedButton.styleFrom(
-          backgroundColor: colors.surface,
-          disabledForegroundColor: colors.muted,
-        ),
+        style: OutlinedButton.styleFrom(backgroundColor: colors.surface),
       ),
     );
   }
@@ -154,6 +140,11 @@ class _FamilyMenu extends ConsumerWidget {
           leadingIcon: const Icon(LucideIcons.upload, size: 18),
           onPressed: () => BackupActions(ref).restoreBackup(context),
           child: const Text('Importar backup'),
+        ),
+        MenuItemButton(
+          leadingIcon: const Icon(LucideIcons.fileInput, size: 18),
+          onPressed: () => BackupActions(ref).restorePrototypeBackup(context),
+          child: const Text('Importar backup do protótipo'),
         ),
         MenuItemButton(
           leadingIcon: const Icon(LucideIcons.fileSpreadsheet, size: 18),

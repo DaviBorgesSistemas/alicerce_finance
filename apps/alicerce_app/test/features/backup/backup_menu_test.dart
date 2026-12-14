@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:alicerce_app/app/session/repositories.dart';
 import 'package:alicerce_app/app/session/session.dart';
 import 'package:alicerce_app/app/shell/top_bar.dart';
@@ -219,5 +221,82 @@ void main() {
 
     expect(find.text('Restaurar este backup?'), findsNothing);
     expect(find.byType(SnackBar), findsNothing);
+  });
+
+  testWidgets('importar backup do protótipo converte o arquivo, avisa o que '
+      'não entra e só substitui depois de confirmar', (tester) async {
+    await pumpMenu(tester);
+    files.pickedText = jsonEncode({
+      'version': 1,
+      'profile': {
+        'household': 'Ana e Davi',
+        'members': ['Ana', 'Davi'],
+        'dependents': <String>[],
+      },
+      'groups': [
+        {'id': 'renda', 'name': 'Renda', 'color': '#8cc63f', 'kind': 'income'},
+      ],
+      'categories': [
+        {'id': 'renda', 'group': 'renda', 'name': 'Renda', 'icon': 'money'},
+      ],
+      'accounts': [
+        {
+          'id': 'nu',
+          'bank': 'Nubank',
+          'owner': 'Davi',
+          'color': '#820ad1',
+          'initials': 'NU',
+          'checking': 10.5,
+        },
+      ],
+      'cards': <Object?>[],
+      'transactions': [
+        {
+          'date': '2026-12-01',
+          'categoryId': 'renda',
+          'payment': 'nu',
+          'amount': 8000,
+        },
+        {'date': '2026-12-02', 'payment': 'nu', 'amount': 0},
+      ],
+      'investments': [
+        {'id': 'i1', 'balance': 100},
+      ],
+    });
+
+    await tester.tap(find.text('Importar backup do protótipo'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Restaurar este backup?'), findsOneWidget);
+    expect(
+      find.textContaining('Backup do protótipo da família Ana e Davi'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('1 lançamento, 1 conta e 0 cartões'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Investimentos'), findsOneWidget);
+    expect(find.textContaining('1 lançamento ficou de fora'), findsOneWidget);
+    expect(repository.restored, isEmpty);
+
+    await tester.tap(find.text('Substituir meus dados'));
+    await tester.pumpAndSettle();
+
+    final restored = repository.restored.single;
+    expect(restored.tables['transactions']!.single['amount_cents'], 800000);
+    expect(session.reloadCount, 1);
+  });
+
+  testWidgets('arquivo que não é do protótipo mostra a mensagem, sem '
+      'restaurar', (tester) async {
+    await pumpMenu(tester);
+    files.pickedText = document.toJson();
+
+    await tester.tap(find.text('Importar backup do protótipo'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('não é um backup do Alicerce'), findsOneWidget);
+    expect(repository.restored, isEmpty);
   });
 }
