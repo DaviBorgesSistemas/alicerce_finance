@@ -4,24 +4,29 @@ Fases incrementais: cada uma termina com algo **utilizável pela família**. Nã
 
 **Andamento:** `- [x]` = feito, `- [ ]` = a fazer. Fase 0 concluída em 13/12/2026; **Fase 1** em andamento.
 
+**Ordem decidida em 14/12/2026:** primeiro o aplicativo **completo e 100% offline** (desktop, depois celular e web, cada um com o banco no próprio aparelho). Só depois vêm a **sincronização e tudo o que é online** (pasta compartilhada, servidor, Open Finance, produto). Até a Fase 5, nenhum item usa rede.
+
 ```mermaid
 flowchart LR
     F0[Fase 0<br/>Fundação] --> F1[Fase 1<br/>Lançamentos]
-    F1 --> F2[Fase 2<br/>Sincronização<br/>entre computadores]
-    F2 --> F3[Fase 3<br/>Plano e saúde]
-    F3 --> F4[Fase 4<br/>Patrimônio e futuro]
-    F4 --> F5[Fase 5<br/>Servidor]
-    F5 --> F6[Fase 6<br/>Celular e web]
-    F6 --> F7[Fase 7<br/>Automação]
-    F7 --> F8[Fase 8<br/>Produto]
+    F1 --> F2[Fase 2<br/>Plano e saúde]
+    F2 --> F3[Fase 3<br/>Patrimônio e futuro]
+    F3 --> F4[Fase 4<br/>Completar o app]
+    F4 --> F5[Fase 5<br/>Celular e web]
+    F5 --> F6[Fase 6<br/>Sincronização]
+    F6 --> F7[Fase 7<br/>Servidor]
+    F7 --> F8[Fase 8<br/>Automação online]
+    F8 --> F9[Fase 9<br/>Produto]
 ```
+
+Fases 0 a 5: **offline**. Fases 6 a 9: **online**.
 
 ## Decisões pendentes
 Subcategorias, renda por pessoa, forma de pagamento, classificações próprias e fatura do cartão foram decididas em 13/12/2026 ([ADR 0010](../adr/0010-modelo-de-lancamentos.md)). Continuam em aberto (detalhes no [inventário de funcionalidades](../produto/funcionalidades.md)):
 
 | Tema | Pergunta | Itens do inventário | Decidir antes de |
 |---|---|---|---|
-| Valor calculado na meta | Aceitar contas como `20*21` nos campos de meta? | PLA-15 | Fase 3 (Plano) |
+| Valor calculado na meta | Aceitar contas como `20*21` nos campos de meta? | PLA-15 | Fase 2 (Plano) |
 | Itens "Proposto" | Aprovar ou trocar as escolhas da [stack](02-stack.md), da [segurança](05-seguranca.md) e da [distribuição](06-build-e-distribuicao.md) | — | O item da Fase 1 que usa cada um (importação CSV/OFX, backup, instalador) |
 
 ## Fase 0: Fundação
@@ -47,12 +52,56 @@ Subcategorias, renda por pessoa, forma de pagamento, classificações próprias 
 - [x] Backup: exportar e importar JSON; exportar CSV. No menu da família (avatar, canto superior direito): "Exportar backup" salva `alicerce-backup-AAAA-MM-DD.json` onde o usuário escolher, "Importar backup" lê o arquivo, mostra o que há nele (família, data, lançamentos, contas e cartões) e, **só depois de confirmar**, substitui todos os dados deste computador, e "Exportar lançamentos (CSV)" gera planilha para Excel em português (`;`, valor `-1234,56`, data `13/12/2026`, textos que parecem fórmula entram como texto). O backup leva todas as tabelas sincronizáveis (inclusive excluídos, uma tabela nova entra sozinha) em JSON versionado (`formatVersion` 1, `schemaVersion`); a restauração é uma transação só (se algo falhar, nada muda), recusa tabela ou coluna desconhecida, confere as referências no fim, põe tudo na `sync_outbox` e acerta o relógio lógico. Formato e validação no core (`BackupDocument`, `TransactionsCsv`); leitura e gravação em `DriftBackupRepository`. **O JSON sai sem criptografia** (decidido em 14/12/2026): a tela avisa para guardar em lugar seguro; a proteção por senha continua **Proposta** ([Segurança 5.2](05-seguranca.md#52-backups)). Lembrete de backup e cópia automática também ficam para depois. A restauração do backup do **protótipo** é o próximo item
 - [ ] Importadores do backup do protótipo e da planilha `Financeiro 2026.xlsx`
 - [ ] Busca global (Ctrl+K) e atalhos de teclado
-- [ ] Instalador para o computador da família
+- [ ] Instalador para o computador da família (offline, sem atualização automática por rede; o arquivo novo é instalado à mão)
 
 **Pronto quando:** a família para de usar a planilha para registrar gastos.
 
-## Fase 2: Sincronização entre computadores
-Sem servidor, pela pasta compartilhada ([ADR 0009](../adr/0009-sincronizacao-por-pasta-compartilhada.md), [Arquitetura 3.7](03-arquitetura.md#37-sincronização-entre-computadores-sem-servidor)).
+## Fase 2: Plano e saúde financeira
+- [ ] Médias e metas por categoria (versionadas por mês), edição por classificação
+- [ ] Recalcular médias pelos últimos meses
+- [ ] Gráfico renda × gastos; economia ao cumprir metas
+- [ ] Reserva de emergência
+- [ ] Nota de saúde financeira e alertas (Início)
+- [ ] Recorrências e "Previstos"; Agenda de vencimentos
+- [ ] Relatórios (fluxo de caixa, tendências por categoria)
+
+**Pronto quando:** a família acompanha metas, saúde financeira, vencimentos e relatórios sem abrir a planilha.
+
+## Fase 3: Patrimônio, investimentos, futuro e proteção
+- [ ] Carteira de investimentos, objetivos e histórico de saldos
+- [ ] Bens, financiamentos e dívidas; patrimônio líquido
+- [ ] Projetos (prioridade, tabela, resumo por prazo)
+- [ ] Simulador de aposentadoria
+- [ ] Proteção: necessidades por titular e apólices
+
+**Pronto quando:** o aplicativo antigo pode ser cancelado (paridade completa com o protótipo).
+
+## Fase 4: Completar o app (tudo o que não precisa de rede)
+Itens do [inventário](../produto/funcionalidades.md) e pendências deixadas pelas fases anteriores, para o desktop ficar **completo** antes de ir para outras plataformas.
+- [ ] Tela Categorias: criar, editar, arquivar, reordenar, classificações próprias e subcategorias ([ADR 0010](../adr/0010-modelo-de-lancamentos.md))
+- [ ] Tela de regras de categorização, com "contém" e "começa com"
+- [ ] Ajuste manual do mês da fatura de um lançamento
+- [ ] Perfil da família: nome, titulares, dependentes, idade; renda por pessoa (Renda 1 e Renda 2)
+- [ ] Backup: lembrete periódico, cópia automática para uma pasta escolhida e proteção do arquivo por senha ([Segurança 5.2](05-seguranca.md#52-backups))
+- [ ] Notificações locais (fatura vencendo, meta estourada, lançamentos sem categoria), sem servidor
+- [ ] Relatórios anuais (base para o imposto de renda)
+- [ ] Dicas de primeiro uso e restauração dos dados de exemplo
+- [ ] Revisão de acessibilidade, teclado e desempenho com um volume de ~36 mil lançamentos
+
+**Pronto quando:** todo item do inventário marcado como "Protótipo" ou "Lacuna" aprovada funciona no desktop, sem internet.
+
+## Fase 5: Celular e web (ainda offline)
+Cada aparelho guarda o próprio banco; para levar dados de um para outro, o caminho é o backup JSON até a Fase 6.
+- [ ] Layouts de celular e tablet (referência: versão responsiva do protótipo)
+- [ ] Build Android e iOS, com o banco criptografado no aparelho
+- [ ] Web com SQLite em WebAssembly (drift), arquivos pela API do navegador; decidir como proteger o banco no navegador (a criptografia do SQLCipher não existe na web)
+- [ ] Ajustar importação e backup para plataformas sem acesso livre a pastas
+- [ ] Publicação nas lojas ou distribuição interna
+
+**Pronto quando:** o app completo roda nas três plataformas (desktop, celular, web), cada uma offline.
+
+## Fase 6: Sincronização entre dispositivos
+**Primeira parte online.** Sem servidor, pela pasta compartilhada ([ADR 0009](../adr/0009-sincronizacao-por-pasta-compartilhada.md), [Arquitetura 3.7](03-arquitetura.md#37-sincronização-entre-computadores-sem-servidor)).
 - [ ] Interface `SyncTransport` e regra de fusão no core, com testes (conflito, empate, exclusão, chave natural repetida, relógio atrasado)
 - [ ] `FolderTransport`: lotes e fotos criptografados, gravação atômica, leitura tolerante a arquivo incompleto
 - [ ] Ativar sincronização, senha de sincronização e "Entrar numa família existente" na primeira execução
@@ -62,43 +111,21 @@ Sem servidor, pela pasta compartilhada ([ADR 0009](../adr/0009-sincronizacao-por
 
 **Pronto quando:** dois computadores usam os mesmos dados no dia a dia, sem perder lançamentos.
 
-## Fase 3: Plano e saúde financeira
-- [ ] Médias e metas por categoria (versionadas por mês), edição por classificação
-- [ ] Recalcular médias pelos últimos meses
-- [ ] Gráfico renda × gastos; economia ao cumprir metas
-- [ ] Reserva de emergência
-- [ ] Nota de saúde financeira e alertas (Início)
-- [ ] Recorrências e "Previstos"; Agenda de vencimentos
-- [ ] Relatórios (fluxo de caixa, tendências por categoria)
+A pasta compartilhada serve a desktop e celular; a **web** não lê pastas, então ela só sincroniza com o servidor (Fase 7).
 
-## Fase 4: Patrimônio, investimentos, futuro e proteção
-- [ ] Carteira de investimentos, objetivos e histórico de saldos
-- [ ] Bens, financiamentos e dívidas; patrimônio líquido
-- [ ] Projetos (prioridade, tabela, resumo por prazo)
-- [ ] Simulador de aposentadoria
-- [ ] Proteção: necessidades por titular e apólices
-
-**Pronto quando:** o aplicativo antigo pode ser cancelado (paridade completa com o protótipo).
-
-## Fase 5: Servidor
+## Fase 7: Servidor
 - [ ] Decidir hospedagem
-- [ ] `ServerpodTransport` com o mesmo protocolo da Fase 2; migrar os computadores da pasta para o servidor
+- [ ] `ServerpodTransport` com o mesmo protocolo da Fase 6; migrar os computadores da pasta para o servidor; a web passa a sincronizar por aqui
 - [ ] Serverpod + PostgreSQL em Docker, reaproveitando `alicerce_core`
 - [ ] Login por e-mail e senha; convite do segundo titular; papéis
 - [ ] Sincronização do SQLite local com o servidor (primeira carga a partir do backup JSON)
 - [ ] Backup automático no servidor
 
-## Fase 6: Celular e web
-- [ ] Layouts de celular e tablet (referência: versão responsiva do protótipo)
-- [ ] Build Android e iOS; web com SQLite em WebAssembly
-- [ ] Publicação nas lojas ou distribuição interna
-
-## Fase 7: Automação
+## Fase 8: Automação online
 - [ ] Open Finance via agregador (ex.: Pluggy, Belvo)
-- [ ] Notificações: fatura vencendo, meta estourada, lançamentos sem categoria
-- [ ] Relatórios anuais (base para o imposto de renda)
+- [ ] Notificações por push (as locais já existem desde a Fase 4)
 
-## Fase 8: Produto (se decidir vender)
+## Fase 9: Produto (se decidir vender)
 - [ ] Cadastro público, período de teste, planos e cobrança
 - [ ] Termos de uso, política de privacidade, encarregado de dados (LGPD)
 - [ ] Painel administrativo e métricas de uso
@@ -113,6 +140,8 @@ Sem servidor, pela pasta compartilhada ([ADR 0009](../adr/0009-sincronizacao-por
 | Formatos de CSV/OFX variam entre bancos | Perfis por banco e testes com arquivos reais anonimizados |
 | Mudança de esquema quebrar dados existentes | Migrações do drift testadas e cópia do arquivo antes de migrar |
 | Escopo crescer antes de usar | Cada fase entrega valor; a família usa desde a Fase 1 |
-| Sincronização complexa | Esquema já preparado (UUID, `updated_at`, `deleted_at`) desde a v1; protocolo validado na Fase 2 antes do servidor |
+| Dados em dois aparelhos divergirem antes da sincronização (Fase 5) | Avisar na tela; backup JSON como ponte; um aparelho principal até a Fase 6 |
+| Banco da web sem criptografia equivalente | Decidir na Fase 5, antes de publicar a versão web |
+| Sincronização complexa | Esquema já preparado (UUID, `updated_at`, `deleted_at`) desde a v1; protocolo validado na Fase 6 antes do servidor |
 | Pasta de nuvem atrasa, duplica ou corrompe arquivos | Cada computador escreve só na própria subpasta; gravação atômica; lotes autenticados (GCM) e reprocessáveis |
 | Edição do mesmo lançamento em dois computadores | Última gravação vence por linha; a versão perdedora fica no histórico |

@@ -9,7 +9,7 @@ O [roadmap](../arquitetura/07-roadmap.md#decisões-pendentes) listava decisões 
 
 ## Decisão
 1. **Fatura do cartão (CON-08).** Cada lançamento de cartão guarda o **mês da fatura** (`transactions.statement_month`), calculado pela data da compra e pelo dia de fechamento do cartão, e que pode ser ajustado à mão. A fatura recebe o nome do mês do **vencimento**, como nos bancos: com fechamento dia 5 e vencimento dia 15, uma compra de 10/12 entra na fatura de janeiro. A compra feita no próprio dia do fechamento ainda entra na fatura que fecha naquele dia. Em meses curtos, o dia cai no último dia do mês. O **pagamento da fatura** é um lançamento **neutro** na conta que paga, para o gasto não contar duas vezes. A regra está em `alicerce_core` (`BillingDays`, `StatementCycle`).
-2. **Subcategorias (CAT-08, LAN-20).** Viram cadastro próprio por categoria (a tabela `subcategories` já existe). No lançamento, a subcategoria é **opcional**. Metas no nível da subcategoria (PLA-14) ficam para a Fase 3, com o Plano.
+2. **Subcategorias (CAT-08, LAN-20).** Viram cadastro próprio por categoria (a tabela `subcategories` já existe). No lançamento, a subcategoria é **opcional**. Metas no nível da subcategoria (PLA-14) ficam para a Fase 2, com o Plano.
 3. **Forma de pagamento (LAN-21).** Campo **opcional** no lançamento, com lista fechada: pix, débito, crédito, boleto, dinheiro, transferência, outro. Nova coluna `transactions.payment_method`.
 4. **Renda por pessoa (FAM-05, CAT-09).** A renda continua numa classificação só; o lançamento pode apontar para o **titular** (nova coluna `transactions.person_id`), e os relatórios separam por pessoa. O usuário **não** cria classificações novas.
 

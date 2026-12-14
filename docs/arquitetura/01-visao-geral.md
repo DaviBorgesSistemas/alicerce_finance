@@ -43,8 +43,8 @@ O modelo de dados já separa os dados por família ([ADR 0007](../adr/0007-multi
 Algumas lacunas do [inventário de funcionalidades](../produto/funcionalidades.md) mudam o banco e precisam de decisão antes da Fase 1. Lista em [Roadmap → Decisões pendentes](07-roadmap.md#decisões-pendentes).
 
 ### Fora da versão 1
-- Servidor, login por e-mail e senha, Docker, hospedagem (a sincronização entre computadores vem antes, sem servidor: [Roadmap, Fase 2](07-roadmap.md#fase-2-sincronização-entre-computadores))
-- Celular, web, macOS e Linux
+- Servidor, login por e-mail e senha, Docker, hospedagem (a sincronização entre computadores vem antes, sem servidor: [Roadmap, Fase 6](07-roadmap.md#fase-6-sincronização-entre-dispositivos))
+- Celular e web (entram na [Fase 5](07-roadmap.md#fase-5-celular-e-web-ainda-offline), ainda offline), macOS e Linux
 - Open Finance (conexão automática com bancos)
 - Cotação automática de investimentos
 - Cobrança e planos pagos

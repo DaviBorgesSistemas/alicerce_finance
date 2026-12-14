@@ -13,9 +13,9 @@ O protótipo navegável (referência visual) está em [`../prototipo/alicerce/`]
 | Modelo de dados | Dinheiro em centavos; UUID v7, `updated_at` e exclusão lógica (pronto para sincronizar); `household_id` em tudo (pronto para várias famílias) |
 | Interface | Riverpod (estado), go_router (rotas), ícones Lucide, fontes Manrope e Sora, `window_manager` |
 | Backup | Exportação e importação em JSON |
-| Vários computadores | Sincronização por **pasta compartilhada** (OneDrive, Drive, Syncthing), lotes criptografados, sem servidor |
+| Vários computadores | Depois do app completo e offline (desktop, celular, web): sincronização por **pasta compartilhada** (OneDrive, Drive, Syncthing), lotes criptografados, sem servidor |
 | Bancos | Importação de CSV/OFX na v1; Open Finance numa fase futura |
-| Depois da v1 | Servidor **Serverpod + PostgreSQL** (com Docker e login por e-mail e senha), depois celular e web |
+| Depois do app offline | Servidor **Serverpod + PostgreSQL** (com Docker e login por e-mail e senha); a web sincroniza por ele |
 
 ## Leitura recomendada
 | # | Documento | Conteúdo |
