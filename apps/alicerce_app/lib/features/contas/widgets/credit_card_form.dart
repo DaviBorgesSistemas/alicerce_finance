@@ -8,8 +8,8 @@ import '../../../app/theme/swatch_palette.dart';
 import '../../../ui/money_field.dart';
 import '../../../ui/side_panel.dart';
 import '../../../ui/swatch_picker.dart';
-import 'form_actions.dart';
-import 'owner_field.dart';
+import '../../../ui/form_actions.dart';
+import '../../../ui/owner_field.dart';
 
 /// Abre o painel de cadastro ([existing] nulo) ou edição de um cartão.
 Future<void> showCreditCardForm(

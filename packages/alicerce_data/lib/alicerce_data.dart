@@ -7,6 +7,7 @@ export 'src/db/database_location.dart' show defaultDatabaseFile;
 export 'src/db/encrypted_database.dart'
     show
         EncryptionUnavailable,
+        backupFileBeforeMigration,
         OpenDatabaseFailure,
         WrongPassword,
         changeDatabasePassword,
@@ -16,9 +17,13 @@ export 'src/db/encrypted_database.dart'
 export 'src/familia/family_setup.dart' show createFamily, findHousehold;
 export 'src/repositories/drift_account_repository.dart'
     show DriftAccountRepository;
+export 'src/repositories/drift_category_repository.dart'
+    show DriftCategoryRepository;
 export 'src/repositories/drift_credit_card_repository.dart'
     show DriftCreditCardRepository;
 export 'src/repositories/drift_person_repository.dart'
     show DriftPersonRepository;
+export 'src/repositories/drift_transaction_repository.dart'
+    show DriftTransactionRepository;
 export 'src/seed/default_categories.dart' show seedDefaultCategories;
 export 'src/sync/synced_writer.dart' show SyncedWriter;

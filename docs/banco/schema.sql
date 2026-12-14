@@ -203,6 +203,11 @@ CREATE TABLE transactions (
   created_at         TEXT NOT NULL,
   updated_at         TEXT NOT NULL,
   deleted_at         TEXT,
+  -- Versão 2 do esquema (ADR 0010). No fim da tabela, onde o ALTER TABLE da
+  -- migração as coloca, para o banco migrado ficar igual ao criado do zero.
+  payment_method     TEXT CHECK (payment_method IS NULL OR payment_method IN
+                       ('pix', 'debito', 'credito', 'boleto', 'dinheiro', 'transferencia', 'outro')),
+  person_id          TEXT REFERENCES people(id),         -- titular (ex.: de quem é a renda)
   CHECK ((account_id IS NULL) <> (card_id IS NULL)),
   CHECK (card_id IS NOT NULL OR statement_month IS NULL),
   CHECK ((installment_number IS NULL) = (installment_total IS NULL)),

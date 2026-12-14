@@ -39,8 +39,9 @@ Subcategorias, renda por pessoa, forma de pagamento, classificações próprias 
 
 ## Fase 1: Lançamentos (o essencial do dia a dia)
 - [x] Contas e cartões (fechamento, vencimento, conta que paga a fatura). Tela Contas e cartões com cadastro, edição, "Atualizar saldo" e exclusão com "Desfazer"; regra do mês da fatura no core (`BillingDays`, `StatementCycle`). Uso do limite e fatura aberta em valores chegam com o item "Fatura do cartão"
-- [ ] Lançamentos: cadastro, filtros, ordenação, seleção em massa, tags, parcelas, transferências, duplicar
-- [ ] Seletor de categorias e "aplicar aos semelhantes" → regras de categorização
+- [x] Lançamentos: cadastro, filtros, ordenação, seleção em massa, tags, parcelas, transferências, duplicar. Tela Lançamentos por mês com KPIs (entradas, saídas, saldo nas contas), painel de cadastro e edição, transferência entre contas (duas linhas ligadas por `transfer_id`), parcelas no cartão (valor total dividido, resto na primeira), categoria e tag em massa, exclusão com "Desfazer". Esquema v2 (`payment_method`, `person_id`) com migração testada e cópia `alicerce.db.bak-v1`. "Aplicar aos semelhantes" fica para o próximo item
+- [x] Seletor de categorias: painel lateral com busca e chips por classificação, usado no cadastro, na categoria inline da linha e na categorização em massa (feito junto com o item Lançamentos)
+- [ ] "Aplicar aos semelhantes" → regras de categorização
 - [ ] Importação CSV e OFX com deduplicação e perfis por banco
 - [ ] Fatura do cartão e pagamento de fatura (neutra)
 - [ ] Backup: exportar e importar JSON; exportar CSV

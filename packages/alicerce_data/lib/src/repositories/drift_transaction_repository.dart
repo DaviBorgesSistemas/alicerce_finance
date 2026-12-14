@@ -1,0 +1,312 @@
+import 'package:alicerce_core/alicerce_core.dart';
+import 'package:drift/drift.dart';
+
+import '../db/app_database.dart';
+import '../sync/synced_writer.dart';
+import 'household_rows.dart';
+import 'transaction_columns.dart';
+import 'tag_links.dart';
+import 'transaction_references.dart';
+
+/// [TransactionRepository] sobre as tabelas `transactions`, `tags` e
+/// `transaction_tags`.
+final class DriftTransactionRepository implements TransactionRepository {
+  DriftTransactionRepository({
+    required AppDatabase database,
+    required SyncedWriter writer,
+    required String householdId,
+    IdGenerator ids = const UuidV7Generator(),
+  }) : _database = database,
+       _writer = writer,
+       _householdId = householdId,
+       _ids = ids,
+       _rows = HouseholdRows(
+         database: database,
+         writer: writer,
+         table: database.transactions,
+         householdId: householdId,
+       ),
+       _references = TransactionReferences(
+         database: database,
+         householdId: householdId,
+       ),
+       _tags = TagLinks(
+         database: database,
+         writer: writer,
+         householdId: householdId,
+         ids: ids,
+       );
+
+  final AppDatabase _database;
+  final SyncedWriter _writer;
+  final String _householdId;
+  final IdGenerator _ids;
+  final HouseholdRows<Transactions, TransactionRow> _rows;
+  final TransactionReferences _references;
+  final TagLinks _tags;
+
+  /// Uma consulta só, que já traz as tags de cada lançamento e usa o índice
+  /// `transactions_household_date_idx`.
+  @override
+  Stream<List<Transaction>> watchMonth(Month month) {
+    final query = _database.customSelect(
+      'SELECT t.*, ('
+      '  SELECT group_concat(tag.name, char(31))'
+      '  FROM transaction_tags link JOIN tags tag ON tag.id = link.tag_id'
+      '  WHERE link.transaction_id = t.id'
+      '    AND link.deleted_at IS NULL AND tag.deleted_at IS NULL'
+      ') AS joined_tags '
+      'FROM transactions t '
+      'WHERE t.household_id = ?1 AND t.deleted_at IS NULL '
+      '  AND t.date BETWEEN ?2 AND ?3 '
+      'ORDER BY t.date, t.id',
+      variables: [
+        Variable(_householdId),
+        Variable(toStoredDate(month.firstDay)),
+        Variable(toStoredDate(month.lastDay)),
+      ],
+      readsFrom: {
+        _database.transactions,
+        _database.transactionTags,
+        _database.tags,
+      },
+    );
+    return query.watch().map(
+      (rows) => [
+        for (final row in rows)
+          toTransaction(
+            _database.transactions.map(row.data),
+            joinedTags: row.read<String?>('joined_tags'),
+          ),
+      ],
+    );
+  }
+
+  @override
+  Future<List<String>> create(TransactionDraft draft) async {
+    _checkIsValid(draft.problems());
+    return _database.transaction(() async {
+      final billingDays = await _references.billingDaysOf(draft.means!);
+      final planned = planTransactions(draft, billingDays: billingDays);
+      final seriesId = planned.length > 1 ? _ids.newId() : null;
+      final createdIds = <String>[];
+      for (final entry in planned) {
+        final id = _ids.newId();
+        await _writer.insert(
+          _database.transactions,
+          editableColumns(draft).copyWith(
+            id: Value(id),
+            householdId: Value(_householdId),
+            date: Value(toStoredDate(entry.date)),
+            amountCents: Value(entry.amount.cents),
+            statementMonth: Value(entry.statementMonth?.toString()),
+            seriesId: Value(seriesId),
+            installmentNumber: Value(entry.installmentNumber),
+            installmentTotal: Value(entry.installmentTotal),
+            // Os instantes são preenchidos pelo SyncedWriter.
+            createdAt: const Value(''),
+            updatedAt: const Value(''),
+          ),
+        );
+        await _tags.link(id, draft.tags);
+        createdIds.add(id);
+      }
+      return createdIds;
+    });
+  }
+
+  @override
+  Future<void> update(String id, TransactionDraft draft) async {
+    _checkIsValid(draft.problems());
+    return _database.transaction(() async {
+      final current = await _rows.findVisible(id);
+      if (current.transferId != null) {
+        throw StateError('Transferência: altere pelos dois lados juntos');
+      }
+      final billingDays = await _references.billingDaysOf(draft.means!);
+      final date = draft.date!;
+      await _writer.update(
+        _database.transactions,
+        id,
+        editableColumns(draft).copyWith(
+          date: Value(toStoredDate(date)),
+          amountCents: Value(draft.signedAmount.cents),
+          statementMonth: Value(
+            _statementMonthAfterEdit(current, draft, billingDays),
+          ),
+        ),
+      );
+      await _tags.replace(id, draft.tags);
+    });
+  }
+
+  @override
+  Future<String> createTransfer(TransferDraft draft) async {
+    _checkIsValid(draft.problems());
+    return _database.transaction(() async {
+      await _references.checkAccountExists(draft.fromAccountId!);
+      await _references.checkAccountExists(draft.toAccountId!);
+      final transferId = _ids.newId();
+      final categoryId = await _references.transferCategoryId();
+      for (final side in _transferSides(draft)) {
+        await _writer.insert(
+          _database.transactions,
+          side.copyWith(
+            id: Value(_ids.newId()),
+            householdId: Value(_householdId),
+            categoryId: Value(categoryId),
+            transferId: Value(transferId),
+            createdAt: const Value(''),
+            updatedAt: const Value(''),
+          ),
+        );
+      }
+      return transferId;
+    });
+  }
+
+  @override
+  Future<TransferDraft> findTransfer(String transferId) async {
+    final (:outgoing, :incoming) = await _transferRows(transferId);
+    return TransferDraft(
+      fromAccountId: outgoing.accountId,
+      toAccountId: incoming.accountId,
+      amount: Money.fromCents(incoming.amountCents),
+      date: parseStoredDate(incoming.date),
+      description: incoming.description,
+    );
+  }
+
+  @override
+  Future<void> updateTransfer(String transferId, TransferDraft draft) async {
+    _checkIsValid(draft.problems());
+    return _database.transaction(() async {
+      await _references.checkAccountExists(draft.fromAccountId!);
+      await _references.checkAccountExists(draft.toAccountId!);
+      final (:outgoing, :incoming) = await _transferRows(transferId);
+      final [outgoingSide, incomingSide] = _transferSides(draft);
+      await _writer.update(_database.transactions, outgoing.id, outgoingSide);
+      await _writer.update(_database.transactions, incoming.id, incomingSide);
+    });
+  }
+
+  @override
+  Future<List<String>> delete(Iterable<String> ids) {
+    final requested = ids.toSet();
+    return _database.transaction(() async {
+      final rows = await _visibleRows(
+        _database.transactions.id.isIn(requested),
+      );
+      if (rows.length != requested.length) {
+        throw StateError('transactions: lançamento não existe');
+      }
+      final transferIds = rows.map((row) => row.transferId).nonNulls;
+      final otherSides = await _visibleRows(
+        _database.transactions.transferId.isIn(transferIds),
+      );
+      final deleted = {...requested, ...otherSides.map((row) => row.id)};
+      for (final id in deleted) {
+        await _writer.softDelete(_database.transactions, id);
+      }
+      return deleted.toList();
+    });
+  }
+
+  @override
+  Future<void> restore(Iterable<String> ids) => _database.transaction(() async {
+    for (final id in ids) {
+      await _rows.restore(id);
+    }
+  });
+
+  @override
+  Future<void> setCategory(Iterable<String> ids, String categoryId) =>
+      _database.transaction(() async {
+        for (final id in ids) {
+          final current = await _rows.findVisible(id);
+          final isSameCategory = current.categoryId == categoryId;
+          await _writer.update(
+            _database.transactions,
+            id,
+            TransactionsCompanion(
+              categoryId: Value(categoryId),
+              // A subcategoria pertence à categoria antiga.
+              subcategoryId: isSameCategory
+                  ? const Value.absent()
+                  : const Value(null),
+            ),
+          );
+        }
+      });
+
+  @override
+  Future<void> addTag(Iterable<String> ids, String tag) async {
+    final names = TransactionDraft.normalizeTags([tag]);
+    if (names.isEmpty) throw ArgumentError('Informe a tag.');
+    return _database.transaction(() async {
+      for (final id in ids) {
+        await _rows.findVisible(id);
+        await _tags.link(id, names);
+      }
+    });
+  }
+
+  /// Fatura do lançamento editado: a gravada vale enquanto o cartão e a data
+  /// não mudarem (ela pode ter sido ajustada à mão, ADR 0010); senão, é
+  /// recalculada pela data.
+  static String? _statementMonthAfterEdit(
+    TransactionRow current,
+    TransactionDraft draft,
+    BillingDays? billingDays,
+  ) {
+    final means = draft.means!;
+    if (means is! CardMeans || billingDays == null) return null;
+    final isSameCardAndDate =
+        current.cardId == means.cardId &&
+        current.date == toStoredDate(draft.date!);
+    if (isSameCardAndDate && current.statementMonth != null) {
+      return current.statementMonth;
+    }
+    return billingDays.statementMonthOf(draft.date!).toString();
+  }
+
+  /// Saída na conta de origem e entrada na de destino.
+  static List<TransactionsCompanion> _transferSides(TransferDraft draft) {
+    final amount = draft.amount!;
+    TransactionsCompanion side(String accountId, Money signedAmount) =>
+        TransactionsCompanion(
+          date: Value(toStoredDate(draft.date!)),
+          amountCents: Value(signedAmount.cents),
+          description: Value(draft.description),
+          accountId: Value(accountId),
+          paymentMethod: Value(paymentMethodCode(PaymentMethod.transfer)),
+        );
+    return [
+      side(draft.fromAccountId!, -amount),
+      side(draft.toAccountId!, amount),
+    ];
+  }
+
+  Future<({TransactionRow outgoing, TransactionRow incoming})> _transferRows(
+    String transferId,
+  ) async {
+    final sides = await _visibleRows(
+      _database.transactions.transferId.equals(transferId),
+    );
+    final outgoing = sides.where((row) => row.amountCents < 0);
+    final incoming = sides.where((row) => row.amountCents > 0);
+    if (outgoing.length != 1 || incoming.length != 1) {
+      throw StateError('Transferência $transferId incompleta');
+    }
+    return (outgoing: outgoing.single, incoming: incoming.single);
+  }
+
+  Future<List<TransactionRow>> _visibleRows(Expression<bool> condition) =>
+      (_database.select(
+        _database.transactions,
+      )..where((_) => _rows.isVisible() & condition)).get();
+
+  static void _checkIsValid(Map<Object, String> problems) {
+    if (problems.isNotEmpty) throw ArgumentError(problems.values.join(' '));
+  }
+}

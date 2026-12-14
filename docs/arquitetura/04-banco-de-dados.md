@@ -7,7 +7,7 @@
 - **Do documento para o código:** `packages/alicerce_data/tool/reference_files.dart` gera `lib/src/db/schema.drift` (lido pelo drift) e a constante das categorias a partir desses dois arquivos. Um teste falha se as cópias ficarem desatualizadas, e outro compara a estrutura do banco criado pelo drift com a do `schema.sql`. Fluxo para mudar o esquema: editar o `schema.sql`, rodar `dart run tool/reference_files.dart`, depois `dart run build_runner build`, e escrever a migração.
 - **Gravações** nas tabelas sincronizáveis passam só pelo `SyncedWriter` (`lib/src/sync/synced_writer.dart`), que preenche `created_at`/`updated_at` pelo relógio lógico e registra a linha na `sync_outbox`, na mesma transação.
 - **Repositórios** (`lib/src/repositories/`): implementam as interfaces do core (`AccountRepository`, `CreditCardRepository`, `PersonRepository`...). O filtro por família e por `deleted_at IS NULL`, a exclusão lógica e o "desfazer" ficam num ponto só, `HouseholdRows`.
-- **Nomes das classes de linha do drift:** quando o core tem uma entidade com o mesmo nome, a linha da tabela ganha o sufixo `Row` (`accounts` → `AccountRow`, `cards` → `CardRow`, `people` → `PersonRow`), definido em `tool/reference_files.dart`. O app nunca vê essas classes, só as entidades do core.
+- **Nomes das classes de linha do drift:** quando o core tem uma entidade com o mesmo nome, a linha da tabela ganha o sufixo `Row` (`accounts` → `AccountRow`, `cards` → `CardRow`, `people` → `PersonRow`, `category_groups` → `CategoryGroupRow`, `categories` → `CategoryRow`, `transactions` → `TransactionRow`, `tags` → `TagRow`, `transaction_tags` → `TransactionTagRow`), definido em `tool/reference_files.dart`. O app nunca vê essas classes, só as entidades do core.
 
 ## 4.1 Local do arquivo
 `%APPDATA%\Alicerce\alicerce.db` (pasta de dados do usuário do Windows). O app nunca grava dentro da pasta de instalação.
@@ -122,8 +122,9 @@ Regras mais complexas ficam em `alicerce_core`, com testes.
 
 ## 4.7 Migrações
 - O drift numera as versões do esquema (`schemaVersion`) e roda as migrações ao abrir o banco.
-- Cada migração tem teste: o drift gera "fotografias" do esquema para verificar a passagem de uma versão para a seguinte.
-- Antes de migrar, o app faz uma cópia do arquivo (`alicerce.db.bak-v<N>`).
+- Cada migração tem teste (`packages/alicerce_data/test/db/migration_test.dart`): cria o banco da versão anterior a partir da sua "fotografia" e confere que, migrado, ele fica com a mesma estrutura de um banco novo e mantém as linhas. As fotografias são o `schema.sql` de cada versão publicada, guardado em `test/db/schema_snapshots/schema_v<N>.sql`; o `schema dump` do `drift_dev` 2.34.0 não funciona com o drift 2.34.4.
+- Versão atual: **2** (colunas `transactions.payment_method` e `transactions.person_id`, [ADR 0010](../adr/0010-modelo-de-lancamentos.md)). Colunas novas entram no fim da tabela, para o banco migrado ficar igual ao criado do zero.
+- Antes de migrar, o app faz uma cópia do arquivo (`alicerce.db.bak-v<N>`, onde `N` é a versão de origem), em `openEncryptedDatabase`.
 
 ## 4.8 Primeira execução e importações
 1. O usuário cria a senha. O app cria o banco, a família, os titulares e as categorias de `categorias-padrao.json`.

@@ -4,6 +4,8 @@ import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:sqlite3/sqlite3.dart';
 
+import 'app_database.dart';
+
 /// Código de resultado do SQLite para "o arquivo não é um banco de dados".
 /// Com o SQLCipher, é o que aparece quando a senha não confere.
 const _sqliteNotADatabase = 26;
@@ -41,10 +43,17 @@ final class EncryptionUnavailable extends OpenDatabaseFailure {
 ///
 /// A senha é conferida antes de entregar o banco: se não conferir, lança
 /// [WrongPassword] aqui mesmo, e não na primeira consulta.
+///
+/// Se o banco estiver numa versão antiga do esquema, guarda antes uma cópia
+/// do arquivo ([backupFileBeforeMigration]): o drift migra na primeira
+/// consulta, e a cópia permite voltar se a migração der errado.
 Future<QueryExecutor> openEncryptedDatabase(File file, String password) async {
   _checkPasswordIsNotEmpty(password);
   if (file.existsSync()) {
-    _openAndUnlock(file, password).close();
+    final existing = _openAndUnlock(file, password);
+    final storedVersion = existing.userVersion;
+    existing.close();
+    _copyIfMigrationIsNeeded(file, storedVersion);
   } else {
     file.parent.createSync(recursive: true);
   }
@@ -85,6 +94,19 @@ Future<void> changeDatabasePassword(
   await database.customStatement(
     'PRAGMA rekey = ${_quoteSqlString(newPassword)};',
   );
+}
+
+/// Onde fica a cópia do banco feita antes de migrar da [fromVersion]:
+/// `alicerce.db.bak-v1`. A cópia continua criptografada com a mesma senha.
+File backupFileBeforeMigration(File file, int fromVersion) =>
+    File('${file.path}.bak-v$fromVersion');
+
+/// Versão 0 é um arquivo novo, ainda sem tabelas: não há o que guardar.
+void _copyIfMigrationIsNeeded(File file, int storedVersion) {
+  final isOlderSchema =
+      storedVersion > 0 && storedVersion < currentSchemaVersion;
+  if (!isOlderSchema) return;
+  file.copySync(backupFileBeforeMigration(file, storedVersion).path);
 }
 
 Database _openAndUnlock(File file, String password) {

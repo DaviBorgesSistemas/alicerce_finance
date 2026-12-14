@@ -1,0 +1,150 @@
+import 'dart:async';
+
+import 'package:alicerce_core/alicerce_core.dart';
+
+/// Repositórios em memória para os testes da tela de lançamentos.
+
+final class FakeCategoryRepository implements CategoryRepository {
+  FakeCategoryRepository(this.categories);
+
+  final List<Category> categories;
+
+  @override
+  Stream<List<Category>> watchAll() => Stream.value(categories);
+}
+
+final class FakeTransactionRepository implements TransactionRepository {
+  FakeTransactionRepository([List<Transaction> initial = const []])
+    : _transactions = [...initial];
+
+  final List<Transaction> _transactions;
+  final _deleted = <String, Transaction>{};
+  final _transfers = <String, TransferDraft>{};
+  final _changes = StreamController<void>.broadcast();
+  var _nextId = 1;
+
+  /// Faz a próxima leitura falhar (estado de erro da tela).
+  bool shouldFail = false;
+
+  List<Transaction> get transactions => List.unmodifiable(_transactions);
+  Map<String, TransferDraft> get transfers => Map.unmodifiable(_transfers);
+
+  @override
+  Stream<List<Transaction>> watchMonth(Month month) async* {
+    if (shouldFail) throw StateError('disco indisponível');
+    yield _inMonth(month);
+    await for (final _ in _changes.stream) {
+      yield _inMonth(month);
+    }
+  }
+
+  @override
+  Future<List<String>> create(TransactionDraft draft) async {
+    if (!draft.isValid) throw ArgumentError(draft.problems().values.join());
+    final ids = <String>[];
+    for (final planned in planTransactions(
+      draft,
+      billingDays: const BillingDays(closingDay: 5, dueDay: 15),
+    )) {
+      final id = 'lanc-${_nextId++}';
+      _transactions.add(
+        Transaction(
+          id: id,
+          date: planned.date,
+          amount: planned.amount,
+          means: draft.means!,
+          statementMonth: planned.statementMonth,
+          categoryId: draft.categoryId,
+          merchant: draft.merchant,
+          description: draft.description,
+          tags: draft.tags,
+        ),
+      );
+      ids.add(id);
+    }
+    _emit();
+    return ids;
+  }
+
+  @override
+  Future<void> update(String id, TransactionDraft draft) async {}
+
+  @override
+  Future<String> createTransfer(TransferDraft draft) async {
+    if (!draft.isValid) throw ArgumentError(draft.problems().values.join());
+    final transferId = 'transf-${_nextId++}';
+    _transfers[transferId] = draft;
+    for (final (accountId, amount) in [
+      (draft.fromAccountId!, -draft.amount!),
+      (draft.toAccountId!, draft.amount!),
+    ]) {
+      _transactions.add(
+        Transaction(
+          id: 'lanc-${_nextId++}',
+          date: draft.date!,
+          amount: amount,
+          means: AccountMeans(accountId),
+          description: draft.description,
+          transferId: transferId,
+        ),
+      );
+    }
+    _emit();
+    return transferId;
+  }
+
+  @override
+  Future<TransferDraft> findTransfer(String transferId) async =>
+      _transfers[transferId]!;
+
+  @override
+  Future<void> updateTransfer(String transferId, TransferDraft draft) async {}
+
+  @override
+  Future<List<String>> delete(Iterable<String> ids) async {
+    final deleted = ids.toList();
+    for (final id in deleted) {
+      final index = _transactions.indexWhere((t) => t.id == id);
+      _deleted[id] = _transactions.removeAt(index);
+    }
+    _emit();
+    return deleted;
+  }
+
+  @override
+  Future<void> restore(Iterable<String> ids) async {
+    for (final id in ids) {
+      _transactions.add(_deleted.remove(id)!);
+    }
+    _emit();
+  }
+
+  @override
+  Future<void> setCategory(Iterable<String> ids, String categoryId) async {
+    for (final id in ids) {
+      final index = _transactions.indexWhere((t) => t.id == id);
+      final current = _transactions[index];
+      _transactions[index] = Transaction(
+        id: current.id,
+        date: current.date,
+        amount: current.amount,
+        means: current.means,
+        categoryId: categoryId,
+        merchant: current.merchant,
+        description: current.description,
+        tags: current.tags,
+      );
+    }
+    _emit();
+  }
+
+  @override
+  Future<void> addTag(Iterable<String> ids, String tag) async {}
+
+  List<Transaction> _inMonth(Month month) => [
+    for (final transaction in _transactions)
+      if (month.contains(transaction.date)) transaction,
+  ];
+
+  void _emit() => _changes.add(null);
+}

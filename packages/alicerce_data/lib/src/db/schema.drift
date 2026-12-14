@@ -67,7 +67,7 @@ CREATE TABLE category_groups (                    -- "classificações"
   created_at   TEXT NOT NULL,
   updated_at   TEXT NOT NULL,
   deleted_at   TEXT
-) STRICT;
+) STRICT AS CategoryGroupRow;
 CREATE UNIQUE INDEX category_groups_code_uq ON category_groups (household_id, code) WHERE code IS NOT NULL;
 
 CREATE TABLE categories (
@@ -83,7 +83,7 @@ CREATE TABLE categories (
   created_at   TEXT NOT NULL,
   updated_at   TEXT NOT NULL,
   deleted_at   TEXT
-) STRICT;
+) STRICT AS CategoryRow;
 CREATE INDEX categories_group_idx ON categories (group_id);
 CREATE UNIQUE INDEX categories_code_uq ON categories (household_id, code) WHERE code IS NOT NULL;
 
@@ -204,11 +204,16 @@ CREATE TABLE transactions (
   created_at         TEXT NOT NULL,
   updated_at         TEXT NOT NULL,
   deleted_at         TEXT,
+  -- Versão 2 do esquema (ADR 0010). No fim da tabela, onde o ALTER TABLE da
+  -- migração as coloca, para o banco migrado ficar igual ao criado do zero.
+  payment_method     TEXT CHECK (payment_method IS NULL OR payment_method IN
+                       ('pix', 'debito', 'credito', 'boleto', 'dinheiro', 'transferencia', 'outro')),
+  person_id          TEXT REFERENCES people(id),         -- titular (ex.: de quem é a renda)
   CHECK ((account_id IS NULL) <> (card_id IS NULL)),
   CHECK (card_id IS NOT NULL OR statement_month IS NULL),
   CHECK ((installment_number IS NULL) = (installment_total IS NULL)),
   CHECK (installment_number IS NULL OR installment_number BETWEEN 1 AND installment_total)
-) STRICT;
+) STRICT AS TransactionRow;
 CREATE INDEX transactions_household_date_idx
   ON transactions (household_id, date DESC) WHERE deleted_at IS NULL;
 CREATE INDEX transactions_household_category_date_idx
@@ -232,7 +237,7 @@ CREATE TABLE tags (
   created_at   TEXT NOT NULL,
   updated_at   TEXT NOT NULL,
   deleted_at   TEXT
-) STRICT;
+) STRICT AS TagRow;
 CREATE UNIQUE INDEX tags_name_uq ON tags (household_id, name) WHERE deleted_at IS NULL;
 
 CREATE TABLE transaction_tags (
@@ -243,7 +248,7 @@ CREATE TABLE transaction_tags (
   created_at     TEXT NOT NULL,
   updated_at     TEXT NOT NULL,
   deleted_at     TEXT
-) STRICT;
+) STRICT AS TransactionTagRow;
 CREATE UNIQUE INDEX transaction_tags_uq ON transaction_tags (transaction_id, tag_id) WHERE deleted_at IS NULL;
 CREATE INDEX transaction_tags_tag_idx ON transaction_tags (tag_id);
 

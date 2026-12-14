@@ -19,6 +19,8 @@ class MoneyField extends StatefulWidget {
     this.allowNegative = false,
     this.isRequired = true,
     this.autofocus = false,
+    this.enabled = true,
+    this.errorText,
   });
 
   final String label;
@@ -32,6 +34,11 @@ class MoneyField extends StatefulWidget {
   final bool allowNegative;
   final bool isRequired;
   final bool autofocus;
+  final bool enabled;
+
+  /// Erro de uma regra do formulário (ex.: "Informe um valor maior que
+  /// zero."). O erro de formato do próprio campo tem prioridade.
+  final String? errorText;
 
   @override
   State<MoneyField> createState() => _MoneyFieldState();
@@ -82,10 +89,12 @@ class _MoneyFieldState extends State<MoneyField> {
       controller: _controller,
       focusNode: _focusNode,
       autofocus: widget.autofocus,
+      enabled: widget.enabled,
       decoration: InputDecoration(
         labelText: widget.label,
         prefixText: r'R$ ',
         hintText: '0,00',
+        errorText: widget.errorText,
       ),
       style: AppTypography.number(size: 15),
       textAlign: TextAlign.right,

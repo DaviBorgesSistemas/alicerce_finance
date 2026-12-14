@@ -1,0 +1,396 @@
+import 'package:alicerce_app/app/session/repositories.dart';
+import 'package:alicerce_app/app/theme/app_theme.dart';
+import 'package:alicerce_app/features/lancamentos/lancamentos_page.dart';
+import 'package:alicerce_core/alicerce_core.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+
+import '../contas/fake_repositories.dart';
+import 'fake_lancamentos_repositories.dart';
+
+void main() {
+  setUpAll(() => initializeDateFormatting('pt_BR'));
+
+  const ana = Person(id: 'p-ana', name: 'Ana', kind: PersonKind.holder);
+  final today = DateTime(2026, 12, 13);
+
+  const obrigatorias = CategoryGroup(
+    id: 'g-obrig',
+    name: 'Despesas obrigatórias',
+    kind: CategoryGroupKind.expense,
+    colorHex: '#1f6150',
+  );
+  const renda = CategoryGroup(
+    id: 'g-renda',
+    name: 'Renda',
+    kind: CategoryGroupKind.income,
+    colorHex: '#8cc63f',
+  );
+  const mercado = Category(
+    id: 'c-mercado',
+    name: 'Mercado',
+    iconName: 'cart',
+    group: obrigatorias,
+  );
+  const salario = Category(
+    id: 'c-renda',
+    name: 'Renda',
+    iconName: 'money',
+    group: renda,
+  );
+
+  final nubank = Account(
+    id: 'conta-nubank',
+    institution: 'Nubank',
+    type: AccountType.checking,
+    colorHex: '#820ad1',
+    initials: 'NU',
+    balance: const Money.fromCents(331839),
+  );
+  final inter = Account(
+    id: 'conta-inter',
+    institution: 'Inter',
+    type: AccountType.checking,
+    colorHex: '#ff7a00',
+    initials: 'IN',
+    balance: const Money.fromCents(100000),
+  );
+
+  Transaction transaction(
+    String id, {
+    required int cents,
+    required int day,
+    String merchant = '',
+    String description = '',
+    String? categoryId,
+    int month = 12,
+  }) => Transaction(
+    id: id,
+    date: DateTime(2026, month, day),
+    amount: Money.fromCents(cents),
+    means: AccountMeans(nubank.id),
+    merchant: merchant,
+    description: description,
+    categoryId: categoryId,
+  );
+
+  final supermercado = transaction(
+    'tx-mercado',
+    cents: -45990,
+    day: 10,
+    merchant: 'Supermercado Boa Compra',
+    categoryId: mercado.id,
+  );
+  final salarioDezembro = transaction(
+    'tx-salario',
+    cents: 850000,
+    day: 5,
+    description: 'Salário',
+    categoryId: salario.id,
+  );
+  final padaria = transaction(
+    'tx-padaria',
+    cents: -2500,
+    day: 12,
+    merchant: 'Padaria Pão Quente',
+  );
+  final mercadoNovembro = transaction(
+    'tx-novembro',
+    cents: -30000,
+    day: 20,
+    month: 11,
+    merchant: 'Supermercado',
+    categoryId: mercado.id,
+  );
+
+  Future<FakeTransactionRepository> pumpPage(
+    WidgetTester tester, {
+    List<Transaction> transactions = const [],
+    List<Account>? accounts,
+    bool shouldFail = false,
+  }) async {
+    tester.view.physicalSize = const Size(1440, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final repository = FakeTransactionRepository(transactions)
+      ..shouldFail = shouldFail;
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          personRepositoryProvider.overrideWithValue(
+            FakePersonRepository([ana]),
+          ),
+          accountRepositoryProvider.overrideWithValue(
+            FakeAccountRepository(accounts ?? [nubank, inter]),
+          ),
+          creditCardRepositoryProvider.overrideWithValue(
+            FakeCreditCardRepository(),
+          ),
+          categoryRepositoryProvider.overrideWithValue(
+            FakeCategoryRepository([salario, mercado]),
+          ),
+          transactionRepositoryProvider.overrideWithValue(repository),
+          clockProvider.overrideWithValue(() => today),
+        ],
+        child: MaterialApp(
+          theme: buildAppTheme(),
+          home: const Scaffold(body: LancamentosPage()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    return repository;
+  }
+
+  double topOf(WidgetTester tester, String text) =>
+      tester.getTopLeft(find.text(text)).dy;
+
+  testWidgets('mês vazio explica e oferece o primeiro lançamento', (
+    tester,
+  ) async {
+    await pumpPage(tester);
+
+    expect(find.text('Dezembro de 2026'), findsOneWidget);
+    expect(
+      find.textContaining('Nenhum lançamento em dezembro de 2026.'),
+      findsOneWidget,
+    );
+    expect(find.text('Novo lançamento'), findsNWidgets(2));
+  });
+
+  testWidgets('sem contas nem cartões, leva ao cadastro deles', (tester) async {
+    await pumpPage(tester, accounts: []);
+
+    expect(
+      find.textContaining('cadastre primeiro uma conta ou um cartão'),
+      findsOneWidget,
+    );
+    expect(find.text('Ir para Contas e cartões'), findsOneWidget);
+  });
+
+  testWidgets('lista o mês com totais, comparação e rodapé', (tester) async {
+    await pumpPage(
+      tester,
+      transactions: [supermercado, salarioDezembro, padaria, mercadoNovembro],
+    );
+
+    expect(find.text('Supermercado Boa Compra'), findsOneWidget);
+    expect(find.text('Salário'), findsOneWidget);
+    expect(find.text('Supermercado'), findsNothing); // é de novembro
+    expect(find.bySemanticsLabel(r'R$ 8.500,00'), findsOneWidget);
+    expect(find.bySemanticsLabel(r'-R$ 484,90'), findsOneWidget);
+    expect(find.text(r'R$ 184,90 a mais que novembro'), findsOneWidget);
+    expect(find.text('3 lançamentos'), findsOneWidget);
+    expect(find.bySemanticsLabel(r'R$ 8.015,10'), findsOneWidget);
+  });
+
+  testWidgets('o aviso de sem categoria filtra e volta a mostrar todos', (
+    tester,
+  ) async {
+    await pumpPage(tester, transactions: [supermercado, padaria]);
+
+    expect(
+      find.text('1 lançamento sem categoria em dezembro.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Filtrar'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Padaria Pão Quente'), findsOneWidget);
+    expect(find.text('Supermercado Boa Compra'), findsNothing);
+
+    await tester.tap(find.text('Ver todos'));
+    await tester.pumpAndSettle();
+    expect(find.text('Supermercado Boa Compra'), findsOneWidget);
+  });
+
+  testWidgets('busca sem resultado oferece limpar os filtros', (tester) async {
+    await pumpPage(tester, transactions: [supermercado, padaria]);
+
+    await tester.tap(find.byTooltip('Mostrar filtros'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'farmácia');
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Nenhum lançamento com os filtros ativos.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Limpar filtros'));
+    await tester.pumpAndSettle();
+    expect(find.text('Padaria Pão Quente'), findsOneWidget);
+  });
+
+  testWidgets('a busca ignora acentos', (tester) async {
+    await pumpPage(tester, transactions: [supermercado, padaria]);
+
+    await tester.tap(find.byTooltip('Mostrar filtros'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'pao');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Padaria Pão Quente'), findsOneWidget);
+    expect(find.text('Supermercado Boa Compra'), findsNothing);
+  });
+
+  testWidgets('clicar no título da coluna ordena e inverte', (tester) async {
+    await pumpPage(
+      tester,
+      transactions: [supermercado, salarioDezembro, padaria],
+    );
+    // Por padrão, pela data: salário (5), mercado (10), padaria (12).
+    expect(
+      topOf(tester, 'Salário'),
+      lessThan(topOf(tester, 'Padaria Pão Quente')),
+    );
+
+    await tester.tap(find.bySemanticsLabel('Ordenar por Valor'));
+    await tester.pumpAndSettle();
+    expect(
+      topOf(tester, 'Supermercado Boa Compra'),
+      lessThan(topOf(tester, 'Padaria Pão Quente')),
+    );
+    expect(
+      topOf(tester, 'Padaria Pão Quente'),
+      lessThan(topOf(tester, 'Salário')),
+    );
+
+    await tester.tap(find.bySemanticsLabel(RegExp('Ordenado por Valor')));
+    await tester.pumpAndSettle();
+    expect(
+      topOf(tester, 'Salário'),
+      lessThan(topOf(tester, 'Padaria Pão Quente')),
+    );
+  });
+
+  testWidgets('trocar de mês mostra os lançamentos dele', (tester) async {
+    await pumpPage(tester, transactions: [supermercado, mercadoNovembro]);
+
+    await tester.tap(find.byTooltip('Mês anterior'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Novembro de 2026'), findsOneWidget);
+    expect(find.text('Supermercado'), findsOneWidget);
+    expect(find.text('Supermercado Boa Compra'), findsNothing);
+  });
+
+  testWidgets('lança uma saída pelo painel lateral', (tester) async {
+    final repository = await pumpPage(tester);
+
+    await tester.tap(
+      find.widgetWithText(FilledButton, 'Novo lançamento').first,
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Valor'),
+      '45,90',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Estabelecimento'),
+      'Feira',
+    );
+    await tester.tap(find.text('Salvar lançamento'));
+    await tester.pumpAndSettle();
+
+    final saved = repository.transactions.single;
+    expect(saved.amount, const Money.fromCents(-4590));
+    expect(saved.date, today);
+    expect(saved.means, AccountMeans(nubank.id));
+    expect(find.text('Feira'), findsOneWidget);
+  });
+
+  testWidgets('sem valor nem texto, o painel aponta os campos', (tester) async {
+    final repository = await pumpPage(tester);
+
+    await tester.tap(
+      find.widgetWithText(FilledButton, 'Novo lançamento').first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Salvar lançamento'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Informe o valor.'), findsOneWidget);
+    expect(
+      find.text('Informe o estabelecimento ou a descrição.'),
+      findsOneWidget,
+    );
+    expect(repository.transactions, isEmpty);
+  });
+
+  testWidgets('transfere entre duas contas', (tester) async {
+    final repository = await pumpPage(tester);
+
+    await tester.tap(find.text('Transferir'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sai da conta'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Nubank').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Vai para a conta'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Inter').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Valor'),
+      '1.500,00',
+    );
+    await tester.tap(find.text('Salvar transferência'));
+    await tester.pumpAndSettle();
+
+    final transfer = repository.transfers.values.single;
+    expect(transfer.fromAccountId, nubank.id);
+    expect(transfer.toAccountId, inter.id);
+    expect(transfer.amount, const Money.fromCents(150000));
+    expect(repository.transactions, hasLength(2));
+  });
+
+  testWidgets('seleciona, exclui em massa e desfaz', (tester) async {
+    final repository = await pumpPage(
+      tester,
+      transactions: [supermercado, padaria, salarioDezembro],
+    );
+
+    await tester.tap(find.bySemanticsLabel('Selecionar Padaria Pão Quente'));
+    await tester.tap(
+      find.bySemanticsLabel('Selecionar Supermercado Boa Compra'),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('2 selecionados'), findsOneWidget);
+
+    await tester.tap(find.text('Excluir 2 lançamentos'));
+    await tester.pumpAndSettle();
+    expect(repository.transactions.single.id, salarioDezembro.id);
+    expect(find.text('2 lançamentos excluídos.'), findsOneWidget);
+
+    await tester.tap(find.text('Desfazer'));
+    await tester.pumpAndSettle();
+    expect(repository.transactions, hasLength(3));
+  });
+
+  testWidgets('categoriza pelo ícone da linha', (tester) async {
+    final repository = await pumpPage(tester, transactions: [padaria]);
+
+    await tester.tap(find.byTooltip('Sem categoria · trocar categoria'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Mercado'));
+    await tester.pumpAndSettle();
+
+    expect(repository.transactions.single.categoryId, mercado.id);
+    expect(find.textContaining('sem categoria em'), findsNothing);
+  });
+
+  testWidgets('erro ao carregar explica e oferece tentar de novo', (
+    tester,
+  ) async {
+    await pumpPage(tester, shouldFail: true);
+
+    expect(
+      find.textContaining('Não foi possível carregar os lançamentos.'),
+      findsOneWidget,
+    );
+    expect(find.text('Tentar de novo'), findsOneWidget);
+  });
+}

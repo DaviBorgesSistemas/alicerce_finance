@@ -67,11 +67,11 @@ void main() {
     expect(find.textContaining('Família Borges!'), findsOneWidget);
     expect(find.text('Início chega na Fase 3'), findsOneWidget);
 
-    await tester.tap(find.text('Lançamentos'));
+    await tester.tap(find.text('Futuro'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Entradas e saídas do mês, por categoria'), findsWidgets);
-    expect(find.text('Lançamentos chega na Fase 1'), findsOneWidget);
+    expect(find.text('Aposentadoria e projetos de vida'), findsWidgets);
+    expect(find.text('Futuro chega na Fase 4'), findsOneWidget);
   });
 
   testWidgets('em janela estreita, o menu mostra só ícones', (tester) async {

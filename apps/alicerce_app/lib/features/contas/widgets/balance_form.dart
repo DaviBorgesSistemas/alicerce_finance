@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/session/repositories.dart';
 import '../../../ui/money_field.dart';
 import '../../../ui/side_panel.dart';
-import 'form_actions.dart';
+import '../../../ui/form_actions.dart';
 
 /// Abre o painel "Atualizar saldo" de uma conta.
 Future<void> showBalanceForm(

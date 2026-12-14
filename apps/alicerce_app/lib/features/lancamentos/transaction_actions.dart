@@ -1,0 +1,155 @@
+import 'package:alicerce_core/alicerce_core.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../app/session/repositories.dart';
+import '../../ui/category_picker.dart';
+import '../../ui/format/formatters.dart';
+import '../../ui/undo_snack_bar.dart';
+import '../categorias/categories_provider.dart';
+import 'lancamentos_controller.dart';
+import 'widgets/entry_panel.dart';
+import 'widgets/tag_dialog.dart';
+
+/// O que se faz com lançamentos pela tabela, pela barra de seleção e pelos
+/// painéis: editar, duplicar, excluir, categorizar e marcar com tag.
+///
+/// Lê as dependências na criação, para continuar funcionando depois que o
+/// widget que pediu a ação sai da tela (ex.: o painel fechou).
+final class TransactionActions {
+  TransactionActions(WidgetRef ref)
+    : _repository = ref.read(transactionRepositoryProvider),
+      _controller = ref.read(lancamentosControllerProvider.notifier),
+      _categories = ref.read(categoriesProvider).value ?? const [],
+      _today = ref.read(clockProvider)();
+
+  final TransactionRepository _repository;
+  final LancamentosController _controller;
+  final List<Category> _categories;
+  final DateTime _today;
+
+  /// Abre o painel de edição; numa transferência, edita os dois lados.
+  Future<void> edit(BuildContext context, Transaction transaction) async {
+    final transferId = transaction.transferId;
+    if (transferId == null) {
+      return showEditTransactionPanel(
+        context,
+        transaction: transaction,
+        onDelete: () => delete(context, [transaction.id]),
+        onDuplicate: () => duplicate(context, transaction),
+      );
+    }
+    final draft = await _repository.findTransfer(transferId);
+    if (!context.mounted) return;
+    return showEditTransferPanel(
+      context,
+      transferId: transferId,
+      draft: draft,
+      onDelete: () => delete(context, [transaction.id]),
+    );
+  }
+
+  /// Abre um lançamento novo com os mesmos dados. No mês atual, a data
+  /// passa a ser hoje (o mais comum é repetir uma compra de dias atrás).
+  Future<void> duplicate(BuildContext context, Transaction transaction) async {
+    final date = _duplicateDate(transaction.date);
+    final transferId = transaction.transferId;
+    if (transferId == null) {
+      return showNewEntryPanel(
+        context,
+        draft: transaction.toDraft().withDate(date),
+      );
+    }
+    final transfer = await _repository.findTransfer(transferId);
+    if (!context.mounted) return;
+    return showNewEntryPanel(context, transferDraft: transfer.withDate(date));
+  }
+
+  /// Exclui na hora e oferece "Desfazer", em vez de pedir confirmação.
+  Future<void> delete(BuildContext context, List<String> ids) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final List<String> deleted;
+    try {
+      deleted = await _repository.delete(ids);
+    } on Object {
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('Não foi possível excluir. Tente de novo.'),
+        ),
+      );
+      return;
+    }
+    _controller.clearSelection();
+    showUndoSnackBarOn(
+      messenger,
+      message: deleted.length == 1
+          ? 'Lançamento excluído.'
+          : '${Formatters.count(deleted.length, 'lançamento', 'lançamentos')} '
+                'excluídos.',
+      onUndo: () => _repository.restore(deleted),
+    );
+  }
+
+  /// Escolhe a categoria no seletor e aplica a todos de [ids].
+  Future<void> categorize(
+    BuildContext context,
+    List<String> ids, {
+    String? currentCategoryId,
+  }) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final picked = await showCategoryPicker(
+      context,
+      options: selectableCategoryOptions(_categories),
+      selectedId: currentCategoryId,
+    );
+    if (picked == null) return;
+    try {
+      await _repository.setCategory(ids, picked.id);
+    } on Object {
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('Não foi possível categorizar. Tente de novo.'),
+        ),
+      );
+      return;
+    }
+    if (ids.length == 1) return;
+    _controller.clearSelection();
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          '${Formatters.count(ids.length, 'lançamento', 'lançamentos')} '
+          'em ${picked.name}.',
+        ),
+      ),
+    );
+  }
+
+  /// Pergunta a tag e acrescenta a todos de [ids].
+  Future<void> addTag(BuildContext context, List<String> ids) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final tag = await showTagDialog(
+      context,
+      title: ids.length == 1
+          ? 'Adicionar tag'
+          : 'Adicionar tag a ${Formatters.count(ids.length, 'lançamento', 'lançamentos')}',
+    );
+    if (tag == null) return;
+    try {
+      await _repository.addTag(ids, tag);
+    } on Object {
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('Não foi possível adicionar a tag. Tente de novo.'),
+        ),
+      );
+      return;
+    }
+    if (ids.length > 1) _controller.clearSelection();
+  }
+
+  DateTime _duplicateDate(DateTime original) {
+    final isCurrentMonth = Month.of(_today).contains(original);
+    return isCurrentMonth && _today.isAfter(original) ? _today : original;
+  }
+}

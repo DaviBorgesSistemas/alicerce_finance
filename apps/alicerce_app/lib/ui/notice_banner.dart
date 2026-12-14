@@ -4,18 +4,22 @@ import '../app/theme/app_colors.dart';
 import '../app/theme/app_sizes.dart';
 import '../app/theme/app_typography.dart';
 
-/// Faixa de aviso com ícone, para mensagens de erro ou de atenção.
+/// Faixa de aviso com ícone, para mensagens de erro ou de atenção. A
+/// [action] fica ao lado da mensagem (ação próxima do problema, ex.:
+/// "Filtrar" ao lado de "3 lançamentos sem categoria").
 class NoticeBanner extends StatelessWidget {
   const NoticeBanner({
     super.key,
     required this.message,
     required this.icon,
     this.isError = false,
+    this.action,
   });
 
   final String message;
   final IconData icon;
   final bool isError;
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +35,9 @@ class NoticeBanner extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppSizes.radiusSmall),
         ),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: action == null
+              ? CrossAxisAlignment.start
+              : CrossAxisAlignment.center,
           spacing: 10,
           children: [
             Icon(icon, size: 18, color: accent),
@@ -43,6 +49,7 @@ class NoticeBanner extends StatelessWidget {
                 ).copyWith(color: colors.ink2),
               ),
             ),
+            ?action,
           ],
         ),
       ),

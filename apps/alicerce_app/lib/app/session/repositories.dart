@@ -35,6 +35,23 @@ final creditCardRepositoryProvider = Provider<CreditCardRepository>((ref) {
   );
 });
 
+final categoryRepositoryProvider = Provider<CategoryRepository>((ref) {
+  final session = _unlockedSession(ref);
+  return DriftCategoryRepository(
+    database: session.connection.database,
+    householdId: session.household.id,
+  );
+});
+
+final transactionRepositoryProvider = Provider<TransactionRepository>((ref) {
+  final session = _unlockedSession(ref);
+  return DriftTransactionRepository(
+    database: session.connection.database,
+    writer: session.connection.writer,
+    householdId: session.household.id,
+  );
+});
+
 /// Relógio das telas ("hoje"), trocado nos testes por um dia fixo.
 final clockProvider = Provider<DateTime Function()>((_) => DateTime.now);
 

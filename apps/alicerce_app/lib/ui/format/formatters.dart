@@ -14,6 +14,7 @@ abstract final class Formatters {
     decimalDigits: 2,
   );
   static final _monthYear = DateFormat("MMMM 'de' y", 'pt_BR');
+  static final _monthName = DateFormat('MMMM', 'pt_BR');
   static final _shortDate = DateFormat('dd/MM/yyyy', 'pt_BR');
   static final _dayAndMonth = DateFormat("d MMM", 'pt_BR');
 
@@ -39,8 +40,37 @@ abstract final class Formatters {
   /// `dezembro de 2026`.
   static String month(Month month) => _monthYear.format(month.firstDay);
 
+  /// `Dezembro de 2026`, para títulos.
+  static String monthTitle(Month month) {
+    final text = Formatters.month(month);
+    return '${text[0].toUpperCase()}${text.substring(1)}';
+  }
+
+  /// `dezembro`, sem o ano.
+  static String monthName(Month month) => _monthName.format(month.firstDay);
+
+  /// Quantidade com o substantivo concordando: `1 lançamento`,
+  /// `3 lançamentos`.
+  static String count(int count, String singular, String plural) =>
+      '$count ${count == 1 ? singular : plural}';
+
   /// `13/12/2026`.
   static String date(DateTime date) => _shortDate.format(date);
+
+  /// Lê a data digitada como `13/12/2026` (dia e mês com um ou dois
+  /// dígitos). Devolve `null` se o texto não for uma data que existe.
+  static DateTime? tryParseDate(String text) {
+    final match = _typedDate.firstMatch(text.trim());
+    if (match == null) return null;
+    final [day, month, year] = [
+      for (final group in [1, 2, 3]) int.parse(match.group(group)!),
+    ];
+    final date = DateTime(year, month, day);
+    final exists = date.day == day && date.month == month && date.year == year;
+    return exists ? date : null;
+  }
+
+  static final _typedDate = RegExp(r'^(\d{1,2})/(\d{1,2})/(\d{4})$');
 
   /// `13 dez`.
   static String dayAndMonth(DateTime date) =>

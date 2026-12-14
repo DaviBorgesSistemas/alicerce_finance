@@ -1,3 +1,4 @@
+import 'package:alicerce_core/alicerce_core.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -5,6 +6,7 @@ import '../app/theme/app_colors.dart';
 import '../app/theme/app_sizes.dart';
 import '../app/theme/app_typography.dart';
 import 'category_icons.dart';
+import 'side_panel.dart';
 
 /// Uma categoria como o seletor mostra.
 @immutable
@@ -28,15 +30,34 @@ class CategoryOption {
   final Color groupColor;
 
   bool matches(String query) {
-    final normalized = _withoutAccents(query.trim().toLowerCase());
-    if (normalized.isEmpty) return true;
+    final searchKey = normalizeForSearch(query);
+    if (searchKey.isEmpty) return true;
     return [
       name,
       description,
       groupName,
-    ].any((text) => _withoutAccents(text.toLowerCase()).contains(normalized));
+    ].any((text) => normalizeForSearch(text).contains(searchKey));
   }
 }
+
+/// Abre o seletor num painel lateral e devolve a categoria escolhida, ou
+/// `null` se o painel for fechado sem escolher.
+Future<CategoryOption?> showCategoryPicker(
+  BuildContext context, {
+  required List<CategoryOption> options,
+  String? selectedId,
+  String title = 'Escolher categoria',
+}) => showSidePanel<CategoryOption>(
+  context,
+  title: title,
+  body: Builder(
+    builder: (panelContext) => CategoryPicker(
+      options: options,
+      selectedId: selectedId,
+      onSelected: (option) => Navigator.of(panelContext).pop(option),
+    ),
+  ),
+);
 
 /// Seletor de categoria com busca, agrupado por classificação. Digite para
 /// filtrar; `Tab` e `Enter` escolhem pelo teclado.
@@ -211,16 +232,4 @@ class _CategoryTile extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Para a busca achar "alimentação" digitando "alimentacao".
-String _withoutAccents(String text) {
-  const from = 'áàâãäéèêëíìîïóòôõöúùûüç';
-  const to = 'aaaaaeeeeiiiiooooouuuuc';
-  final buffer = StringBuffer();
-  for (final character in text.split('')) {
-    final index = from.indexOf(character);
-    buffer.write(index == -1 ? character : to[index]);
-  }
-  return buffer.toString();
 }
