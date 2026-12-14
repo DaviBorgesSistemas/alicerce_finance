@@ -1,8 +1,17 @@
 import '../shared/money.dart';
 import 'statement_entry.dart';
 
-/// O formato do arquivo. Os nomes são os valores de `import_batches.source`.
-enum StatementSource { csv, ofx }
+/// O formato do arquivo.
+enum StatementSource {
+  csv('csv'),
+  ofx('ofx'),
+  spreadsheet('planilha');
+
+  const StatementSource(this.storedValue);
+
+  /// O valor gravado em `import_batches.source`.
+  final String storedValue;
+}
 
 /// Uma linha do arquivo que não pôde ser lida, para mostrar ao usuário.
 final class StatementIssue {

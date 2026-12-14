@@ -27,8 +27,8 @@ final class StatementFileNotSupported extends StatementFileFailure {
 
   @override
   String get message =>
-      '"$fileName" não é um extrato que o Alicerce lê. Use um arquivo CSV ou '
-      'OFX.';
+      '"$fileName" não é um extrato que o Alicerce lê. Use um arquivo CSV, OFX '
+      'ou a planilha do Financeiro (.xlsx).';
 }
 
 final class StatementFileUnrecognized extends StatementFileFailure {

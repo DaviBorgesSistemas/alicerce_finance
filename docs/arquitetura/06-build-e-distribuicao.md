@@ -27,6 +27,8 @@ flutter build windows --release                        # gera o executável
 
 **Assinatura de código:** sem certificado, o Windows mostra um aviso na primeira execução. Para uso da família isso é aceitável. Um certificado de assinatura (custo anual) só se justifica se o app for distribuído a terceiros.
 
+Passo a passo para gerar o instalador: [Como gerar o instalador do Alicerce](../referencia/gerar-instalador-windows.md). O script está em [`installer/alicerce.iss`](../../installer/alicerce.iss).
+
 ## 6.3 Versionamento e atualização
 - Identificador do app: **`br.com.dcbsys.alicerce`** (organização `br.com.dcbsys`). No Windows aparece como empresa no executável `alicerce.exe`; será o `applicationId` do Android, o bundle id do iOS e a identidade do MSIX quando essas plataformas entrarem.
 - Versão semântica no `pubspec.yaml` do app (`1.0.0+1`), exibida em "Sobre".

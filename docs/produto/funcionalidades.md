@@ -215,7 +215,7 @@ Opcionais, para avaliar depois.
 | IDE-01 | Variação em relação ao mês anterior nos indicadores (ex.: "+8,5%" em entradas) |
 | IDE-02 | Gráfico mensal de entradas × saídas ao longo do ano |
 | IDE-03 | Taxa de poupança (quanto da renda sobrou no mês) |
-| IDE-04 | Busca global de lançamentos no cabeçalho |
+| IDE-04 | Busca global de lançamentos no cabeçalho (feita como busca em tudo, Ctrl+K: [roadmap, Fase 1](../arquitetura/07-roadmap.md)) |
 | IDE-05 | Exportar lançamentos em PDF ou CSV |
 | IDE-06 | Seletor de intervalo de datas (ex.: janeiro a maio) |
 | IDE-07 | Cartão de destaque com dica ou novidade no Início |

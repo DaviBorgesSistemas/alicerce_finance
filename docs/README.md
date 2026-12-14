@@ -31,6 +31,10 @@ O protótipo navegável (referência visual) está em [`../prototipo/alicerce/`]
 ## Produto
 - [Inventário de funcionalidades](produto/funcionalidades.md): tudo o que existe no protótipo, no app de referência e na planilha, com as lacunas
 
+## Referência
+- [Mapa do código](referencia/mapa-do-codigo.md): o que foi feito e o que é cada pacote, pasta e arquivo
+- [Como gerar o instalador do Windows](referencia/gerar-instalador-windows.md)
+
 ## Artefatos
 - [`banco/schema.sql`](banco/schema.sql): especificação das tabelas em SQLite (validada no SQLite 3.49)
 - [`banco/categorias-padrao.json`](banco/categorias-padrao.json): 10 classificações e 56 categorias padrão (as mesmas do protótipo)

@@ -373,4 +373,85 @@ void main() {
     );
     expect(await listed(), isEmpty);
   });
+
+  group('search', () {
+    test('acha lançamentos de qualquer mês, do mais recente para o mais '
+        'antigo', () async {
+      await transactions.create(
+        purchase(merchant: 'Padaria Pão Quente', date: DateTime(2026, 10, 3)),
+      );
+      await transactions.create(
+        purchase(merchant: 'Padaria Pão Quente', date: DateTime(2026, 12, 10)),
+      );
+      await transactions.create(purchase(merchant: 'Posto Shell'));
+
+      final found = await transactions.search('padaria');
+
+      expect(found.map((transaction) => transaction.date), [
+        DateTime(2026, 12, 10),
+        DateTime(2026, 10, 3),
+      ]);
+    });
+
+    test('ignora acentos e maiúsculas, nos dois sentidos', () async {
+      await transactions.create(purchase(merchant: 'Café do Zé'));
+
+      expect(await transactions.search('CAFE DO ZE'), hasLength(1));
+      expect(await transactions.search('café'), hasLength(1));
+    });
+
+    test('olha também a descrição, as observações e as tags', () async {
+      await transactions.create(
+        TransactionDraft(
+          direction: TransactionDirection.expense,
+          amount: const Money.fromCents(1000),
+          date: DateTime(2026, 12, 10),
+          means: AccountMeans(nubankId),
+          description: 'Fisioterapia da Elisa',
+          notes: 'sessão de reforço',
+          tags: ['Saúde da bebê'],
+        ),
+      );
+
+      expect(await transactions.search('fisioterapia'), hasLength(1));
+      expect(await transactions.search('reforço'), hasLength(1));
+      expect(await transactions.search('bebe'), hasLength(1));
+    });
+
+    test('para no limite pedido', () async {
+      for (var day = 1; day <= 5; day++) {
+        await transactions.create(
+          purchase(merchant: 'Padaria', date: DateTime(2026, 12, day)),
+        );
+      }
+
+      final found = await transactions.search('padaria', limit: 3);
+
+      expect(found.map((transaction) => transaction.date.day), [5, 4, 3]);
+    });
+
+    test('lançamento excluído não aparece', () async {
+      final [id] = await transactions.create(purchase(merchant: 'Padaria'));
+      await transactions.delete([id]);
+
+      expect(await transactions.search('padaria'), isEmpty);
+    });
+
+    test('texto vazio ou só espaços não acha nada', () async {
+      await transactions.create(purchase());
+
+      expect(await transactions.search(''), isEmpty);
+      expect(await transactions.search('   '), isEmpty);
+    });
+
+    test('traz as tags de cada lançamento achado', () async {
+      await transactions.create(
+        purchase(merchant: 'Pousada', tags: ['Férias']),
+      );
+
+      final found = await transactions.search('pousada');
+
+      expect(found.single.tags, ['Férias']);
+    });
+  });
 }

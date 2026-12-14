@@ -91,6 +91,61 @@ final class DriftTransactionRepository implements TransactionRepository {
     );
   }
 
+  /// O SQLite não ignora acentos ("cafe" não acha "Café"), então o texto é
+  /// comparado no Dart. Para não montar um [Transaction] de cada linha da
+  /// família, só os que casam são convertidos, e a leitura para ao completar
+  /// o [limit] (as linhas vêm da mais recente para a mais antiga).
+  @override
+  Future<List<Transaction>> search(String text, {int limit = 8}) async {
+    final searchKey = normalizeForSearch(text);
+    if (searchKey.isEmpty) return const [];
+
+    final rows = await _database
+        .customSelect(
+          'SELECT t.*, ('
+          '  SELECT group_concat(tag.name, char(31))'
+          '  FROM transaction_tags link JOIN tags tag ON tag.id = link.tag_id'
+          '  WHERE link.transaction_id = t.id'
+          '    AND link.deleted_at IS NULL AND tag.deleted_at IS NULL'
+          ') AS joined_tags, '
+          '$_isStatementPaymentSql AS is_statement_payment '
+          'FROM transactions t '
+          'WHERE t.household_id = ?1 AND t.deleted_at IS NULL '
+          'ORDER BY t.date DESC, t.id DESC',
+          variables: [Variable(_householdId)],
+          readsFrom: {
+            _database.transactions,
+            _database.transactionTags,
+            _database.tags,
+          },
+        )
+        .get();
+
+    final found = <Transaction>[];
+    for (final row in rows) {
+      if (!_rowContains(row, searchKey)) continue;
+      found.add(
+        toTransaction(
+          _database.transactions.map(row.data),
+          joinedTags: row.read<String?>('joined_tags'),
+          isStatementPayment: row.read<bool>('is_statement_payment'),
+        ),
+      );
+      if (found.length == limit) break;
+    }
+    return found;
+  }
+
+  static bool _rowContains(QueryRow row, String searchKey) {
+    final searchable = [
+      row.read<String>('merchant'),
+      row.read<String>('description'),
+      row.read<String?>('notes') ?? '',
+      (row.read<String?>('joined_tags') ?? '').replaceAll(tagSeparator, ' '),
+    ].join(' ');
+    return normalizeForSearch(searchable).contains(searchKey);
+  }
+
   @override
   Future<List<String>> create(TransactionDraft draft) async {
     _checkIsValid(draft.problems());

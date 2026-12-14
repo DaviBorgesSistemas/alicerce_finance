@@ -7,3 +7,6 @@ build/
 # Código gerado pelo build_runner (drift, Riverpod): gere com
 # `dart run build_runner build` no pacote. A CI gera antes de analisar.
 *.g.dart
+
+# FVM Version Cache
+.fvm/

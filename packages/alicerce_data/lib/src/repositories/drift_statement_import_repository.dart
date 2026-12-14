@@ -4,6 +4,8 @@ import 'package:drift/drift.dart';
 import '../db/app_database.dart';
 import '../importacao/statement_fingerprint.dart';
 import '../sync/synced_writer.dart';
+import 'drift_category_repository.dart';
+import 'tag_links.dart';
 import 'transaction_references.dart';
 
 /// Quantos valores vão numa consulta `IN (...)`: o SQLite limita as
@@ -30,6 +32,12 @@ final class DriftStatementImportRepository
        _references = TransactionReferences(
          database: database,
          householdId: householdId,
+       ),
+       _tags = TagLinks(
+         database: database,
+         writer: writer,
+         householdId: householdId,
+         ids: ids,
        );
 
   final AppDatabase _database;
@@ -37,6 +45,7 @@ final class DriftStatementImportRepository
   final String _householdId;
   final IdGenerator _ids;
   final TransactionReferences _references;
+  final TagLinks _tags;
 
   @override
   Future<StatementImportPreview> preview(
@@ -61,7 +70,34 @@ final class DriftStatementImportRepository
     required List<StatementEntry> entries,
     String? fileName,
     String? fileSha256,
-  }) => _database.transaction(() async {
+  }) async {
+    // Lidas antes da transação: só a planilha traz nomes de categoria.
+    final categories = entries.any(_hasCategoryNames)
+        ? await DriftCategoryRepository(
+            database: _database,
+            householdId: _householdId,
+          ).watchAll().first
+        : const <Category>[];
+    return _database.transaction(
+      () => _import(
+        means: means,
+        source: source,
+        entries: entries,
+        categories: categories,
+        fileName: fileName,
+        fileSha256: fileSha256,
+      ),
+    );
+  }
+
+  Future<StatementImportResult> _import({
+    required PaymentMeans means,
+    required StatementSource source,
+    required List<StatementEntry> entries,
+    required List<Category> categories,
+    String? fileName,
+    String? fileSha256,
+  }) async {
     final billingDays = await _references.billingDaysOf(means);
     final candidates = await _classify(means, entries);
     final newOnes = [
@@ -77,7 +113,7 @@ final class DriftStatementImportRepository
         householdId: _householdId,
         accountId: Value(means is AccountMeans ? means.accountId : null),
         cardId: Value(means is CardMeans ? means.cardId : null),
-        source: source.name,
+        source: source.storedValue,
         fileName: Value(fileName),
         fileSha256: Value(fileSha256),
         totalRows: Value(entries.length),
@@ -93,16 +129,19 @@ final class DriftStatementImportRepository
     for (final candidate in newOnes) {
       final entry = candidate.entry;
       final categoryId =
+          _categoryNamedInFile(entry, categories)?.id ??
           categoryByDescription[normalizeForSearch(entry.description)];
       if (categoryId != null) categorizedCount++;
+      final transactionId = _ids.newId();
       await _writer.insert(
         _database.transactions,
         TransactionsCompanion(
-          id: Value(_ids.newId()),
+          id: Value(transactionId),
           householdId: Value(_householdId),
           date: Value(toStoredDate(entry.date)),
           amountCents: Value(entry.amount.cents),
           categoryId: Value(categoryId),
+          merchant: Value(entry.merchant),
           description: Value(entry.description),
           accountId: Value(means is AccountMeans ? means.accountId : null),
           cardId: Value(means is CardMeans ? means.cardId : null),
@@ -116,6 +155,10 @@ final class DriftStatementImportRepository
           updatedAt: const Value(''),
         ),
       );
+      await _tags.link(
+        transactionId,
+        TransactionDraft.normalizeTags([?entry.tagName]),
+      );
     }
     return StatementImportResult(
       batchId: batchId,
@@ -123,7 +166,23 @@ final class DriftStatementImportRepository
       duplicateCount: entries.length - newOnes.length,
       categorizedCount: categorizedCount,
     );
-  });
+  }
+
+  static bool _hasCategoryNames(StatementEntry entry) =>
+      entry.classificationName != null || entry.categoryName != null;
+
+  /// A categoria que o próprio arquivo diz (planilha); `null` se ele não diz
+  /// ou se o nome não bate com nenhuma categoria da família.
+  static Category? _categoryNamedInFile(
+    StatementEntry entry,
+    List<Category> categories,
+  ) => _hasCategoryNames(entry)
+      ? matchCategoryByName(
+          categories,
+          classificationName: entry.classificationName,
+          categoryName: entry.categoryName,
+        )
+      : null;
 
   /// Marca cada lançamento do arquivo como novo ou repetido.
   Future<List<_Candidate>> _classify(

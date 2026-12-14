@@ -131,8 +131,8 @@ Regras mais complexas ficam em `alicerce_core`, com testes.
    Alternativa: **Entrar numa família existente** pela pasta de sincronização; nesse caso nada é semeado e os dados vêm da foto mais recente ([Arquitetura 3.7](03-arquitetura.md#entrar-com-um-computador-novo)).
 2. Importações disponíveis:
    - **Backup JSON** do próprio Alicerce (restauração): `{ app, formatVersion, schemaVersion, exportedAt, tables }`, com uma lista de linhas por tabela sincronizável (colunas e valores iguais aos do banco, centavos e ISO-8601). Restaurar **substitui** tudo, inclusive a família (o backup pode ser de outro computador), numa transação; a `sync_outbox` é refeita com todas as linhas;
-   - **Backup JSON do protótipo** (menu do usuário → Exportar backup), convertendo reais em centavos;
-   - **Planilha `Financeiro 2026.xlsx`**: abas `Lançamentos - <mês>`, mapeando *Classificação* e *Categoria* para os `code` padrão;
+   - **Backup JSON do protótipo** (menu do usuário → Exportar backup), convertendo reais em centavos e substituindo os dados como a restauração acima (`PrototypeBackup`). Entram família, pessoas, classificações, categorias, contas, cartões e lançamentos (com tags); o lote fica em `import_batches` com `source = 'backup_prototipo'`. Plano, projetos, aposentadoria, investimentos, bens, dívidas e proteção ficam de fora até o app ter essas telas;
+   - **Planilha `Financeiro 2026.xlsx`**: abas `Geral` (rendas) e `Lançamentos - <mês>`, lidas como um extrato (`source = 'planilha'`) para a conta ou o cartão que o usuário escolher. O valor da planilha é sem sinal: renda e reembolso são entradas, o resto é saída. *Classificação* e *Categoria* são mapeadas para os `code` padrão por apelidos (`matchCategoryByName`); o que não bate fica sem categoria. Aba com datas de outro mês não é importada;
    - **Extratos CSV/OFX** por conta ou cartão.
 
 ## 4.9 Volume

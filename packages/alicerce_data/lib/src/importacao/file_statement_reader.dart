@@ -6,11 +6,12 @@ import 'package:crypto/crypto.dart';
 
 import 'csv_reader.dart';
 import 'ofx_reader.dart';
+import 'spreadsheet_reader.dart';
 
 /// Tamanho máximo do arquivo de extrato (docs/arquitetura/05-seguranca.md).
 const maxStatementBytes = 10 * 1024 * 1024;
 
-/// [StatementReader] para arquivos CSV e OFX. O arquivo é tratado como texto
+/// [StatementReader] para arquivos CSV, OFX e a planilha `.xlsx` do Financeiro. O arquivo é tratado como texto
 /// não confiável: tem limite de tamanho e nada nele é executado.
 final class FileStatementReader implements StatementReader {
   const FileStatementReader();
@@ -37,6 +38,9 @@ final class FileStatementReader implements StatementReader {
     }
     if (extension == 'ofx' || extension == 'qfx') {
       return readOfxStatement(_decodeText(bytes), invertSigns: invertSigns);
+    }
+    if (extension == 'xlsx') {
+      return readSpreadsheetStatement(bytes, invertSigns: invertSigns);
     }
     throw StatementFileNotSupported(fileName);
   }

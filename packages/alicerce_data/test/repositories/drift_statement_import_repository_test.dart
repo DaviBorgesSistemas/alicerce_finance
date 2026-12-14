@@ -308,4 +308,77 @@ void main() {
         .getSingle();
     expect(batches.read<int>('n'), 0);
   });
+
+  test('lançamento de planilha entra com categoria, estabelecimento e tag, '
+      'no lote "planilha"', () async {
+    final result = await imports.import(
+      means: AccountMeans(nubankId),
+      source: StatementSource.spreadsheet,
+      entries: [
+        StatementEntry(
+          date: DateTime(2026, 12, 5),
+          amount: const Money.fromCents(-4799),
+          description: 'Telefone',
+          merchant: 'TIM',
+          tagName: 'Fixas',
+          classificationName: 'Despesas obrigatórias',
+          categoryName: 'Casa',
+        ),
+        StatementEntry(
+          date: DateTime(2026, 12, 6),
+          amount: const Money.fromCents(-1000),
+          description: 'Categoria que não existe',
+          classificationName: 'Despesas obrigatórias',
+          categoryName: 'Inexistente',
+        ),
+      ],
+    );
+
+    expect(result.insertedCount, 2);
+    expect(result.categorizedCount, 1);
+    final saved = await listed();
+    final phone = saved.singleWhere((t) => t.description == 'Telefone');
+    expect(phone.merchant, 'TIM');
+    expect(phone.tags, ['Fixas']);
+    final category = await database
+        .customSelect(
+          'SELECT code FROM categories WHERE id = ?',
+          variables: [Variable(phone.categoryId)],
+        )
+        .getSingle();
+    expect(category.read<String>('code'), 'casa');
+    expect(
+      saved
+          .singleWhere((t) => t.description.startsWith('Categoria'))
+          .categoryId,
+      isNull,
+    );
+    final batch = await database
+        .customSelect('SELECT source FROM import_batches')
+        .getSingle();
+    expect(batch.read<String>('source'), 'planilha');
+  });
+
+  test('importar a mesma planilha de novo não repete os lançamentos', () async {
+    final entries = [
+      StatementEntry(
+        date: DateTime(2026, 12, 5),
+        amount: const Money.fromCents(-4799),
+        description: 'Telefone',
+        classificationName: 'Despesas obrigatórias',
+        categoryName: 'Casa',
+      ),
+    ];
+    Future<StatementImportResult> importSpreadsheet() => imports.import(
+      means: AccountMeans(nubankId),
+      source: StatementSource.spreadsheet,
+      entries: entries,
+    );
+
+    await importSpreadsheet();
+    final second = await importSpreadsheet();
+
+    expect(second.insertedCount, 0);
+    expect(second.duplicateCount, 1);
+  });
 }

@@ -12,6 +12,12 @@ abstract interface class TransactionRepository {
   /// a cada mudança.
   Stream<List<Transaction>> watchMonth(Month month);
 
+  /// Os [limit] lançamentos mais recentes, de **qualquer mês**, que contêm o
+  /// [text] no estabelecimento, na descrição, nas observações ou nas tags,
+  /// sem diferenciar maiúsculas nem acentos. Texto vazio não acha nada.
+  /// Usada pela busca global (Ctrl+K).
+  Future<List<Transaction>> search(String text, {int limit = 8});
+
   /// Lança e devolve os ids criados: um, ou um por parcela numa compra
   /// parcelada. No cartão, o mês da fatura é calculado pela data.
   Future<List<String>> create(TransactionDraft draft);
