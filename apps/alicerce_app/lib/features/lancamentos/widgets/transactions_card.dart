@@ -204,9 +204,12 @@ class _Row extends ConsumerWidget {
       onAddTag: () => actions().addTag(context, [transaction.id]),
       onPickCategory: transaction.isTransfer
           ? null
-          : () => actions().categorize(context, [
-              transaction.id,
-            ], currentCategoryId: transaction.categoryId),
+          : () => actions().categorize(
+              context,
+              [transaction.id],
+              currentCategoryId: transaction.categoryId,
+              similarityKey: SimilarityKey.of(transaction),
+            ),
     );
   }
 }

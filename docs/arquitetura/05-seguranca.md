@@ -42,7 +42,7 @@ Aceito ([ADR 0009](../adr/0009-sincronizacao-por-pasta-compartilhada.md)). A pas
 |---|---|
 | Cópia do arquivo do banco | Criptografia SQLCipher |
 | Injeção SQL | Consultas do drift são parametrizadas; SQL manual só com variáveis vinculadas |
-| Arquivo de importação malicioso | Só CSV e OFX, limite de 10 MB, leitura como texto; o arquivo nunca é executado |
+| Arquivo de importação malicioso | Só CSV e OFX (`.csv`, `.ofx`, `.qfx`), limite de 10 MB (`maxStatementBytes`), leitura como texto; o arquivo nunca é executado. **Aceito** |
 | Dados em logs | Logs sem valores, descrições, nomes ou senhas; só IDs e tipos de erro |
 | Dependências vulneráveis | Revisão das dependências a cada atualização; poucas dependências |
 | Instalador adulterado | Distribuição só pelo canal oficial; assinatura de código avaliada em [Build e distribuição](06-build-e-distribuicao.md) |

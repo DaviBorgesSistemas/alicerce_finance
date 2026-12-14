@@ -334,6 +334,38 @@ void main() {
     expect(await otherFamily.watchMonth(december).first, isEmpty);
   });
 
+  test('acha só os sem categoria semelhantes, de qualquer mês', () async {
+    final [uncategorizedDecember] = await transactions.create(
+      purchase(merchant: 'Padaria Pão Quente'),
+    );
+    final [uncategorizedNovember] = await transactions.create(
+      purchase(merchant: 'padaria pao quente', date: DateTime(2026, 11, 20)),
+    );
+    await transactions.create(
+      purchase(
+        merchant: 'Padaria Pão Quente',
+        categoryId: categoriesByCode.values.first.id,
+      ),
+    );
+    await transactions.create(purchase(merchant: 'Supermercado'));
+    final [deleted] = await transactions.create(
+      purchase(merchant: 'Padaria Pão Quente'),
+    );
+    await transactions.delete([deleted]);
+
+    final ids = await transactions.findUncategorizedMatching(
+      const SimilarityKey(
+        field: MatchField.merchant,
+        pattern: 'padaria pao quente',
+      ),
+    );
+
+    expect(
+      ids,
+      unorderedEquals([uncategorizedDecember, uncategorizedNovember]),
+    );
+  });
+
   test('rascunho com problema não é gravado', () async {
     await expectLater(
       transactions.create(purchase(cents: 0)),

@@ -239,6 +239,17 @@ final class DriftTransactionRepository implements TransactionRepository {
         }
       });
 
+  /// O índice `transactions_uncategorized_idx` já reduz a busca aos sem
+  /// categoria; a comparação ignora acentos, então é feita no Dart.
+  @override
+  Future<List<String>> findUncategorizedMatching(SimilarityKey key) async {
+    final rows = await _visibleRows(_database.transactions.categoryId.isNull());
+    return [
+      for (final row in rows)
+        if (key.matches(toTransaction(row, joinedTags: null))) row.id,
+    ];
+  }
+
   @override
   Future<void> addTag(Iterable<String> ids, String tag) async {
     final names = TransactionDraft.normalizeTags([tag]);

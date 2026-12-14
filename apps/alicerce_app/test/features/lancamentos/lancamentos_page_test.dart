@@ -105,6 +105,8 @@ void main() {
     categoryId: mercado.id,
   );
 
+  late FakeCategorizationRuleRepository lastRules;
+
   Future<FakeTransactionRepository> pumpPage(
     WidgetTester tester, {
     List<Transaction> transactions = const [],
@@ -116,6 +118,8 @@ void main() {
     addTearDown(tester.view.reset);
     final repository = FakeTransactionRepository(transactions)
       ..shouldFail = shouldFail;
+    final rules = FakeCategorizationRuleRepository();
+    lastRules = rules;
 
     await tester.pumpWidget(
       ProviderScope(
@@ -133,6 +137,7 @@ void main() {
             FakeCategoryRepository([salario, mercado]),
           ),
           transactionRepositoryProvider.overrideWithValue(repository),
+          categorizationRuleRepositoryProvider.overrideWithValue(rules),
           clockProvider.overrideWithValue(() => today),
         ],
         child: MaterialApp(
@@ -380,6 +385,72 @@ void main() {
 
     expect(repository.transactions.single.categoryId, mercado.id);
     expect(find.textContaining('sem categoria em'), findsNothing);
+  });
+
+  testWidgets(
+    'categorizar oferece os semelhantes de outros meses e guarda a regra',
+    (tester) async {
+      final padariaOutroMes = transaction(
+        'tx-padaria-novembro',
+        cents: -1800,
+        day: 3,
+        month: 11,
+        merchant: 'padaria pao quente',
+      );
+      final repository = await pumpPage(
+        tester,
+        transactions: [padaria, padariaOutroMes],
+      );
+
+      await tester.tap(find.byTooltip('Sem categoria · trocar categoria'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Mercado'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Aplicar aos semelhantes?'), findsOneWidget);
+      expect(
+        find.textContaining('mais 1 lançamento sem categoria'),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text('Aplicar a 1'));
+      await tester.pumpAndSettle();
+
+      expect(
+        repository.transactions.map((t) => t.categoryId),
+        everyElement(mercado.id),
+      );
+      expect(lastRules.remembered.values.single, mercado.id);
+    },
+  );
+
+  testWidgets('recusar os semelhantes não muda nada nem guarda regra', (
+    tester,
+  ) async {
+    final padariaOutroMes = transaction(
+      'tx-padaria-novembro',
+      cents: -1800,
+      day: 3,
+      month: 11,
+      merchant: 'Padaria Pão Quente',
+    );
+    final repository = await pumpPage(
+      tester,
+      transactions: [padaria, padariaOutroMes],
+    );
+
+    await tester.tap(find.byTooltip('Sem categoria · trocar categoria'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Mercado'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Agora não'));
+    await tester.pumpAndSettle();
+
+    expect(
+      repository.transactions.where((t) => t.isUncategorized),
+      hasLength(1),
+    );
+    expect(lastRules.remembered, isEmpty);
   });
 
   testWidgets('erro ao carregar explica e oferece tentar de novo', (

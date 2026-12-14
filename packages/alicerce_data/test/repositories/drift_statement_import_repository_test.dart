@@ -1,0 +1,311 @@
+import 'package:alicerce_core/alicerce_core.dart';
+import 'package:alicerce_data/alicerce_data.dart';
+import 'package:drift/drift.dart' show Variable;
+import 'package:drift/native.dart';
+import 'package:test/test.dart';
+
+void main() {
+  late AppDatabase database;
+  late SyncedWriter writer;
+  late String householdId;
+  late DriftStatementImportRepository imports;
+  late DriftTransactionRepository transactions;
+  late String nubankId;
+  late String interId;
+  late String platinumId;
+  final december = Month(2026, 12);
+
+  setUp(() async {
+    database = AppDatabase(NativeDatabase.memory());
+    writer = await SyncedWriter.open(database);
+    householdId = await createFamily(
+      database: database,
+      writer: writer,
+      ids: const UuidV7Generator(),
+      draft: FamilyDraft(householdName: 'Ana e Davi', holders: ['Ana', 'Davi']),
+    );
+    final accounts = DriftAccountRepository(
+      database: database,
+      writer: writer,
+      householdId: householdId,
+    );
+    nubankId = await accounts.create(
+      AccountDraft(institution: 'Nubank', colorHex: '#8a05be'),
+    );
+    interId = await accounts.create(
+      AccountDraft(institution: 'Inter', colorHex: '#ff7a00'),
+    );
+    // Fecha dia 5: compra de 10/12 entra na fatura de janeiro.
+    platinumId =
+        await DriftCreditCardRepository(
+          database: database,
+          writer: writer,
+          householdId: householdId,
+        ).create(
+          CreditCardDraft(
+            name: 'Nubank Platinum',
+            lastFourDigits: '7772',
+            closingDay: 5,
+            dueDay: 15,
+            colorHex: '#820ad1',
+          ),
+        );
+    imports = DriftStatementImportRepository(
+      database: database,
+      writer: writer,
+      householdId: householdId,
+    );
+    transactions = DriftTransactionRepository(
+      database: database,
+      writer: writer,
+      householdId: householdId,
+    );
+  });
+
+  tearDown(() => database.close());
+
+  StatementEntry entry(
+    String description,
+    int cents, {
+    int day = 5,
+    String? externalId,
+  }) => StatementEntry(
+    date: DateTime(2026, 12, day),
+    amount: Money.fromCents(cents),
+    description: description,
+    externalId: externalId,
+  );
+
+  Future<StatementImportResult> importInto(
+    PaymentMeans means,
+    List<StatementEntry> entries, {
+    String? fileSha256,
+  }) => imports.import(
+    means: means,
+    source: StatementSource.csv,
+    entries: entries,
+    fileName: 'extrato.csv',
+    fileSha256: fileSha256,
+  );
+
+  Future<List<Transaction>> listed() => transactions.watchMonth(december).first;
+
+  test('grava os lançamentos novos na conta, marcados com o lote', () async {
+    final result = await importInto(AccountMeans(nubankId), [
+      entry('PADARIA PAO QUENTE', -2500, externalId: 'id-1'),
+      entry('SALARIO', 350000, day: 6),
+    ]);
+
+    expect(result.insertedCount, 2);
+    expect(result.duplicateCount, 0);
+    final saved = await listed();
+    expect(saved.map((t) => t.description), ['PADARIA PAO QUENTE', 'SALARIO']);
+    expect(saved.map((t) => t.amount.cents), [-2500, 350000]);
+    expect(saved.every((t) => t.categoryId == null), isTrue);
+    final batch = await database
+        .customSelect('SELECT * FROM import_batches')
+        .getSingle();
+    expect(batch.read<String>('id'), result.batchId);
+    expect(batch.read<String>('source'), 'csv');
+    expect(batch.read<String>('account_id'), nubankId);
+    expect(batch.read<int>('total_rows'), 2);
+    expect(batch.read<int>('inserted'), 2);
+    final linked = await database
+        .customSelect(
+          'SELECT COUNT(*) AS n FROM transactions WHERE import_batch_id = ?',
+          variables: [Variable(result.batchId)],
+        )
+        .getSingle();
+    expect(linked.read<int>('n'), 2);
+  });
+
+  test('importar o mesmo arquivo de novo não repete nada', () async {
+    final entries = [
+      entry('PADARIA PAO QUENTE', -2500),
+      entry('SALARIO', 350000, day: 6),
+    ];
+    await importInto(AccountMeans(nubankId), entries);
+
+    final second = await importInto(AccountMeans(nubankId), entries);
+
+    expect(second.insertedCount, 0);
+    expect(second.duplicateCount, 2);
+    expect(await listed(), hasLength(2));
+  });
+
+  test(
+    'duas compras idênticas no mesmo dia entram as duas, uma vez só',
+    () async {
+      final entries = [entry('CAFE', -500), entry('CAFE', -500)];
+
+      final first = await importInto(AccountMeans(nubankId), entries);
+      final again = await importInto(AccountMeans(nubankId), entries);
+
+      expect(first.insertedCount, 2);
+      expect(again.insertedCount, 0);
+      expect(again.duplicateCount, 2);
+    },
+  );
+
+  test('arquivo que se sobrepõe ao anterior só traz o que falta', () async {
+    await importInto(AccountMeans(nubankId), [entry('CAFE', -500)]);
+
+    final result = await importInto(AccountMeans(nubankId), [
+      entry('CAFE', -500),
+      entry('CAFE', -500),
+      entry('PAO', -300),
+    ]);
+
+    expect(result.insertedCount, 2);
+    expect(result.duplicateCount, 1);
+  });
+
+  test(
+    'o identificador do banco reconhece o lançamento mesmo mudando o texto',
+    () async {
+      await importInto(AccountMeans(nubankId), [
+        entry('PADARIA', -2500, externalId: 'id-1'),
+      ]);
+
+      final result = await importInto(AccountMeans(nubankId), [
+        entry('PADARIA PAO QUENTE LTDA', -2500, externalId: 'id-1'),
+      ]);
+
+      expect(result.insertedCount, 0);
+      expect(result.duplicateCount, 1);
+    },
+  );
+
+  test('o mesmo identificador repetido no arquivo entra uma vez', () async {
+    final result = await importInto(AccountMeans(nubankId), [
+      entry('A', -100, externalId: 'id-1'),
+      entry('B', -200, day: 6, externalId: 'id-1'),
+    ]);
+
+    expect(result.insertedCount, 1);
+    expect(result.duplicateCount, 1);
+  });
+
+  test(
+    'lançamento importado e excluído não volta ao importar de novo',
+    () async {
+      final entries = [entry('PADARIA', -2500, externalId: 'id-1')];
+      await importInto(AccountMeans(nubankId), entries);
+      final [saved] = await listed();
+      await transactions.delete([saved.id]);
+
+      final result = await importInto(AccountMeans(nubankId), entries);
+
+      expect(result.insertedCount, 0);
+      expect(await listed(), isEmpty);
+    },
+  );
+
+  test('cada conta tem os seus duplicados', () async {
+    final entries = [entry('PADARIA', -2500, externalId: 'id-1')];
+    await importInto(AccountMeans(nubankId), entries);
+
+    final inInter = await importInto(AccountMeans(interId), entries);
+
+    expect(inInter.insertedCount, 1);
+  });
+
+  test('no cartão, calcula o mês da fatura pela data de compra', () async {
+    await importInto(CardMeans(platinumId), [entry('LOJA', -8990, day: 10)]);
+
+    final [saved] = await transactions.watchMonth(december).first;
+    expect(saved.means, CardMeans(platinumId));
+    expect(saved.statementMonth, Month(2027, 1));
+  });
+
+  test(
+    'categoriza pelas regras, comparando o texto sem acento e maiúsculas',
+    () async {
+      final categories = await DriftCategoryRepository(
+        database: database,
+        householdId: householdId,
+      ).watchAll().first;
+      final groceries = categories.first;
+      await DriftCategorizationRuleRepository(
+        database: database,
+        writer: writer,
+        householdId: householdId,
+      ).remember(
+        const SimilarityKey(
+          field: MatchField.merchant,
+          pattern: 'padaria pao quente',
+        ),
+        groceries.id,
+      );
+
+      final result = await importInto(AccountMeans(nubankId), [
+        entry('PADARIA  PÃO QUENTE', -2500),
+        entry('OUTRA COISA', -1000, day: 6),
+      ]);
+
+      expect(result.categorizedCount, 1);
+      final saved = await listed();
+      expect(saved.first.categoryId, groceries.id);
+      expect(saved.last.categoryId, isNull);
+    },
+  );
+
+  test(
+    'a prévia conta novos e repetidos, e avisa do arquivo já importado',
+    () async {
+      final entries = [entry('CAFE', -500), entry('PAO', -300, day: 6)];
+      final before = await imports.preview(
+        AccountMeans(nubankId),
+        entries,
+        fileSha256: 'abc',
+      );
+      await importInto(AccountMeans(nubankId), [
+        entries.first,
+      ], fileSha256: 'abc');
+
+      final after = await imports.preview(
+        AccountMeans(nubankId),
+        entries,
+        fileSha256: 'abc',
+      );
+      final otherAccount = await imports.preview(
+        AccountMeans(interId),
+        entries,
+        fileSha256: 'abc',
+      );
+
+      expect((before.newCount, before.duplicateCount), (2, 0));
+      expect(before.isFileAlreadyImported, isFalse);
+      expect((after.newCount, after.duplicateCount), (1, 1));
+      expect(after.isFileAlreadyImported, isTrue);
+      expect(otherAccount.isFileAlreadyImported, isFalse);
+    },
+  );
+
+  test('a importação entra na fila de sincronização', () async {
+    await importInto(AccountMeans(nubankId), [entry('CAFE', -500)]);
+
+    final queued = await database
+        .customSelect(
+          'SELECT entity FROM sync_outbox '
+          "WHERE entity IN ('import_batches', 'transactions')",
+        )
+        .get();
+    expect(queued.map((row) => row.read<String>('entity')).toSet(), {
+      'import_batches',
+      'transactions',
+    });
+  });
+
+  test('conta que não existe é recusada, sem gravar nada', () async {
+    await expectLater(
+      importInto(const AccountMeans('nao-existe'), [entry('CAFE', -500)]),
+      throwsStateError,
+    );
+
+    final batches = await database
+        .customSelect('SELECT COUNT(*) AS n FROM import_batches')
+        .getSingle();
+    expect(batches.read<int>('n'), 0);
+  });
+}

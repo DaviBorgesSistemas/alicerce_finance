@@ -8,6 +8,7 @@ import '../../ui/format/formatters.dart';
 import '../../ui/undo_snack_bar.dart';
 import '../categorias/categories_provider.dart';
 import 'lancamentos_controller.dart';
+import 'widgets/apply_to_similar_dialog.dart';
 import 'widgets/entry_panel.dart';
 import 'widgets/tag_dialog.dart';
 
@@ -19,11 +20,13 @@ import 'widgets/tag_dialog.dart';
 final class TransactionActions {
   TransactionActions(WidgetRef ref)
     : _repository = ref.read(transactionRepositoryProvider),
+      _rules = ref.read(categorizationRuleRepositoryProvider),
       _controller = ref.read(lancamentosControllerProvider.notifier),
       _categories = ref.read(categoriesProvider).value ?? const [],
       _today = ref.read(clockProvider)();
 
   final TransactionRepository _repository;
+  final CategorizationRuleRepository _rules;
   final LancamentosController _controller;
   final List<Category> _categories;
   final DateTime _today;
@@ -90,13 +93,19 @@ final class TransactionActions {
     );
   }
 
-  /// Escolhe a categoria no seletor e aplica a todos de [ids].
+  /// Escolhe a categoria no seletor e aplica a todos de [ids]. Com um só
+  /// lançamento e uma [similarityKey], oferece aplicar a mesma categoria aos
+  /// outros sem categoria parecidos.
   Future<void> categorize(
     BuildContext context,
     List<String> ids, {
     String? currentCategoryId,
+    SimilarityKey? similarityKey,
   }) async {
     final messenger = ScaffoldMessenger.of(context);
+    // A linha pode sair da tela ao ser categorizada (filtro "sem categoria");
+    // o navegador continua de pé para abrir a pergunta.
+    final navigator = Navigator.of(context);
     final picked = await showCategoryPicker(
       context,
       options: selectableCategoryOptions(_categories),
@@ -113,7 +122,17 @@ final class TransactionActions {
       );
       return;
     }
-    if (ids.length == 1) return;
+    if (ids.length == 1) {
+      if (similarityKey != null) {
+        await _offerToApplyToSimilar(
+          navigator,
+          messenger,
+          key: similarityKey,
+          category: picked,
+        );
+      }
+      return;
+    }
     _controller.clearSelection();
     messenger.showSnackBar(
       SnackBar(
@@ -146,6 +165,47 @@ final class TransactionActions {
       return;
     }
     if (ids.length > 1) _controller.clearSelection();
+  }
+
+  /// Depois de categorizar um lançamento: acha os sem categoria parecidos e,
+  /// se o usuário aceitar, categoriza todos e guarda uma regra para os
+  /// próximos (importação).
+  Future<void> _offerToApplyToSimilar(
+    NavigatorState navigator,
+    ScaffoldMessengerState messenger, {
+    required SimilarityKey key,
+    required CategoryOption category,
+  }) async {
+    try {
+      final similarIds = await _repository.findUncategorizedMatching(key);
+      if (similarIds.isEmpty || !navigator.mounted) return;
+      final shouldApply = await showApplyToSimilarDialog(
+        // O navegador foi conferido logo acima; ele vive mais que a linha.
+        // ignore: use_build_context_synchronously
+        navigator.context,
+        count: similarIds.length,
+        categoryName: category.name,
+      );
+      if (!shouldApply) return;
+      await _repository.setCategory(similarIds, category.id);
+      await _rules.remember(key, category.id);
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            '${Formatters.count(similarIds.length, 'lançamento', 'lançamentos')} '
+            'em ${category.name}.',
+          ),
+        ),
+      );
+    } on Object {
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Não foi possível aplicar aos semelhantes. Tente de novo.',
+          ),
+        ),
+      );
+    }
   }
 
   DateTime _duplicateDate(DateTime original) {

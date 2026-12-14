@@ -94,18 +94,24 @@ class _CreatePasswordPageState extends ConsumerState<CreatePasswordPage> {
                   'voltam por um backup. Guarde-a num lugar seguro.',
             ),
             const SizedBox(height: 8),
-            CheckboxListTile(
-              value: _understandsNoRecovery,
-              onChanged: _isSaving
-                  ? null
-                  : (value) =>
-                        setState(() => _understandsNoRecovery = value ?? false),
-              controlAffinity: ListTileControlAffinity.leading,
-              contentPadding: EdgeInsets.zero,
-              activeColor: colors.forest2,
-              title: Text(
-                'Entendi que a senha não pode ser recuperada.',
-                style: AppTypography.body(weight: FontWeight.w600),
+            // O cartão do layout tem cor de fundo e esconderia o toque do
+            // item; o Material próprio devolve o efeito e o foco visível.
+            Material(
+              type: MaterialType.transparency,
+              child: CheckboxListTile(
+                value: _understandsNoRecovery,
+                onChanged: _isSaving
+                    ? null
+                    : (value) => setState(
+                        () => _understandsNoRecovery = value ?? false,
+                      ),
+                controlAffinity: ListTileControlAffinity.leading,
+                contentPadding: EdgeInsets.zero,
+                activeColor: colors.forest2,
+                title: Text(
+                  'Entendi que a senha não pode ser recuperada.',
+                  style: AppTypography.body(weight: FontWeight.w600),
+                ),
               ),
             ),
             if (error != null) ...[

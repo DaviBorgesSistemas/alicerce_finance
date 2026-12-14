@@ -1,3 +1,4 @@
+import '../categorizacao/similarity_key.dart';
 import '../shared/month.dart';
 import 'transaction.dart';
 import 'transaction_draft.dart';
@@ -38,6 +39,9 @@ abstract interface class TransactionRepository {
 
   /// Categoriza os lançamentos de uma vez (seleção em massa).
   Future<void> setCategory(Iterable<String> ids, String categoryId);
+
+  /// Ids dos lançamentos sem categoria, de qualquer mês, semelhantes à [key].
+  Future<List<String>> findUncategorizedMatching(SimilarityKey key);
 
   /// Acrescenta a [tag] aos lançamentos (os que já têm ficam como estão).
   Future<void> addTag(Iterable<String> ids, String tag);

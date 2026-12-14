@@ -43,6 +43,16 @@ final categoryRepositoryProvider = Provider<CategoryRepository>((ref) {
   );
 });
 
+final categorizationRuleRepositoryProvider =
+    Provider<CategorizationRuleRepository>((ref) {
+      final session = _unlockedSession(ref);
+      return DriftCategorizationRuleRepository(
+        database: session.connection.database,
+        writer: session.connection.writer,
+        householdId: session.household.id,
+      );
+    });
+
 final transactionRepositoryProvider = Provider<TransactionRepository>((ref) {
   final session = _unlockedSession(ref);
   return DriftTransactionRepository(

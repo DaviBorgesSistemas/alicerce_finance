@@ -13,6 +13,15 @@ final class FakeCategoryRepository implements CategoryRepository {
   Stream<List<Category>> watchAll() => Stream.value(categories);
 }
 
+final class FakeCategorizationRuleRepository
+    implements CategorizationRuleRepository {
+  final remembered = <SimilarityKey, String>{};
+
+  @override
+  Future<void> remember(SimilarityKey key, String categoryId) async =>
+      remembered[key] = categoryId;
+}
+
 final class FakeTransactionRepository implements TransactionRepository {
   FakeTransactionRepository([List<Transaction> initial = const []])
     : _transactions = [...initial];
@@ -137,6 +146,13 @@ final class FakeTransactionRepository implements TransactionRepository {
     }
     _emit();
   }
+
+  @override
+  Future<List<String>> findUncategorizedMatching(SimilarityKey key) async => [
+    for (final transaction in _transactions)
+      if (transaction.isUncategorized && key.matches(transaction))
+        transaction.id,
+  ];
 
   @override
   Future<void> addTag(Iterable<String> ids, String tag) async {}

@@ -15,14 +15,20 @@ export 'src/db/encrypted_database.dart'
         openEncryptedDatabase,
         unlockDatabase;
 export 'src/familia/family_setup.dart' show createFamily, findHousehold;
+export 'src/importacao/file_statement_reader.dart'
+    show FileStatementReader, maxStatementBytes, statementFileSha256;
 export 'src/repositories/drift_account_repository.dart'
     show DriftAccountRepository;
+export 'src/repositories/drift_categorization_rule_repository.dart'
+    show DriftCategorizationRuleRepository;
 export 'src/repositories/drift_category_repository.dart'
     show DriftCategoryRepository;
 export 'src/repositories/drift_credit_card_repository.dart'
     show DriftCreditCardRepository;
 export 'src/repositories/drift_person_repository.dart'
     show DriftPersonRepository;
+export 'src/repositories/drift_statement_import_repository.dart'
+    show DriftStatementImportRepository;
 export 'src/repositories/drift_transaction_repository.dart'
     show DriftTransactionRepository;
 export 'src/seed/default_categories.dart' show seedDefaultCategories;

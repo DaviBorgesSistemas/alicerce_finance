@@ -2,6 +2,8 @@
 /// casos de uso. Não depende de Flutter, banco nem arquivos.
 library;
 
+export 'src/categorizacao/categorization_rule_repository.dart';
+export 'src/categorizacao/similarity_key.dart';
 export 'src/categorias/category.dart';
 export 'src/categorias/category_repository.dart';
 export 'src/contas/account.dart';
@@ -14,6 +16,11 @@ export 'src/contas/statement_cycle.dart';
 export 'src/familia/family_draft.dart';
 export 'src/familia/person.dart';
 export 'src/familia/person_repository.dart';
+export 'src/importacao/statement_entry.dart';
+export 'src/importacao/statement_file_failure.dart';
+export 'src/importacao/statement_import_repository.dart';
+export 'src/importacao/statement_reader.dart';
+export 'src/importacao/statement_reading.dart';
 export 'src/lancamentos/installment_plan.dart';
 export 'src/lancamentos/month_summary.dart';
 export 'src/lancamentos/payment_means.dart';
