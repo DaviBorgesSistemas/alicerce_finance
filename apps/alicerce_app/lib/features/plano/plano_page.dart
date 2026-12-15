@@ -5,13 +5,15 @@ import '../../app/theme/app_sizes.dart';
 import 'plano_providers.dart';
 import 'widgets/goals_card.dart';
 import 'widgets/group_budgets_card.dart';
+import 'widgets/income_expense_card.dart';
 import 'widgets/plan_kpis.dart';
 
-/// Plano de gastos: "estamos dentro da meta?". KPIs do plano de hoje,
-/// médias por classificação (para editar) e as metas do mês com o gasto.
+/// Plano de gastos: "estamos dentro da meta?". KPIs do plano de hoje, o
+/// gráfico renda × gastos, médias por classificação (para editar) e as
+/// metas do mês com o gasto.
 ///
-/// Em telas largas, médias à esquerda e metas à direita (proporção do
-/// protótipo, 1,55 : 1); nas estreitas, uma embaixo da outra.
+/// Em telas largas, gráfico e médias à esquerda e metas à direita
+/// (proporção do protótipo, 1,55 : 1); nas estreitas, um embaixo do outro.
 class PlanoPage extends ConsumerWidget {
   const PlanoPage({super.key});
 
@@ -53,12 +55,20 @@ class PlanoPage extends ConsumerWidget {
                       children: [
                         Expanded(
                           flex: _mainColumnFlex,
-                          child: GroupBudgetsCard(),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            spacing: AppSizes.gridGap,
+                            children: [IncomeExpenseCard(), GroupBudgetsCard()],
+                          ),
                         ),
                         Expanded(flex: _sideColumnFlex, child: GoalsCard()),
                       ],
                     )
-                  else ...const [GroupBudgetsCard(), GoalsCard()],
+                  else ...const [
+                    IncomeExpenseCard(),
+                    GroupBudgetsCard(),
+                    GoalsCard(),
+                  ],
                 ],
               ),
             ),

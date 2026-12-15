@@ -56,4 +56,45 @@ void main() {
 
     expect(summary.groups, isEmpty);
   });
+  test('soma as metas de renda e de gastos', () {
+    final summary = PlanSummary.of(categories, {
+      salario.id: values(1500699, 1600000),
+      mercado.id: values(150000, 120000),
+      tesouro.id: values(100000, 150000),
+    });
+
+    expect(summary.goalIncome, const Money.fromCents(1600000));
+    expect(summary.goalExpense, const Money.fromCents(270000));
+  });
+
+  test(
+    'economia ao cumprir as metas soma média − meta quando a meta é menor',
+    () {
+      final summary = PlanSummary.of(categories, {
+        mercado.id: values(150000, 120000),
+        alimentacao.id: values(80000, 60000),
+      });
+
+      expect(summary.goalSavings, const Money.fromCents(50000));
+      expect(summary.annualGoalSavings, const Money.fromCents(600000));
+    },
+  );
+
+  test('meta acima da média não desconta da economia', () {
+    final summary = PlanSummary.of(categories, {
+      mercado.id: values(150000, 120000),
+      alimentacao.id: values(80000, 90000),
+    });
+
+    expect(summary.goalSavings, const Money.fromCents(30000));
+  });
+
+  test('investir menos que a média não conta como economia', () {
+    final summary = PlanSummary.of(categories, {
+      tesouro.id: values(100000, 50000),
+      salario.id: values(800000, 700000),
+    });
+
+    expect(summary.goalSavings, Money.zero);
+  });
 }

@@ -301,6 +301,102 @@ void main() {
     );
   });
 
+  testWidgets('o gráfico compara renda e gastos pelas médias ou pelas metas', (
+    tester,
+  ) async {
+    await pumpPage(
+      tester,
+      budgets: FakeBudgetRepository(
+        entries: [
+          entry(salario, 800000, 800000),
+          entry(mercado, 150000, 120000),
+          entry(casa, 50000, 40000),
+        ],
+      ),
+    );
+
+    expect(
+      find.text(
+        'Pelas médias, a renda é de R\$ 8.000,00 e os gastos, '
+        'R\$ 2.000,00: sobram R\$ 6.000,00 por mês.',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.byTooltip('Despesas obrigatórias: R\$ 2.000,00 (100% dos gastos)'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Com metas'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(
+        'Pelas metas, a renda é de R\$ 8.000,00 e os gastos, '
+        'R\$ 1.600,00: sobram R\$ 6.400,00 por mês.',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('gastando mais do que ganha, o resumo diz quanto falta', (
+    tester,
+  ) async {
+    await pumpPage(
+      tester,
+      budgets: FakeBudgetRepository(
+        entries: [
+          entry(salario, 100000, 100000),
+          entry(mercado, 150000, 120000),
+        ],
+      ),
+    );
+
+    expect(find.textContaining('faltam R\$ 500,00 por mês'), findsOneWidget);
+  });
+
+  testWidgets('sem plano, o gráfico explica como começar', (tester) async {
+    await pumpPage(tester, budgets: FakeBudgetRepository());
+
+    expect(
+      find.textContaining('O gráfico aparece quando o plano tiver médias'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('mostra a economia ao cumprir as metas, por mês e por ano', (
+    tester,
+  ) async {
+    await pumpPage(
+      tester,
+      budgets: FakeBudgetRepository(
+        entries: [entry(mercado, 150000, 120000), entry(casa, 50000, 40000)],
+      ),
+    );
+
+    expect(
+      find.text(
+        'Ao cumprir as metas, vocês economizam R\$ 400,00 por mês, '
+        'R\$ 4.800,00 no ano.',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('sem meta menor que a média, explica como economizar', (
+    tester,
+  ) async {
+    await pumpPage(
+      tester,
+      budgets: FakeBudgetRepository(entries: [entry(mercado, 150000, 150000)]),
+    );
+
+    expect(
+      find.textContaining('defina metas menores que a média'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('se o plano não carrega, diz o que houve e oferece tentar', (
     tester,
   ) async {
@@ -314,6 +410,10 @@ void main() {
       find.textContaining('Não foi possível carregar as metas.'),
       findsOneWidget,
     );
-    expect(find.text('Tentar de novo'), findsNWidgets(2));
+    expect(
+      find.textContaining('Não foi possível carregar o gráfico do plano.'),
+      findsOneWidget,
+    );
+    expect(find.text('Tentar de novo'), findsNWidgets(3));
   });
 }

@@ -4,7 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/session/repositories.dart';
 
-/// O que a tela Plano está mostrando nas metas: mês, período e ordem.
+/// O que a tela Plano está mostrando: no gráfico, médias ou metas; nas
+/// metas, mês, período e ordem.
 /// Continua igual ao sair e voltar para a tela.
 @immutable
 final class PlanoView {
@@ -13,6 +14,7 @@ final class PlanoView {
     required this.currentMonth,
     this.period = PlanPeriod.monthly,
     this.sort = GoalSort.average,
+    this.chartBasis = PlanBasis.average,
   });
 
   /// Mês das metas (no período anual, o ano dele).
@@ -23,6 +25,9 @@ final class PlanoView {
   final PlanPeriod period;
   final GoalSort sort;
 
+  /// O gráfico renda × gastos mostra as médias ("Atual") ou as metas.
+  final PlanBasis chartBasis;
+
   /// Meses passados são só para leitura; no período anual, o ano todo é
   /// passado só quando acabou.
   bool get isReadOnly => switch (period) {
@@ -30,13 +35,18 @@ final class PlanoView {
     PlanPeriod.annual => month.year < currentMonth.year,
   };
 
-  PlanoView copyWith({Month? month, PlanPeriod? period, GoalSort? sort}) =>
-      PlanoView(
-        month: month ?? this.month,
-        currentMonth: currentMonth,
-        period: period ?? this.period,
-        sort: sort ?? this.sort,
-      );
+  PlanoView copyWith({
+    Month? month,
+    PlanPeriod? period,
+    GoalSort? sort,
+    PlanBasis? chartBasis,
+  }) => PlanoView(
+    month: month ?? this.month,
+    currentMonth: currentMonth,
+    period: period ?? this.period,
+    sort: sort ?? this.sort,
+    chartBasis: chartBasis ?? this.chartBasis,
+  );
 }
 
 final planoControllerProvider = NotifierProvider<PlanoController, PlanoView>(
@@ -57,6 +67,9 @@ class PlanoController extends Notifier<PlanoView> {
   void showNext() => _shiftBy(1);
 
   void showPeriod(PlanPeriod period) => state = state.copyWith(period: period);
+
+  void showChartBasis(PlanBasis basis) =>
+      state = state.copyWith(chartBasis: basis);
 
   /// Passa para a próxima ordem: maior média, maior meta, maior gasto, nome.
   void showNextSort() {

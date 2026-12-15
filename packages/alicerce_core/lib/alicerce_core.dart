@@ -48,6 +48,7 @@ export 'src/plano/budget_history.dart';
 export 'src/plano/budget_repository.dart';
 export 'src/plano/budget_values.dart';
 export 'src/plano/category_goal.dart';
+export 'src/plano/income_expense_bars.dart';
 export 'src/plano/plan_period.dart';
 export 'src/plano/plan_summary.dart';
 export 'src/seguranca/password_policy.dart';

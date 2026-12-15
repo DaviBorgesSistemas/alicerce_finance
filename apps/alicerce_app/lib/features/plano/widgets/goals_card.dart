@@ -15,11 +15,13 @@ import '../../categorias/categories_provider.dart';
 import '../plano_controller.dart';
 import '../plano_providers.dart';
 import 'category_budget_form.dart';
+import 'goal_savings_callout.dart';
 import 'goal_row.dart';
 import 'goals_toolbar.dart';
 
 /// Metas por categoria no mês ou no ano (PLA-09 a PLA-13): gasto, meta e
-/// quanto resta em cada categoria de gasto e de investimento.
+/// quanto resta em cada categoria de gasto e de investimento. No alto, a
+/// economia ao cumprir as metas do plano de hoje (PLA-08).
 class GoalsCard extends ConsumerWidget {
   const GoalsCard({super.key});
 
@@ -28,6 +30,9 @@ class GoalsCard extends ConsumerWidget {
     final view = ref.watch(planoControllerProvider);
     final controller = ref.read(planoControllerProvider.notifier);
     final goals = ref.watch(categoryGoalsProvider);
+    final summary = ref.watch(
+      currentPlanProvider.select((plan) => plan.value?.summary),
+    );
     final onAdd = view.isReadOnly ? null : () => _addGoal(context, ref);
 
     return AppCard(
@@ -35,6 +40,7 @@ class GoalsCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 8,
         children: [
+          if (summary != null) GoalSavingsCallout(summary: summary),
           GoalsToolbar(
             view: view,
             onPrevious: controller.showPrevious,

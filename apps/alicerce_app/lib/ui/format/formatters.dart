@@ -9,6 +9,11 @@ abstract final class Formatters {
     symbol: r'R$',
     decimalDigits: 2,
   );
+  static final _roundedCurrency = NumberFormat.currency(
+    locale: 'pt_BR',
+    symbol: r'R$',
+    decimalDigits: 0,
+  );
   static final _plainAmount = NumberFormat.decimalPatternDigits(
     locale: 'pt_BR',
     decimalDigits: 2,
@@ -21,6 +26,10 @@ abstract final class Formatters {
   /// `R$ 1.234,56` e `-R$ 45,90`.
   static String money(Money value) =>
       _currency.format(value.cents / 100).replaceAll(' ', ' ');
+
+  /// `R$ 1.235`, arredondado ao real, para rótulos de gráfico.
+  static String moneyRounded(Money value) =>
+      _roundedCurrency.format(value.cents / 100).replaceAll('\u00A0', ' ');
 
   /// `1.234,56`, sem símbolo, para campos de digitação.
   static String amount(Money value) => _plainAmount.format(value.cents / 100);
