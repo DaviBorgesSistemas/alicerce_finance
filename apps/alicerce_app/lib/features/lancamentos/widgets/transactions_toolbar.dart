@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../app/theme/app_colors.dart';
-import '../../../app/theme/app_typography.dart';
 import '../../../ui/format/formatters.dart';
+import '../../../ui/month_navigator.dart';
 import '../../../ui/notice_banner.dart';
 
 /// Topo do cartão de lançamentos: navegação por mês, filtros, importar
@@ -53,7 +53,7 @@ class TransactionsToolbar extends StatelessWidget {
             crossAxisAlignment: WrapCrossAlignment.center,
             runSpacing: 10,
             children: [
-              _MonthNavigator(
+              MonthNavigator(
                 month: month,
                 onPrevious: onPreviousMonth,
                 onNext: onNextMonth,
@@ -113,52 +113,6 @@ class TransactionsToolbar extends StatelessWidget {
             ),
         ],
       ),
-    );
-  }
-}
-
-class _MonthNavigator extends StatelessWidget {
-  const _MonthNavigator({
-    required this.month,
-    required this.onPrevious,
-    required this.onNext,
-  });
-
-  final Month month;
-  final VoidCallback onPrevious;
-  final VoidCallback onNext;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      spacing: 4,
-      children: [
-        IconButton(
-          tooltip: 'Mês anterior',
-          icon: const Icon(LucideIcons.chevronLeft),
-          onPressed: onPrevious,
-        ),
-        ConstrainedBox(
-          constraints: const BoxConstraints(minWidth: 180),
-          child: Semantics(
-            header: true,
-            liveRegion: true,
-            child: Text(
-              Formatters.monthTitle(month),
-              textAlign: TextAlign.center,
-              style: AppTypography.sectionTitle().copyWith(
-                color: context.colors.ink,
-              ),
-            ),
-          ),
-        ),
-        IconButton(
-          tooltip: 'Próximo mês',
-          icon: const Icon(LucideIcons.chevronRight),
-          onPressed: onNext,
-        ),
-      ],
     );
   }
 }

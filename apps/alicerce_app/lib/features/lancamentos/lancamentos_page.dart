@@ -8,12 +8,14 @@ import '../../app/theme/app_sizes.dart';
 import '../contas/contas_providers.dart';
 import 'lancamentos_controller.dart';
 import 'lancamentos_providers.dart';
+import 'widgets/expected_transactions_card.dart';
 import 'widgets/month_kpis.dart';
 import 'widgets/transaction_table_layout.dart';
 import 'widgets/transactions_card.dart';
 
-/// Lançamentos: "para onde foi o dinheiro?". Indicadores do mês no topo e,
-/// embaixo, a tabela do mês com filtros, ordem e seleção em massa.
+/// Lançamentos: "para onde foi o dinheiro?". Indicadores do mês no topo,
+/// a tabela do mês com filtros, ordem e seleção em massa e, embaixo, os
+/// previstos do mês que ainda não foram lançados.
 class LancamentosPage extends ConsumerWidget {
   const LancamentosPage({super.key});
 
@@ -60,6 +62,7 @@ class LancamentosPage extends ConsumerWidget {
                     TransactionsCard(
                       layout: TransactionTableLayout.forWidth(contentWidth),
                     ),
+                    const SliverToBoxAdapter(child: ExpectedTransactionsCard()),
                   ],
                 ),
               ),

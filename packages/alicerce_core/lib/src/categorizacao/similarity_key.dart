@@ -22,7 +22,7 @@ final class SimilarityKey {
       return SimilarityKey(field: MatchField.merchant, pattern: merchant);
     }
     final description = normalizeForSearch(transaction.description);
-    if (description.isEmpty || _isGenericDescription(description)) return null;
+    if (description.isEmpty || isGenericDescription(description)) return null;
     return SimilarityKey(field: MatchField.description, pattern: description);
   }
 
@@ -46,8 +46,9 @@ final class SimilarityKey {
   }
 
   /// "PIX enviado", "Transferência": a mesma descrição não quer dizer o mesmo
-  /// destino, então não vira critério de semelhança.
-  static bool _isGenericDescription(String normalizedDescription) =>
+  /// destino, então não vira critério de semelhança nem de recorrência.
+  /// Recebe a descrição já normalizada (`normalizeForSearch`).
+  static bool isGenericDescription(String normalizedDescription) =>
       normalizedDescription.startsWith('pix') ||
       normalizedDescription.startsWith('transfer');
 

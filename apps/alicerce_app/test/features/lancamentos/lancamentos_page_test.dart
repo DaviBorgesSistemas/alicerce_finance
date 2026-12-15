@@ -464,4 +464,95 @@ void main() {
     );
     expect(find.text('Tentar de novo'), findsOneWidget);
   });
+
+  group('previstos', () {
+    final internetOutubro = transaction(
+      'tx-internet-out',
+      cents: -9990,
+      day: 15,
+      month: 10,
+      merchant: 'Vivo Fibra',
+      categoryId: mercado.id,
+    );
+    final internetNovembro = transaction(
+      'tx-internet-nov',
+      cents: -10990,
+      day: 15,
+      month: 11,
+      merchant: 'Vivo Fibra',
+      categoryId: mercado.id,
+    );
+
+    testWidgets('mostra o que se repetiu e ainda não foi lançado no mês', (
+      tester,
+    ) async {
+      await pumpPage(
+        tester,
+        transactions: [internetOutubro, internetNovembro, supermercado],
+      );
+
+      expect(find.text('Previstos para dezembro'), findsOneWidget);
+      expect(
+        find.textContaining('1 recorrência dos meses anteriores'),
+        findsOneWidget,
+      );
+      expect(find.text('Vivo Fibra'), findsNothing);
+
+      await tester.tap(find.text('Mostrar'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Vivo Fibra'), findsOneWidget);
+      expect(find.text('média'), findsOneWidget);
+    });
+
+    testWidgets('"Lançar" abre o lançamento novo preenchido com a média', (
+      tester,
+    ) async {
+      await pumpPage(tester, transactions: [internetOutubro, internetNovembro]);
+      await tester.tap(find.text('Mostrar'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Lançar'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Novo lançamento'), findsWidgets);
+      expect(find.widgetWithText(TextField, '104,90'), findsOneWidget);
+      expect(find.widgetWithText(TextField, '15/12/2026'), findsOneWidget);
+    });
+
+    testWidgets('"Lançar todos" grava os previstos e oferece desfazer', (
+      tester,
+    ) async {
+      final repository = await pumpPage(
+        tester,
+        transactions: [internetOutubro, internetNovembro],
+      );
+      await tester.tap(find.text('Mostrar'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Lançar todos'));
+      await tester.pumpAndSettle();
+
+      final launched = repository.transactions.last;
+      expect(launched.date, DateTime(2026, 12, 15));
+      expect(launched.amount, const Money.fromCents(-10490));
+      expect(find.text('1 previsto lançado.'), findsOneWidget);
+      expect(find.text('Previstos para dezembro'), findsNothing);
+
+      await tester.tap(find.text('Desfazer'));
+      await tester.pumpAndSettle();
+
+      expect(repository.transactions, hasLength(2));
+      expect(find.text('Previstos para dezembro'), findsOneWidget);
+    });
+
+    testWidgets('mês passado não tem previstos', (tester) async {
+      await pumpPage(tester, transactions: [internetOutubro, internetNovembro]);
+
+      await tester.tap(find.byTooltip('Mês anterior'));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Previstos para'), findsNothing);
+    });
+  });
 }

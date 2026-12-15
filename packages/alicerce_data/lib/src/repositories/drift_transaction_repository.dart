@@ -167,6 +167,22 @@ final class DriftTransactionRepository implements TransactionRepository {
     });
   }
 
+  /// O drift aninha as transações de cada [create] nesta, como pontos de
+  /// salvamento: um erro em qualquer rascunho desfaz todos.
+  @override
+  Future<List<String>> createAll(List<TransactionDraft> drafts) async {
+    for (final draft in drafts) {
+      _checkIsValid(draft.problems());
+    }
+    return _database.transaction(() async {
+      final createdIds = <String>[];
+      for (final draft in drafts) {
+        createdIds.addAll(await create(draft));
+      }
+      return createdIds;
+    });
+  }
+
   @override
   Future<void> update(String id, TransactionDraft draft) async {
     _checkIsValid(draft.problems());

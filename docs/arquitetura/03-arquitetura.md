@@ -43,7 +43,8 @@ finance/
 │  │  │  ├─ familia/             # Household, Person
 │  │  │  ├─ categorias/          # CategoryGroup, Category, Subcategory, regras de categorização
 │  │  │  ├─ contas/              # Account, Card, cálculo do mês da fatura
-│  │  │  ├─ lancamentos/         # Transaction, parcelas, recorrências, transferências
+│  │  │  ├─ lancamentos/         # Transaction, parcelas, transferências
+│  │  │  ├─ agenda/              # previstos (recorrências), eventos da agenda, saldo projetado
 │  │  │  ├─ plano/               # BudgetEntry, médias, metas, reserva de emergência
 │  │  │  ├─ futuro/              # Project, simulador de aposentadoria
 │  │  │  ├─ patrimonio/          # Asset, Debt, patrimônio líquido

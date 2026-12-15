@@ -151,6 +151,11 @@ final class FakeTransactionRepository implements TransactionRepository {
   }
 
   @override
+  Future<List<String>> createAll(List<TransactionDraft> drafts) async => [
+    for (final draft in drafts) ...await create(draft),
+  ];
+
+  @override
   Future<void> update(String id, TransactionDraft draft) async {}
 
   @override

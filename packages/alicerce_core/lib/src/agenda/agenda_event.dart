@@ -1,0 +1,88 @@
+import '../contas/card_statement.dart';
+import '../contas/credit_card.dart';
+import '../contas/statement_cycle.dart';
+import '../lancamentos/payment_means.dart';
+import '../shared/money.dart';
+import 'expected_transaction.dart';
+
+/// Algo que acontece num dia da agenda: um vencimento, um fechamento de
+/// fatura ou um lançamento previsto.
+///
+/// Parcelas de financiamento, renovação de seguro e prazo de projeto entram
+/// aqui com as telas da Fase 3.
+sealed class AgendaEvent {
+  const AgendaEvent();
+
+  DateTime get date;
+
+  /// Valor com sinal (saída negativa); `null` = só um aviso, sem dinheiro.
+  Money? get amount;
+
+  /// Se o dinheiro sai ou entra **nas contas**. Uma compra prevista no
+  /// cartão não sai da conta no dia: entra na fatura, que é paga depois.
+  bool get movesAccounts;
+
+  /// Vencimento ou fechamento: aparece também no filtro "Só vencimentos".
+  bool get isDeadline;
+}
+
+/// O dia de pagar uma fatura que ainda tem valor a pagar.
+final class StatementDueEvent extends AgendaEvent {
+  const StatementDueEvent({required this.card, required this.statement});
+
+  final CreditCard card;
+  final CardStatement statement;
+
+  @override
+  DateTime get date => statement.cycle.dueDate;
+
+  @override
+  Money get amount => -statement.remaining;
+
+  @override
+  bool get movesAccounts => true;
+
+  @override
+  bool get isDeadline => true;
+
+  bool get isOverdue => statement.status == StatementStatus.overdue;
+}
+
+/// O dia em que a fatura fecha e para de receber compras.
+final class StatementClosingEvent extends AgendaEvent {
+  const StatementClosingEvent({required this.card, required this.cycle});
+
+  final CreditCard card;
+  final StatementCycle cycle;
+
+  @override
+  DateTime get date => cycle.closingDate;
+
+  @override
+  Money? get amount => null;
+
+  @override
+  bool get movesAccounts => false;
+
+  @override
+  bool get isDeadline => true;
+}
+
+/// Uma recorrência dos meses anteriores que ainda não foi lançada.
+final class ExpectedTransactionEvent extends AgendaEvent {
+  const ExpectedTransactionEvent(this.expected);
+
+  final ExpectedTransaction expected;
+
+  @override
+  DateTime get date => expected.date;
+
+  @override
+  Money get amount => expected.amount;
+
+  @override
+  bool get movesAccounts => expected.means is AccountMeans;
+
+  @override
+  bool get isDeadline => false;
+}

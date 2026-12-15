@@ -23,6 +23,13 @@ abstract final class Formatters {
   static final _monthName = DateFormat('MMMM', 'pt_BR');
   static final _shortDate = DateFormat('dd/MM/yyyy', 'pt_BR');
   static final _dayAndMonth = DateFormat("d MMM", 'pt_BR');
+  static final _weekdayAndDay = DateFormat("EEEE, d 'de' MMMM", 'pt_BR');
+  static final _shortWeekdayAndDate = DateFormat('EEE dd/MM', 'pt_BR');
+  static final _monthAbbreviation = DateFormat('MMM', 'pt_BR');
+  static final _plainRoundedAmount = NumberFormat.decimalPatternDigits(
+    locale: 'pt_BR',
+    decimalDigits: 0,
+  );
 
   /// `R$ 1.234,56` e `-R$ 45,90`.
   static String money(Money value) =>
@@ -31,6 +38,11 @@ abstract final class Formatters {
   /// `R$ 1.235`, arredondado ao real, para rótulos de gráfico.
   static String moneyRounded(Money value) =>
       _roundedCurrency.format(value.cents / 100).replaceAll('\u00A0', ' ');
+
+  /// `1.235`, sem símbolo nem sinal, arredondado ao real: para os dias do
+  /// calendário, onde não cabe mais.
+  static String amountRounded(Money value) =>
+      _plainRoundedAmount.format(value.cents.abs() / 100);
 
   /// `1.234,56`, sem símbolo, para campos de digitação.
   static String amount(Money value) => _plainAmount.format(value.cents / 100);
@@ -95,4 +107,18 @@ abstract final class Formatters {
   /// `13 dez`.
   static String dayAndMonth(DateTime date) =>
       _dayAndMonth.format(date).replaceAll('.', '');
+
+  /// `Segunda-feira, 14 de dezembro`.
+  static String weekdayAndDay(DateTime date) {
+    final text = _weekdayAndDay.format(date);
+    return '${text[0].toUpperCase()}${text.substring(1)}';
+  }
+
+  /// `seg 15/12`, para cabeçalhos de listas por dia.
+  static String shortWeekdayAndDate(DateTime date) =>
+      _shortWeekdayAndDate.format(date).replaceAll('.', '');
+
+  /// `dez`, o mês abreviado sem ponto.
+  static String monthAbbreviation(DateTime date) =>
+      _monthAbbreviation.format(date).replaceAll('.', '');
 }

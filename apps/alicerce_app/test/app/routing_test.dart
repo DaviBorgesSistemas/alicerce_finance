@@ -1,5 +1,6 @@
 import 'package:alicerce_app/app/alicerce_app.dart';
 import 'package:alicerce_app/app/session/session.dart';
+import 'package:alicerce_app/features/agenda/agenda_providers.dart';
 import 'package:alicerce_app/features/categorias/categories_provider.dart';
 import 'package:alicerce_app/features/inicio/inicio_providers.dart';
 import 'package:alicerce_app/features/lancamentos/lancamentos_providers.dart';
@@ -43,6 +44,7 @@ final _emptyHomeOverrides = [
   paymentMeansOptionsProvider.overrideWithValue(const AsyncData([])),
   recentTransactionsProvider.overrideWith((_) => Stream.value(const [])),
   categoriesProvider.overrideWith((_) => Stream.value(const [])),
+  upcomingEventsProvider.overrideWith((_, _) => const AsyncData([])),
 ];
 
 void main() {

@@ -80,6 +80,8 @@ void main() {
     WidgetTester tester, {
     required FakeBudgetRepository budgets,
     List<Transaction> transactions = const [],
+    List<CreditCard> cards = const [],
+    List<StatementTotals> statementTotals = const [],
   }) async {
     tester.view.physicalSize = const Size(1440, 1200);
     tester.view.devicePixelRatio = 1;
@@ -115,7 +117,10 @@ void main() {
           FakeAccountRepository([nubank]),
         ),
         creditCardRepositoryProvider.overrideWithValue(
-          FakeCreditCardRepository(),
+          FakeCreditCardRepository(cards),
+        ),
+        cardStatementRepositoryProvider.overrideWithValue(
+          FakeCardStatementRepository(totals: statementTotals),
         ),
         clockProvider.overrideWithValue(() => DateTime(2026, 12, 14)),
       ],
@@ -257,5 +262,60 @@ void main() {
     expect(find.text('Supermercado Rede Top'), findsOneWidget);
     expect(find.text('Salário Ana'), findsOneWidget);
     expect(find.text(r'R$ 460 / R$ 1.200'), findsOneWidget);
+  });
+
+  group('próximos vencimentos', () {
+    final platinum = CreditCard(
+      id: 'cartao-platinum',
+      name: 'Nubank Platinum',
+      lastFourDigits: '7772',
+      limit: const Money.fromCents(1000000),
+      billingDays: BillingDays(closingDay: 5, dueDay: 15),
+      colorHex: '#820ad1',
+    );
+
+    testWidgets('sem compromissos, diz que nada vence', (tester) async {
+      await pumpPage(tester, budgets: healthyPlan);
+
+      expect(find.text('Nada vence nos próximos 15 dias.'), findsOneWidget);
+    });
+
+    testWidgets('mostra a fatura a pagar e quando vence', (tester) async {
+      await pumpPage(
+        tester,
+        budgets: healthyPlan,
+        cards: [platinum],
+        statementTotals: [
+          StatementTotals(
+            cardId: platinum.id,
+            month: Month(2026, 12),
+            charged: const Money.fromCents(80000),
+            paid: Money.zero,
+          ),
+        ],
+      );
+
+      expect(find.text('Fatura Nubank Platinum •••• 7772'), findsOneWidget);
+      expect(find.text('amanhã · fatura fechada'), findsOneWidget);
+      expect(find.text('DEZ'), findsOneWidget);
+    });
+
+    testWidgets('fatura vencida aparece como atrasada', (tester) async {
+      await pumpPage(
+        tester,
+        budgets: healthyPlan,
+        cards: [platinum],
+        statementTotals: [
+          StatementTotals(
+            cardId: platinum.id,
+            month: Month(2026, 11),
+            charged: const Money.fromCents(60000),
+            paid: Money.zero,
+          ),
+        ],
+      );
+
+      expect(find.text('há 29 dias · atrasada'), findsOneWidget);
+    });
   });
 }

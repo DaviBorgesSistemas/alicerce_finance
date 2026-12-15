@@ -374,6 +374,40 @@ void main() {
     expect(await listed(), isEmpty);
   });
 
+  group('createAll', () {
+    test('lança vários de uma vez e devolve todos os ids', () async {
+      final ids = await transactions.createAll([
+        purchase(merchant: 'Vivo Fibra', date: DateTime(2026, 12, 12)),
+        purchase(merchant: 'Escola', cents: 150000),
+      ]);
+
+      expect(ids, hasLength(2));
+      expect(
+        (await listed()).map((transaction) => transaction.id),
+        unorderedEquals(ids),
+      );
+    });
+
+    test('um rascunho com problema impede todos', () async {
+      await expectLater(
+        transactions.createAll([purchase(), purchase(cents: 0)]),
+        throwsArgumentError,
+      );
+      expect(await listed(), isEmpty);
+    });
+
+    test('um erro no meio desfaz os já gravados', () async {
+      await expectLater(
+        transactions.createAll([
+          purchase(),
+          purchase(means: const AccountMeans('conta-de-outra-familia')),
+        ]),
+        throwsStateError,
+      );
+      expect(await listed(), isEmpty);
+    });
+  });
+
   group('watchRecent', () {
     test('traz os mais recentes de qualquer mês, até o limite', () async {
       await transactions.create(

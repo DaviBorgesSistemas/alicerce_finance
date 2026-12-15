@@ -14,6 +14,7 @@ final class LancamentosView {
     this.sort = const TransactionSort(),
     this.selectedIds = const {},
     this.isFilterBarOpen = false,
+    this.isShowingExpected = false,
   });
 
   final Month month;
@@ -22,18 +23,23 @@ final class LancamentosView {
   final Set<String> selectedIds;
   final bool isFilterBarOpen;
 
+  /// A lista dos previstos do mês aberta (senão, só o resumo).
+  final bool isShowingExpected;
+
   LancamentosView copyWith({
     Month? month,
     TransactionFilter? filter,
     TransactionSort? sort,
     Set<String>? selectedIds,
     bool? isFilterBarOpen,
+    bool? isShowingExpected,
   }) => LancamentosView(
     month: month ?? this.month,
     filter: filter ?? this.filter,
     sort: sort ?? this.sort,
     selectedIds: selectedIds ?? this.selectedIds,
     isFilterBarOpen: isFilterBarOpen ?? this.isFilterBarOpen,
+    isShowingExpected: isShowingExpected ?? this.isShowingExpected,
   );
 }
 
@@ -60,6 +66,9 @@ class LancamentosController extends Notifier<LancamentosView> {
 
   void toggleFilterBar() =>
       state = state.copyWith(isFilterBarOpen: !state.isFilterBarOpen);
+
+  void toggleExpected() =>
+      state = state.copyWith(isShowingExpected: !state.isShowingExpected);
 
   void updateFilter(TransactionFilter filter) =>
       state = state.copyWith(filter: filter);

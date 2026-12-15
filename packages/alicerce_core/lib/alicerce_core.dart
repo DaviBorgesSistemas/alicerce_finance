@@ -2,6 +2,11 @@
 /// casos de uso. Não depende de Flutter, banco nem arquivos.
 library;
 
+export 'src/agenda/agenda.dart';
+export 'src/agenda/agenda_event.dart';
+export 'src/agenda/cash_outlook.dart';
+export 'src/agenda/expected_transaction.dart';
+export 'src/agenda/recurring_forecast.dart';
 export 'src/backup/backup_document.dart';
 export 'src/backup/backup_failure.dart';
 export 'src/backup/backup_repository.dart';

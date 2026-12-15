@@ -27,6 +27,11 @@ abstract interface class TransactionRepository {
   /// parcelada. No cartão, o mês da fatura é calculado pela data.
   Future<List<String>> create(TransactionDraft draft);
 
+  /// Lança vários de uma vez, numa transação só: se um rascunho tiver
+  /// problema, nenhum é gravado. Devolve todos os ids criados, para o
+  /// "Desfazer". Usada no "Lançar todos" dos previstos.
+  Future<List<String>> createAll(List<TransactionDraft> drafts);
+
   /// Grava as alterações de um lançamento (uma parcela é alterada sozinha).
   /// No cartão, o mês da fatura é recalculado se a data ou o cartão
   /// mudarem. Transferências mudam por [updateTransfer].

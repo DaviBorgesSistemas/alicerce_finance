@@ -1,0 +1,137 @@
+import '../contas/card_statement.dart';
+import '../contas/credit_card.dart';
+import '../shared/month.dart';
+import '../shared/stored_date.dart';
+import 'agenda_event.dart';
+import 'expected_transaction.dart';
+
+/// Os compromissos da família por data: vencimentos e fechamentos das
+/// faturas dos cartões e os lançamentos previstos.
+///
+/// ```dart
+/// final agenda = Agenda(
+///   cards: cards,
+///   statementTotals: totals,
+///   expected: [...forecastDecember, ...forecastJanuary],
+///   today: DateTime(2026, 12, 14),
+/// );
+/// final nextDays = agenda.upcoming(days: 30);
+/// ```
+final class Agenda {
+  Agenda({
+    required this.cards,
+    required this.statementTotals,
+    required this.expected,
+    required DateTime today,
+  }) : today = dateOnly(today);
+
+  final List<CreditCard> cards;
+  final List<StatementTotals> statementTotals;
+
+  /// Previstos de todos os meses que a agenda pode mostrar.
+  final List<ExpectedTransaction> expected;
+  final DateTime today;
+
+  /// Os eventos de [from] a [to] (inclusive), por data e, no mesmo dia, as
+  /// maiores saídas primeiro. Previstos com data antes de hoje ficam de
+  /// fora: já deveriam ter acontecido e só aparecem em Lançamentos.
+  List<AgendaEvent> eventsBetween(DateTime from, DateTime to) {
+    final first = dateOnly(from);
+    final last = dateOnly(to);
+    bool isInRange(DateTime date) =>
+        !date.isBefore(first) && !date.isAfter(last);
+
+    final events = <AgendaEvent>[
+      ..._statementEvents(first, last).where((event) => isInRange(event.date)),
+      for (final transaction in expected)
+        if (isInRange(transaction.date) && !transaction.date.isBefore(today))
+          ExpectedTransactionEvent(transaction),
+    ];
+    return events..sort(_byDateThenAmount);
+  }
+
+  /// Faturas que venceram e ainda têm valor a pagar, da mais antiga para a
+  /// mais nova.
+  List<StatementDueEvent> overdueStatements() {
+    final cardsById = {for (final card in cards) card.id: card};
+    final overdue = <StatementDueEvent>[];
+    for (final totals in statementTotals) {
+      final card = cardsById[totals.cardId];
+      if (card == null) continue;
+      final event = _dueEvent(card, totals);
+      if (event.isOverdue) overdue.add(event);
+    }
+    return overdue..sort(_byDateThenAmount);
+  }
+
+  /// As faturas atrasadas e tudo o que acontece de hoje até [days] dias
+  /// depois.
+  List<AgendaEvent> upcoming({required int days}) => [
+    ...overdueStatements(),
+    ...eventsBetween(
+      today,
+      DateTime(today.year, today.month, today.day + days),
+    ),
+  ];
+
+  /// O que ainda falta acontecer em [month]: de hoje (ou do primeiro dia,
+  /// num mês futuro) até o fim dele; no mês atual, também as faturas
+  /// atrasadas. Mês passado não tem nada pela frente.
+  List<AgendaEvent> remainingIn(Month month) {
+    final currentMonth = Month.of(today);
+    if (month.isBefore(currentMonth)) return const [];
+    if (month.isAfter(currentMonth)) {
+      return eventsBetween(month.firstDay, month.lastDay);
+    }
+    return [...overdueStatements(), ...eventsBetween(today, month.lastDay)];
+  }
+
+  /// Tudo o que acontece de hoje até o fim de [month], com as faturas
+  /// atrasadas: o que muda o saldo das contas até lá.
+  List<AgendaEvent> untilEndOf(Month month) {
+    if (month.isBefore(Month.of(today))) return const [];
+    return [...overdueStatements(), ...eventsBetween(today, month.lastDay)];
+  }
+
+  /// Vencimentos com valor a pagar e fechamentos das faturas que podem cair
+  /// entre [first] e [last]. A fatura de um mês fecha nele ou no anterior,
+  /// então basta olhar do mês de [first] ao seguinte ao de [last].
+  Iterable<AgendaEvent> _statementEvents(DateTime first, DateTime last) sync* {
+    final totalsByKey = {
+      for (final totals in statementTotals)
+        (totals.cardId, totals.month): totals,
+    };
+    for (final card in cards) {
+      final lastMonth = Month.of(last).next;
+      for (
+        var month = Month.of(first);
+        !month.isAfter(lastMonth);
+        month = month.next
+      ) {
+        final cycle = card.billingDays.cycleOf(month);
+        yield StatementClosingEvent(card: card, cycle: cycle);
+        final totals = totalsByKey[(card.id, month)];
+        if (totals == null) continue;
+        final due = _dueEvent(card, totals);
+        if (due.statement.remaining.isPositive) yield due;
+      }
+    }
+  }
+
+  StatementDueEvent _dueEvent(CreditCard card, StatementTotals totals) =>
+      StatementDueEvent(
+        card: card,
+        statement: CardStatement(
+          cycle: card.billingDays.cycleOf(totals.month),
+          charged: totals.charged,
+          paid: totals.paid,
+          today: today,
+        ),
+      );
+
+  static int _byDateThenAmount(AgendaEvent a, AgendaEvent b) {
+    final byDate = a.date.compareTo(b.date);
+    if (byDate != 0) return byDate;
+    return (a.amount?.cents ?? 0).compareTo(b.amount?.cents ?? 0);
+  }
+}
