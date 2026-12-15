@@ -49,6 +49,12 @@ abstract final class Formatters {
   /// `dezembro`, sem o ano.
   static String monthName(Month month) => _monthName.format(month.firstDay);
 
+  /// `setembro a novembro de 2026`; atravessando o ano,
+  /// `novembro de 2026 a janeiro de 2027`.
+  static String monthRange(Month from, Month to) => from.year == to.year
+      ? '${monthName(from)} a ${month(to)}'
+      : '${month(from)} a ${month(to)}';
+
   /// Quantidade com o substantivo concordando: `1 lançamento`,
   /// `3 lançamentos`.
   static String count(int count, String singular, String plural) =>

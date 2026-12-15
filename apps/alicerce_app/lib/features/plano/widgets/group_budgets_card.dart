@@ -13,6 +13,7 @@ import '../../../ui/skeleton_lines.dart';
 import '../../categorias/categories_provider.dart';
 import '../plano_providers.dart';
 import 'group_budget_editor.dart';
+import 'recalculate_averages_button.dart';
 
 /// "Médias por classificação" (PLA-06): média e meta somadas de cada
 /// classificação do plano de hoje, com "Editar" para preencher as
@@ -25,6 +26,10 @@ class GroupBudgetsCard extends ConsumerWidget {
     final plan = ref.watch(currentPlanProvider);
     return AppCard(
       title: 'Médias por classificação',
+      trailing: switch (plan) {
+        AsyncData(:final value) => RecalculateAveragesButton(plan: value),
+        _ => null,
+      },
       child: switch (plan) {
         AsyncError() => LoadError(
           message: 'Não foi possível carregar o plano.',

@@ -82,6 +82,7 @@ Proibido aqui: Flutter, drift e `dart:io`.
 | `plan_summary.dart` | KPIs do plano (renda e gastos médios, saldo) e a soma por classificação |
 | `category_goal.dart` | As linhas de metas do período: gasto, quanto resta ou passou, média riscada, ordenação |
 | `plan_period.dart` | Mensal ou anual: meses do período e conversão de valores |
+| `average_recalculation.dart` | `AverageRecalculation`: médias novas pelo gasto dos 3 meses fechados, sem mexer nas metas (PLA-03) |
 | `amount_expression.dart` | Calcula a conta digitada (`20*21`) em centavos |
 | `budget_repository.dart` | Interface: versões, gasto por categoria (somado no banco) e gravação |
 
@@ -183,7 +184,7 @@ lib/
 | `lancamentos/` | **Lançamentos**: tabela por mês, filtros, painel de cadastro, transferência, parcelas, ações em massa, "aplicar aos semelhantes" | pronta |
 | `lancamentos/importacao/` | "Importar extrato": escolher arquivo, prévia, resultado | pronta |
 | `contas/` | **Contas e cartões**: cadastro, saldo, fatura, pagar fatura | pronta |
-| `plano/` | **Plano**: KPIs, médias por classificação (edição em lote, mensal ou anual), metas do mês ou do ano | pronta (gráfico, recalcular médias, economia e reserva vêm nos próximos itens) |
+| `plano/` | **Plano**: KPIs, médias por classificação (edição em lote, mensal ou anual), metas do mês ou do ano, recalcular médias pelos últimos 3 meses | pronta (gráfico, economia e reserva vêm nos próximos itens) |
 | `backup/` | Menu da família: exportar e importar backup, exportar CSV, importar do protótipo | pronta |
 | `busca/` | Busca global (Ctrl+K), atalhos e ajuda de atalhos | pronta |
 | `categorias/` | Só o provedor de categorias (a tela de gestão é da Fase 4) | parcial |
@@ -196,7 +197,7 @@ lib/
 |---|---|---|
 | Início | Provisória | 2 |
 | **Lançamentos** | **Pronta** | 1 |
-| **Plano** | **Médias e metas prontas**; gráfico, recalcular, economia e reserva a fazer | 2 |
+| **Plano** | **Médias, metas e recálculo prontos**; gráfico, economia e reserva a fazer | 2 |
 | Futuro, Patrimônio, Investimentos, Proteção | Provisórias | 3 |
 | **Contas e cartões** | **Pronta** | 1 |
 | Agenda, Relatórios | Provisórias | 2 |

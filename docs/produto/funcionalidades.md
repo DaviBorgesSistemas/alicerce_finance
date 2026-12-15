@@ -107,7 +107,7 @@ Os IDs (`LAN-01`, `PLA-03`…) servem para citar o item no roadmap e nas tarefas
 |---|---|---|---|---|
 | PLA-01 | Indicadores | Renda média, gastos médios, saldo do plano | P, R | Protótipo |
 | PLA-02 | Gráfico renda × gastos | Barra de renda ao lado de uma barra de gastos empilhada por classificação, com legenda. Alterna entre "Atual" (médias) e "Com metas" | P, R | Protótipo |
-| PLA-03 | Recalcular médias | Usa os 3 meses fechados anteriores. Não altera as metas e ignora a neutra | P, R | Protótipo |
+| PLA-03 | Recalcular médias | Usa os 3 meses fechados anteriores. Não altera as metas e ignora a neutra | P, R | Feito na Fase 2: com "Desfazer" no lugar da confirmação |
 | PLA-04 | Aviso de saldo | "Vocês gastam R$ X (Y%) a mais do que ganham" ou "O plano sobra R$ X por mês" | P, R | Protótipo |
 | PLA-05 | Reserva de emergência ideal | Meses (padrão 6) × custo essencial (obrigatórias + financiamentos + dívidas + dízimo). O número de meses é editável | P, R | Protótipo |
 | PLA-06 | Médias por classificação | Lista com média e meta somadas, e botão Editar por classificação | P | Protótipo |

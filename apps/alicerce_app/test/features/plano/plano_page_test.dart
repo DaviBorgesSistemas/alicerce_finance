@@ -229,6 +229,78 @@ void main() {
     expect(drafts[casa.id], BudgetValues.zero);
   });
 
+  testWidgets('recalcular usa os 3 meses fechados e não mexe nas metas', (
+    tester,
+  ) async {
+    final budgets = FakeBudgetRepository(
+      entries: [entry(mercado, 150000, 120000)],
+      spending: {
+        mercado.id: const Money.fromCents(459000),
+        salario.id: const Money.fromCents(-2400000),
+        fatura.id: const Money.fromCents(960000),
+      },
+    );
+    await pumpPage(tester, budgets: budgets);
+
+    await tester.tap(find.text('Recalcular médias'));
+    await tester.pumpAndSettle();
+
+    expect(
+      budgets.requestedSpending,
+      contains((from: Month(2026, 9), to: Month(2026, 11))),
+    );
+    final save = budgets.saved.single;
+    expect(save.month, december);
+    final drafts = {
+      for (final draft in save.drafts) draft.categoryId: draft.values,
+    };
+    expect(drafts.keys, unorderedEquals([mercado.id, salario.id]));
+    expect(drafts[mercado.id]!.average, const Money.fromCents(153000));
+    expect(drafts[mercado.id]!.goal, const Money.fromCents(120000));
+    expect(drafts[salario.id]!.average, const Money.fromCents(800000));
+    expect(
+      find.text('2 médias recalculadas com setembro a novembro de 2026.'),
+      findsOneWidget,
+    );
+    expect(find.text('Média R\$ 1.530,00 · Meta R\$ 1.200,00'), findsOneWidget);
+  });
+
+  testWidgets('desfazer o recálculo volta as médias de antes', (tester) async {
+    final budgets = FakeBudgetRepository(
+      entries: [entry(mercado, 150000, 120000)],
+      spending: {mercado.id: const Money.fromCents(459000)},
+    );
+    await pumpPage(tester, budgets: budgets);
+
+    await tester.tap(find.text('Recalcular médias'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Desfazer'));
+    await tester.pumpAndSettle();
+
+    final undo = budgets.saved.last;
+    expect(undo.month, december);
+    expect(undo.drafts.single.values.average, const Money.fromCents(150000));
+    expect(find.text('Média R\$ 1.500,00 · Meta R\$ 1.200,00'), findsOneWidget);
+  });
+
+  testWidgets('sem lançamentos nos 3 meses, avisa e não grava', (tester) async {
+    final budgets = FakeBudgetRepository(
+      entries: [entry(mercado, 150000, 120000)],
+    );
+    await pumpPage(tester, budgets: budgets);
+
+    await tester.tap(find.text('Recalcular médias'));
+    await tester.pumpAndSettle();
+
+    expect(budgets.saved, isEmpty);
+    expect(
+      find.text(
+        'Não há lançamentos de setembro a novembro de 2026 para calcular.',
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('se o plano não carrega, diz o que houve e oferece tentar', (
     tester,
   ) async {

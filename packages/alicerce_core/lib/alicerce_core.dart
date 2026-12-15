@@ -42,6 +42,7 @@ export 'src/lancamentos/transaction_repository.dart';
 export 'src/lancamentos/transaction_sort.dart';
 export 'src/lancamentos/transfer_draft.dart';
 export 'src/plano/amount_expression.dart';
+export 'src/plano/average_recalculation.dart';
 export 'src/plano/budget_entry.dart';
 export 'src/plano/budget_history.dart';
 export 'src/plano/budget_repository.dart';
