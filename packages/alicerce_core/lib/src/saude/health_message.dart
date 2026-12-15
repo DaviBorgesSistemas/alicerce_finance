@@ -1,3 +1,5 @@
+import '../shared/money.dart';
+
 /// Uma mensagem de um pilar da saúde financeira (SAU-05). Traz só os dados;
 /// a tela escreve a frase e oferece a ação que resolve.
 sealed class HealthMessage {
@@ -49,4 +51,41 @@ final class UncategorizedTransactions extends HealthMessage {
 
   @override
   HealthMessageLevel get level => HealthMessageLevel.warning;
+}
+
+/// A família não tem saldo devedor registrado.
+final class NoDebts extends HealthMessage {
+  const NoDebts();
+
+  @override
+  HealthMessageLevel get level => HealthMessageLevel.good;
+}
+
+/// As dívidas somam [debtsTotal], que é [shareOfAssets] dos ativos (0,3 =
+/// 30%).
+final class DebtsOverAssets extends HealthMessage {
+  const DebtsOverAssets({
+    required this.debtsTotal,
+    required this.shareOfAssets,
+  });
+
+  final Money debtsTotal;
+  final double shareOfAssets;
+
+  @override
+  HealthMessageLevel get level => HealthMessageLevel.warning;
+}
+
+/// [share] dos ativos está investido, isto é, gerando renda (0,6 = 60%).
+final class IncomeGeneratingAssets extends HealthMessage {
+  const IncomeGeneratingAssets(this.share);
+
+  /// Acima disto, a parte investida é considerada boa.
+  static const goodShare = 0.6;
+
+  final double share;
+
+  @override
+  HealthMessageLevel get level =>
+      share > goodShare ? HealthMessageLevel.good : HealthMessageLevel.warning;
 }

@@ -109,6 +109,35 @@ final investmentRepositoryProvider = Provider<InvestmentRepository>((ref) {
   );
 });
 
+final possessionRepositoryProvider = Provider<PossessionRepository>((ref) {
+  final session = _unlockedSession(ref);
+  return DriftPossessionRepository(
+    database: session.connection.database,
+    writer: session.connection.writer,
+    householdId: session.household.id,
+  );
+});
+
+final debtRepositoryProvider = Provider<DebtRepository>((ref) {
+  final session = _unlockedSession(ref);
+  return DriftDebtRepository(
+    database: session.connection.database,
+    writer: session.connection.writer,
+    householdId: session.household.id,
+  );
+});
+
+final netWorthSnapshotRepositoryProvider = Provider<NetWorthSnapshotRepository>(
+  (ref) {
+    final session = _unlockedSession(ref);
+    return DriftNetWorthSnapshotRepository(
+      database: session.connection.database,
+      writer: session.connection.writer,
+      householdId: session.household.id,
+    );
+  },
+);
+
 final reportRepositoryProvider = Provider<ReportRepository>((ref) {
   final session = _unlockedSession(ref);
   return DriftReportRepository(

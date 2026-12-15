@@ -10,6 +10,12 @@ enum HealthAction {
   /// Abre a tela Plano.
   openPlan('Ajustar plano'),
 
+  /// Abre a tela Patrimônio, para ver as dívidas.
+  viewDebts('Ver dívidas'),
+
+  /// Abre a tela Patrimônio, para cadastrar contas, investimentos e bens.
+  registerAssets('Cadastrar bens'),
+
   /// Abre Lançamentos no mês de hoje, só com os sem categoria.
   categorize('Categorizar');
 
@@ -40,8 +46,8 @@ extension HealthPillarTexts on HealthPillar {
     HealthPillar.monthControl =>
       'Compara os gastos do plano com a renda e o peso das dívidas.',
     HealthPillar.wealthSolidity =>
-      'Vai comparar dívidas e bens e mostrar quanto do patrimônio gera '
-          'renda. Chega na Fase 3, com a tela Patrimônio.',
+      'Compara as dívidas com o que a família tem e mostra quanto do '
+          'patrimônio gera renda.',
     HealthPillar.independence =>
       'Vai comparar o patrimônio projetado com o necessário para a '
           'aposentadoria. Chega na Fase 3, com o simulador do Futuro.',
@@ -106,6 +112,23 @@ final class HealthMessageText {
           ? ' deste mês está sem categoria e fica fora das metas.'
           : ' deste mês estão sem categoria e ficam fora das metas.',
       action: HealthAction.categorize,
+    ),
+    NoDebts() => const HealthMessageText(
+      before: '',
+      highlight: 'Vocês não têm saldo devedor',
+      after: ' registrado no patrimônio.',
+    ),
+    DebtsOverAssets(:final debtsTotal, :final shareOfAssets) =>
+      HealthMessageText(
+        before: 'O saldo devedor é de ',
+        highlight: Formatters.money(debtsTotal),
+        after: ' (${Formatters.percent(shareOfAssets)} dos ativos).',
+        action: HealthAction.viewDebts,
+      ),
+    IncomeGeneratingAssets(:final share) => HealthMessageText(
+      before: '',
+      highlight: Formatters.percent(share),
+      after: ' dos ativos estão gerando renda.',
     ),
   };
 

@@ -2,7 +2,7 @@
 
 **SQLite** num arquivo local, acessado pelo **drift** e criptografado com **SQLCipher** ([ADR 0002](../adr/0002-sqlite-local-com-drift.md), [ADR 0005](../adr/0005-banco-criptografado-e-senha.md)).
 
-- Especificação das tabelas: [`../banco/schema.sql`](../banco/schema.sql), validada no SQLite 3.49 (26 tabelas).
+- Especificação das tabelas: [`../banco/schema.sql`](../banco/schema.sql), validada no SQLite 3.49 (27 tabelas).
 - Categorias padrão: [`../banco/categorias-padrao.json`](../banco/categorias-padrao.json) (10 classificações, 56 categorias, as mesmas do protótipo).
 - **Do documento para o código:** `packages/alicerce_data/tool/reference_files.dart` gera `lib/src/db/schema.drift` (lido pelo drift) e a constante das categorias a partir desses dois arquivos. Um teste falha se as cópias ficarem desatualizadas, e outro compara a estrutura do banco criado pelo drift com a do `schema.sql`. Fluxo para mudar o esquema: editar o `schema.sql`, rodar `dart run tool/reference_files.dart`, depois `dart run build_runner build`, e escrever a migração.
 - **Gravações** nas tabelas sincronizáveis passam só pelo `SyncedWriter` (`lib/src/sync/synced_writer.dart`), que preenche `created_at`/`updated_at` pelo relógio lógico e registra a linha na `sync_outbox`, na mesma transação.
@@ -57,6 +57,7 @@ erDiagram
     investments ||--o{ investment_balances : "histórico"
     households ||--o{ assets : "bens"
     households ||--o{ debts : "dívidas"
+    households ||--o{ net_worth_snapshots : "fotografia mensal"
     people ||--o| protection_needs : "necessidade"
     people |o--o{ insurance_policies : "segurado"
 ```
@@ -71,7 +72,7 @@ Toda tabela também se liga a `households` por `household_id` (omitido no diagra
 | Lançamentos | `transactions`, `tags`, `transaction_tags`, `recurring_rules`, `import_batches` | Exatamente um meio: `account_id` **ou** `card_id`. Parcelas compartilham `series_id`. Os dois lados de uma transferência compartilham `transfer_id`. `recurring_rules` está reservada para um cadastro explícito de recorrências; por ora os previstos são **detectados** pelos meses anteriores, sem gravar nada (decidido em 14/12/2026), e a tabela não é usada. O pagamento de fatura também: saída na conta e crédito no cartão (com `statement_month`), os dois na categoria neutra `fatura`; o total da fatura é a soma, por `(card_id, statement_month)`, das compras sem `transfer_id`, e o pago é a soma dos créditos com `transfer_id`. |
 | Plano | `budget_entries` | Versionado por mês: mudar a meta em março não altera janeiro. A edição grava sempre a versão do mês atual ([ADR 0012](../adr/0012-plano-versionado-e-metas.md)). |
 | Futuro | `projects`, `retirement_plans` | |
-| Patrimônio e investimentos | `investments`, `investment_balances`, `assets`, `debts` | `investments.goal` alimenta a reserva e os objetivos. |
+| Patrimônio e investimentos | `investments`, `investment_balances`, `assets`, `debts`, `net_worth_snapshots` | `investments.goal` alimenta a reserva e os objetivos. `debts.due_day` é o dia da parcela (entra na Agenda). `net_worth_snapshots` guarda, por mês, o total dos ativos e das dívidas na **última gravação do mês** (o app a atualiza sempre que o patrimônio muda); só ela alimenta o gráfico de evolução do patrimônio líquido, que mostra apenas meses registrados, sem estimativa. O patrimônio de hoje não é gravado: é calculado (investimentos + saldo informado nas contas + bens − dívidas). |
 | Proteção | `protection_needs`, `insurance_policies` | |
 | Local | `settings`, `audit_log` | Não sincronizadas |
 | Sincronização | `sync_outbox`, `sync_peers` | Locais. Fila do que este computador gravou e ainda não enviou; último lote lido de cada outro computador ([Arquitetura 3.7](03-arquitetura.md#37-sincronização-entre-computadores-sem-servidor)) |
@@ -137,7 +138,7 @@ Regras mais complexas ficam em `alicerce_core`, com testes.
 ## 4.7 Migrações
 - O drift numera as versões do esquema (`schemaVersion`) e roda as migrações ao abrir o banco.
 - Cada migração tem teste (`packages/alicerce_data/test/db/migration_test.dart`): cria o banco da versão anterior a partir da sua "fotografia" e confere que, migrado, ele fica com a mesma estrutura de um banco novo e mantém as linhas. As fotografias são o `schema.sql` de cada versão publicada, guardado em `test/db/schema_snapshots/schema_v<N>.sql`; o `schema dump` do `drift_dev` 2.34.0 não funciona com o drift 2.34.4.
-- Versão atual: **2** (colunas `transactions.payment_method` e `transactions.person_id`, [ADR 0010](../adr/0010-modelo-de-lancamentos.md)). Colunas novas entram no fim da tabela, para o banco migrado ficar igual ao criado do zero.
+- Versão atual: **3**. A 2 trouxe as colunas `transactions.payment_method` e `transactions.person_id` ([ADR 0010](../adr/0010-modelo-de-lancamentos.md)); a 3, a coluna `debts.due_day` e a tabela `net_worth_snapshots` (Fase 3, tela Patrimônio). Colunas novas entram no fim da tabela, para o banco migrado ficar igual ao criado do zero.
 - Antes de migrar, o app faz uma cópia do arquivo (`alicerce.db.bak-v<N>`, onde `N` é a versão de origem), em `openEncryptedDatabase`.
 
 ## 4.8 Primeira execução e importações

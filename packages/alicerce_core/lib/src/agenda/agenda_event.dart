@@ -2,14 +2,15 @@ import '../contas/card_statement.dart';
 import '../contas/credit_card.dart';
 import '../contas/statement_cycle.dart';
 import '../lancamentos/payment_means.dart';
+import '../patrimonio/debt.dart';
 import '../shared/money.dart';
 import 'expected_transaction.dart';
 
 /// Algo que acontece num dia da agenda: um vencimento, um fechamento de
-/// fatura ou um lançamento previsto.
+/// fatura, a parcela de uma dívida ou um lançamento previsto.
 ///
-/// Parcelas de financiamento, renovação de seguro e prazo de projeto entram
-/// aqui com as telas da Fase 3.
+/// Renovação de seguro e prazo de projeto entram aqui com as telas da
+/// Fase 3 que faltam.
 sealed class AgendaEvent {
   const AgendaEvent();
 
@@ -63,6 +64,25 @@ final class StatementClosingEvent extends AgendaEvent {
 
   @override
   bool get movesAccounts => false;
+
+  @override
+  bool get isDeadline => true;
+}
+
+/// O dia da parcela de um financiamento ou de uma dívida.
+final class DebtInstallmentEvent extends AgendaEvent {
+  const DebtInstallmentEvent({required this.debt, required this.date});
+
+  final Debt debt;
+
+  @override
+  final DateTime date;
+
+  @override
+  Money get amount => -debt.installment;
+
+  @override
+  bool get movesAccounts => true;
 
   @override
   bool get isDeadline => true;

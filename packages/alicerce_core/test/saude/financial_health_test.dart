@@ -19,12 +19,44 @@ void main() {
   );
   final categories = [salario, mercado, emprestimo, tesouro, fatura];
 
+  NetWorth netWorthOf({
+    int investmentsCents = 0,
+    int accountsCents = 0,
+    int possessionsCents = 0,
+    int debtsCents = 0,
+  }) => NetWorth(
+    investments: Money.fromCents(investmentsCents),
+    accountsBalance: Money.fromCents(accountsCents),
+    possessions: [
+      if (possessionsCents > 0)
+        Possession(
+          id: 'apto',
+          type: PossessionType.realEstate,
+          name: 'Apartamento',
+          value: Money.fromCents(possessionsCents),
+        ),
+    ],
+    debts: [
+      if (debtsCents > 0)
+        Debt(
+          id: 'carro',
+          type: DebtType.financing,
+          name: 'Financiamento do carro',
+          institution: 'Banco',
+          balance: Money.fromCents(debtsCents),
+          installment: Money.zero,
+        ),
+    ],
+  );
+
   FinancialHealth assess(
     Map<String, BudgetValues> plan, {
     int uncategorizedThisMonth = 0,
+    NetWorth? netWorth,
   }) => FinancialHealth.assess(
     plan: PlanSummary.of(categories, plan),
     uncategorizedThisMonth: uncategorizedThisMonth,
+    netWorth: netWorth ?? netWorthOf(),
   );
 
   ScoredPillar monthControlOf(FinancialHealth health) =>
@@ -129,8 +161,72 @@ void main() {
     });
   });
 
+  group('solidez patrimonial', () {
+    ScoredPillar wealthOf(FinancialHealth health) =>
+        health.pillars[1] as ScoredPillar;
+
+    test('sem nenhum ativo cadastrado, o pilar pede o cadastro', () {
+      final health = assess({});
+
+      expect(health.pillars[1], isA<PillarNeedsAssets>());
+    });
+
+    test('sem dívidas e tudo investido, a nota é 100', () {
+      final health = assess(
+        {},
+        netWorth: netWorthOf(investmentsCents: 5000000),
+      );
+
+      final pillar = wealthOf(health);
+      expect(pillar.score, 100);
+      expect(pillar.messages.first, isA<NoDebts>());
+      expect(pillar.hasAlert, isFalse);
+    });
+
+    test('dívida de 25% dos ativos e metade investida dá 50', () {
+      // Ativos de R$ 40.000 (R$ 20.000 investidos e R$ 20.000 num imóvel);
+      // dívida de R$ 10.000: metade da parte da dívida e metade da investida.
+      final health = assess(
+        {},
+        netWorth: netWorthOf(
+          investmentsCents: 2000000,
+          possessionsCents: 2000000,
+          debtsCents: 1000000,
+        ),
+      );
+
+      final pillar = wealthOf(health);
+      expect(pillar.score, 50);
+      final debts = pillar.messages.first as DebtsOverAssets;
+      expect(debts.debtsTotal, const Money.fromCents(1000000));
+      expect(debts.shareOfAssets, closeTo(0.25, 0.0001));
+      expect(pillar.hasAlert, isTrue);
+    });
+
+    test('dívida de metade dos ativos ou mais zera a parte do '
+        'endividamento', () {
+      final health = assess(
+        {},
+        netWorth: netWorthOf(possessionsCents: 1000000, debtsCents: 900000),
+      );
+
+      expect(wealthOf(health).score, 0);
+    });
+
+    test('mais de 60% dos ativos investidos é uma boa notícia', () {
+      final health = assess(
+        {},
+        netWorth: netWorthOf(investmentsCents: 700000, accountsCents: 300000),
+      );
+
+      final message = wealthOf(health).messages.last as IncomeGeneratingAssets;
+      expect(message.share, closeTo(0.7, 0.0001));
+      expect(message.level, HealthMessageLevel.good);
+    });
+  });
+
   group('nota geral', () {
-    test('os pilares da Fase 3 ficam fora da média', () {
+    test('os pilares sem dados ficam fora da média', () {
       final health = assess({
         salario.id: values(1000000, 1000000),
         mercado.id: values(600000, 600000),
@@ -148,8 +244,9 @@ void main() {
           HealthPillar.reservesAndGoals,
         ],
       );
+      expect(health.pillars[1], isA<PillarNeedsAssets>());
       expect(
-        health.pillars.skip(1),
+        health.pillars.skip(2),
         everyElement(isA<PillarNotYetAvailable>()),
       );
     });

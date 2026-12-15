@@ -7,6 +7,7 @@ import '../../ui/category_picker.dart';
 import '../categorias/categories_provider.dart';
 import '../contas/contas_providers.dart';
 import '../lancamentos/lancamentos_providers.dart';
+import '../patrimonio/patrimonio_providers.dart';
 import 'agenda_controller.dart';
 import 'agenda_month.dart';
 
@@ -60,12 +61,14 @@ final agendaProvider = Provider.family<AsyncValue<Agenda>, Month>((
   ];
   final cards = ref.watch(creditCardsProvider);
   final totals = ref.watch(statementTotalsProvider);
+  final debts = ref.watch(debtsProvider);
   return whenAllLoaded(
-    [cards, totals, ...forecasts],
+    [cards, totals, debts, ...forecasts],
     () => Agenda(
       cards: cards.requireValue,
       statementTotals: totals.requireValue,
       expected: [for (final forecast in forecasts) ...forecast.requireValue],
+      debts: debts.requireValue,
       today: today,
     ),
   );
@@ -117,7 +120,8 @@ void retryAgenda(WidgetRef ref) => ref
   ..invalidate(categoriesProvider)
   ..invalidate(accountsProvider)
   ..invalidate(creditCardsProvider)
-  ..invalidate(statementTotalsProvider);
+  ..invalidate(statementTotalsProvider)
+  ..invalidate(debtsProvider);
 
 /// O que as listas da agenda mostram ao lado de cada item: a categoria e o
 /// nome da conta ou do cartão.

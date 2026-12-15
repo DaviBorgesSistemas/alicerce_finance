@@ -1,8 +1,10 @@
 import 'package:alicerce_core/alicerce_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../app/commands/app_commands.dart';
+import '../../app/navigation/destinations.dart';
 import '../../app/session/repositories.dart';
 import '../../ui/format/formatters.dart';
 import '../../ui/undo_snack_bar.dart';
@@ -35,6 +37,8 @@ final class AgendaActions {
         ).ignore();
       case StatementClosingEvent(:final card, :final cycle):
         showStatementPanel(_context, card: card, month: cycle.month).ignore();
+      case DebtInstallmentEvent():
+        GoRouter.of(_context).go(Destination.patrimonio.path);
     }
   }
 

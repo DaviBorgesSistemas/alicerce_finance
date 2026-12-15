@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme/app_sizes.dart';
+import '../patrimonio/patrimonio_providers.dart';
 import 'widgets/health_card.dart';
 import 'widgets/month_goals_card.dart';
 import 'widgets/quick_cards.dart';
@@ -10,14 +12,16 @@ import 'widgets/upcoming_card.dart';
 /// Início: "como estamos?". A nota de saúde financeira com os pilares e os
 /// alertas, os cartões rápidos do mês e três listas curtas: próximos
 /// vencimentos, últimos lançamentos e metas do mês.
-class InicioPage extends StatelessWidget {
+class InicioPage extends ConsumerWidget {
   const InicioPage({super.key});
 
   /// Abaixo disso, as três listas ficam uma embaixo da outra.
   static const _threeListsMinWidth = 1000.0;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Mantém a fotografia mensal do patrimônio em dia.
+    ref.watch(netWorthSnapshotKeeperProvider);
     return LayoutBuilder(
       builder: (context, constraints) {
         final contentWidth = constraints.maxWidth - 2 * AppSizes.pagePadding;

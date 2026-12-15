@@ -78,6 +78,7 @@ class _PillarTab extends StatelessWidget {
         'nota $score de 100, ${zone.label}',
       ),
       PillarNeedsPlanIncome() => (0, true, 'sem nota: falta a renda no plano'),
+      PillarNeedsAssets() => (0, true, 'sem nota: falta cadastrar ativos'),
       PillarNotYetAvailable() => (0, false, 'chega na Fase 3'),
     };
     return Semantics(
@@ -170,6 +171,7 @@ class _TabScore extends StatelessWidget {
     final (scoreText, suffix) = switch (assessment) {
       ScoredPillar(:final score) => ('$score', '/100'),
       PillarNeedsPlanIncome() => ('—', '/100'),
+      PillarNeedsAssets() => ('—', '/100'),
       PillarNotYetAvailable() => ('—', '  Fase 3'),
     };
     return Text.rich(

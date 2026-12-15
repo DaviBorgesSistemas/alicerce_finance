@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/agenda/agenda_page.dart';
 import '../../features/contas/contas_page.dart';
+import '../../features/patrimonio/patrimonio_page.dart';
 import '../../features/plano/plano_page.dart';
 import '../../features/relatorios/relatorios_page.dart';
 import '../../features/em_breve/coming_soon_page.dart';
@@ -69,6 +70,7 @@ Widget _pageFor(Destination destination) => switch (destination) {
   Destination.lancamentos => const LancamentosPage(),
   Destination.contas => const ContasPage(),
   Destination.plano => const PlanoPage(),
+  Destination.patrimonio => const PatrimonioPage(),
   Destination.investimentos => const InvestimentosPage(),
   Destination.agenda => const AgendaPage(),
   Destination.relatorios => const RelatoriosPage(),

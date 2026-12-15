@@ -378,8 +378,26 @@ CREATE TABLE debts (                              -- financiamentos e dívidas
   category_id            TEXT REFERENCES categories(id),  -- categoria das parcelas
   created_at             TEXT NOT NULL,
   updated_at             TEXT NOT NULL,
-  deleted_at             TEXT
+  deleted_at             TEXT,
+  -- Versão 3 do esquema. No fim da tabela, onde o ALTER TABLE da migração a
+  -- coloca, para o banco migrado ficar igual ao criado do zero.
+  due_day                INTEGER CHECK (due_day IS NULL OR due_day BETWEEN 1 AND 31)  -- dia da parcela; entra na agenda
 ) STRICT;
+
+-- Versão 3 do esquema. Fotografia do patrimônio: uma linha por mês, com o
+-- total dos ativos e das dívidas na última gravação do mês (alimenta o gráfico
+-- de evolução do patrimônio líquido).
+CREATE TABLE net_worth_snapshots (
+  id           TEXT PRIMARY KEY,
+  household_id TEXT NOT NULL REFERENCES households(id),
+  month        TEXT NOT NULL CHECK (month GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]'),
+  assets_cents INTEGER NOT NULL CHECK (assets_cents >= 0),
+  debts_cents  INTEGER NOT NULL CHECK (debts_cents >= 0),
+  created_at   TEXT NOT NULL,
+  updated_at   TEXT NOT NULL,
+  deleted_at   TEXT
+) STRICT;
+CREATE UNIQUE INDEX net_worth_snapshots_uq ON net_worth_snapshots (household_id, month) WHERE deleted_at IS NULL;
 
 -- ---------------------------------------------------------------------
 -- Proteção

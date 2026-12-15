@@ -28,6 +28,9 @@ final class InicioActions {
     switch (action) {
       case HealthAction.openPlan:
         goTo(Destination.plano);
+      case HealthAction.viewDebts:
+      case HealthAction.registerAssets:
+        goTo(Destination.patrimonio);
       case HealthAction.categorize:
         _ref.read(lancamentosControllerProvider.notifier)
           ..showMonth(_ref.read(homeMonthProvider))

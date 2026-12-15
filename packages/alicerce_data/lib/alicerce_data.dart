@@ -36,6 +36,11 @@ export 'src/repositories/drift_household_repository.dart'
     show DriftHouseholdRepository;
 export 'src/repositories/drift_investment_repository.dart'
     show DriftInvestmentRepository;
+export 'src/repositories/drift_debt_repository.dart' show DriftDebtRepository;
+export 'src/repositories/drift_net_worth_snapshot_repository.dart'
+    show DriftNetWorthSnapshotRepository;
+export 'src/repositories/drift_possession_repository.dart'
+    show DriftPossessionRepository;
 export 'src/repositories/drift_person_repository.dart'
     show DriftPersonRepository;
 export 'src/repositories/drift_report_repository.dart'

@@ -1,3 +1,4 @@
+import '../patrimonio/net_worth.dart';
 import '../plano/plan_summary.dart';
 import '../shared/money.dart';
 import 'health_message.dart';
@@ -8,7 +9,7 @@ enum HealthPillar {
   /// Gasto do plano contra a renda e o peso das dívidas (SAU-06).
   monthControl,
 
-  /// Dívidas contra ativos e ativos que geram renda (SAU-07). Fase 3.
+  /// Dívidas contra ativos e ativos que geram renda (SAU-07).
   wealthSolidity,
 
   /// Patrimônio projetado contra o necessário para se aposentar (SAU-08).
@@ -53,8 +54,14 @@ final class PillarNeedsPlanIncome extends PillarAssessment {
   final List<HealthMessage> messages;
 }
 
-/// Pilar que depende de telas que o app ainda não tem (bens, dívidas,
-/// investimentos, aposentadoria, projetos). Fica fora da nota geral.
+/// Pilar que ainda não tem nota porque a família não cadastrou nenhum
+/// ativo (conta com saldo, investimento ou bem).
+final class PillarNeedsAssets extends PillarAssessment {
+  const PillarNeedsAssets(super.pillar);
+}
+
+/// Pilar que depende de telas que o app ainda não tem (aposentadoria,
+/// projetos). Fica fora da nota geral.
 final class PillarNotYetAvailable extends PillarAssessment {
   const PillarNotYetAvailable(super.pillar);
 }
@@ -67,13 +74,15 @@ final class PillarNotYetAvailable extends PillarAssessment {
 final class FinancialHealth {
   const FinancialHealth(this.pillars);
 
-  /// Avalia pelo plano de hoje e pelos lançamentos sem categoria do mês.
+  /// Avalia pelo plano de hoje, pelos lançamentos sem categoria do mês e
+  /// pelo patrimônio.
   factory FinancialHealth.assess({
     required PlanSummary plan,
     required int uncategorizedThisMonth,
+    required NetWorth netWorth,
   }) => FinancialHealth([
     _assessMonthControl(plan, uncategorizedThisMonth),
-    const PillarNotYetAvailable(HealthPillar.wealthSolidity),
+    _assessWealthSolidity(netWorth),
     const PillarNotYetAvailable(HealthPillar.independence),
     const PillarNotYetAvailable(HealthPillar.reservesAndGoals),
   ]);
@@ -90,6 +99,12 @@ final class FinancialHealth {
   static const _worstDebtShare = 0.35;
   static const _spendingWeight = 0.7;
   static const _debtWeight = 0.3;
+
+  /// Dívidas de 50% dos ativos ou mais zeram a metade da nota que mede o
+  /// endividamento (SAU-07).
+  static const _worstDebtShareOfAssets = 0.5;
+  static const _debtOverAssetsWeight = 0.5;
+  static const _investedAssetsWeight = 0.5;
 
   /// Um por pilar, na ordem de [HealthPillar].
   final List<PillarAssessment> pillars;
@@ -145,6 +160,36 @@ final class FinancialHealth {
           SpendingWithinIncome(spendingRatio),
         if (debtShare > _acceptableDebtShare) HighDebtShare(debtShare),
         ...uncategorized,
+      ],
+    );
+  }
+
+  /// SAU-07: metade da nota pela dívida contra os ativos (cheia sem dívida,
+  /// zero com dívida de 50% dos ativos ou mais) e metade pela parte dos
+  /// ativos que está investida.
+  static PillarAssessment _assessWealthSolidity(NetWorth netWorth) {
+    if (netWorth.hasNoAssets) {
+      return const PillarNeedsAssets(HealthPillar.wealthSolidity);
+    }
+    final debtShare = netWorth.debtShareOfAssets;
+    final investedShare = netWorth.incomeGeneratingShare.clamp(0.0, 1.0);
+    final debtScore = 1 - _progress(debtShare, 0, _worstDebtShareOfAssets);
+    return ScoredPillar(
+      HealthPillar.wealthSolidity,
+      score:
+          ((debtScore * _debtOverAssetsWeight +
+                      investedShare * _investedAssetsWeight) *
+                  100)
+              .round(),
+      messages: [
+        if (netWorth.debtsTotal.isPositive)
+          DebtsOverAssets(
+            debtsTotal: netWorth.debtsTotal,
+            shareOfAssets: debtShare,
+          )
+        else
+          const NoDebts(),
+        IncomeGeneratingAssets(investedShare),
       ],
     );
   }

@@ -10,6 +10,7 @@ import '../../../ui/hex_color.dart';
 import '../../../ui/money_text.dart';
 import '../agenda_event_texts.dart';
 import '../agenda_providers.dart';
+import 'calendar_day_cell.dart' show debtColorOf;
 
 /// Uma linha de lista da agenda: ícone, título, detalhe e valor. Clicar faz
 /// o que o evento pede (lançar o previsto, abrir a fatura).
@@ -113,14 +114,24 @@ class AgendaEventBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final card = switch (event) {
-      StatementDueEvent(:final card) ||
-      StatementClosingEvent(:final card) => card,
-      ExpectedTransactionEvent() => null,
+    final (color, icon) = switch (event) {
+      StatementDueEvent(:final card) => (
+        colorFromHex(card.colorHex),
+        LucideIcons.creditCard,
+      ),
+      StatementClosingEvent(:final card) => (
+        colorFromHex(card.colorHex),
+        LucideIcons.lock,
+      ),
+      DebtInstallmentEvent(:final debt) => (
+        debtColorOf(debt, context.colors),
+        debt.type == DebtType.financing ? LucideIcons.car : LucideIcons.receipt,
+      ),
+      ExpectedTransactionEvent() => (null, null),
     };
-    if (card == null) return CategoryBubble(category: category, size: size);
-
-    final color = colorFromHex(card.colorHex);
+    if (color == null || icon == null) {
+      return CategoryBubble(category: category, size: size);
+    }
     return Container(
       width: size,
       height: size,
@@ -128,13 +139,7 @@ class AgendaEventBubble extends StatelessWidget {
         color: color.withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(size * 0.28),
       ),
-      child: Icon(
-        event is StatementClosingEvent
-            ? LucideIcons.lock
-            : LucideIcons.creditCard,
-        size: size * 0.53,
-        color: color,
-      ),
+      child: Icon(icon, size: size * 0.53, color: color),
     );
   }
 }

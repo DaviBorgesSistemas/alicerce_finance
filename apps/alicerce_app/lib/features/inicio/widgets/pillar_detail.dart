@@ -30,12 +30,13 @@ class PillarDetail extends StatelessWidget {
         zone.label,
       ),
       PillarNeedsPlanIncome() => (null, colors.line2, 'Sem nota'),
+      PillarNeedsAssets() => (null, colors.line2, 'Sem nota'),
       PillarNotYetAvailable() => (null, colors.line2, 'Ainda sem nota'),
     };
     final messages = switch (assessment) {
       ScoredPillar(:final messages) => messages,
       PillarNeedsPlanIncome(:final messages) => messages,
-      PillarNotYetAvailable() => const <HealthMessage>[],
+      PillarNeedsAssets() || PillarNotYetAvailable() => const <HealthMessage>[],
     };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -79,6 +80,17 @@ class PillarDetail extends StatelessWidget {
                   highlight: 'plano',
                   after: '.',
                   action: HealthAction.openPlan,
+                ),
+                onAction: onAction,
+              ),
+            if (assessment is PillarNeedsAssets)
+              _MessageTile(
+                level: HealthMessageLevel.warning,
+                text: const HealthMessageText(
+                  before: '',
+                  highlight: 'Cadastre contas com saldo, investimentos ou bens',
+                  after: ' para medir a solidez do patrimônio.',
+                  action: HealthAction.registerAssets,
                 ),
                 onAction: onAction,
               ),

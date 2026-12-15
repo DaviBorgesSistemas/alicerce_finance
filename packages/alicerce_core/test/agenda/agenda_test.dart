@@ -36,12 +36,111 @@ void main() {
   Agenda agenda({
     List<StatementTotals> statementTotals = const [],
     List<ExpectedTransaction> expectedTransactions = const [],
+    List<Debt> debts = const [],
   }) => Agenda(
     cards: [card],
     statementTotals: statementTotals,
     expected: expectedTransactions,
+    debts: debts,
     today: today,
   );
+
+  Debt debt({
+    int installmentCents = 89000,
+    int? dueDay = 12,
+    String name = 'Financiamento do carro',
+  }) => Debt(
+    id: name,
+    type: DebtType.financing,
+    name: name,
+    institution: 'Banco',
+    balance: const Money.fromCents(3500000),
+    installment: Money.fromCents(installmentCents),
+    dueDay: dueDay,
+  );
+
+  group('parcelas de dívidas', () {
+    test('a parcela aparece no dia de vencimento, como saída', () {
+      final events = agenda(
+        debts: [debt()],
+      ).eventsBetween(DateTime(2026, 12, 1), DateTime(2026, 12, 31));
+
+      final installment = events.whereType<DebtInstallmentEvent>().single;
+      expect(installment.date, DateTime(2026, 12, 12));
+      expect(installment.amount, const Money.fromCents(-89000));
+      expect(installment.movesAccounts, isTrue);
+      expect(installment.isDeadline, isTrue);
+    });
+
+    test('a parcela repete em cada mês do período', () {
+      final events = agenda(
+        debts: [debt()],
+      ).eventsBetween(DateTime(2026, 12, 1), DateTime(2027, 2, 28));
+
+      expect(
+        events.whereType<DebtInstallmentEvent>().map((event) => event.date),
+        [DateTime(2026, 12, 12), DateTime(2027, 1, 12), DateTime(2027, 2, 12)],
+      );
+    });
+
+    test('dia 31 cai no último dia de um mês mais curto', () {
+      final events = agenda(
+        debts: [debt(dueDay: 31)],
+      ).eventsBetween(DateTime(2027, 2, 1), DateTime(2027, 2, 28));
+
+      expect(
+        events.whereType<DebtInstallmentEvent>().single.date,
+        DateTime(2027, 2, 28),
+      );
+    });
+
+    test('parcela de antes de hoje não aparece', () {
+      final events = agenda(
+        debts: [debt(dueDay: 5)],
+      ).eventsBetween(DateTime(2026, 12, 1), DateTime(2026, 12, 31));
+
+      expect(events.whereType<DebtInstallmentEvent>(), isEmpty);
+    });
+
+    test('dívida sem dia de vencimento ou sem parcela fica de fora', () {
+      final events = agenda(
+        debts: [
+          debt(dueDay: null, name: 'Sem dia'),
+          debt(installmentCents: 0, name: 'Sem parcela'),
+        ],
+      ).eventsBetween(DateTime(2026, 12, 1), DateTime(2026, 12, 31));
+
+      expect(events.whereType<DebtInstallmentEvent>(), isEmpty);
+    });
+
+    test('um previsto com o valor da parcela não aparece em dobro', () {
+      final events = agenda(
+        debts: [debt()],
+        expectedTransactions: [
+          expected(DateTime(2026, 12, 12), -89000),
+          expected(DateTime(2026, 12, 20), -12000),
+        ],
+      ).eventsBetween(DateTime(2026, 12, 1), DateTime(2026, 12, 31));
+
+      expect(
+        events.whereType<ExpectedTransactionEvent>().map(
+          (event) => event.amount.cents,
+        ),
+        [-12000],
+      );
+    });
+
+    test('a parcela entra no "ainda a pagar" do mês', () {
+      final remaining = agenda(debts: [debt()]).remainingIn(Month(2026, 12));
+
+      final outlook = CashOutlook.of(
+        remaining,
+        accountsBalance: const Money.fromCents(500000),
+      );
+      expect(outlook.toPay, const Money.fromCents(89000));
+      expect(outlook.projectedBalance, const Money.fromCents(411000));
+    });
+  });
 
   group('faturas', () {
     test('a fatura com valor a pagar aparece no dia do vencimento', () {

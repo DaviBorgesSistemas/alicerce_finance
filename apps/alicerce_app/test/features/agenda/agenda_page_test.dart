@@ -6,10 +6,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
 import '../contas/fake_repositories.dart';
 import '../lancamentos/fake_lancamentos_repositories.dart';
+import '../patrimonio/fake_patrimonio_repositories.dart';
 
 void main() {
   setUpAll(() => initializeDateFormatting('pt_BR'));
@@ -77,7 +79,22 @@ void main() {
     ),
   ];
 
-  Future<void> pumpPage(WidgetTester tester) async {
+  // Parcela de R$ 890,00 todo dia 20.
+  final carFinancing = Debt(
+    id: 'carro',
+    type: DebtType.financing,
+    name: 'Financiamento do carro',
+    institution: 'Banco do Brasil',
+    balance: const Money.fromCents(3500000),
+    installment: const Money.fromCents(89000),
+    remainingInstallments: 36,
+    dueDay: 20,
+  );
+
+  Future<void> pumpPage(
+    WidgetTester tester, {
+    List<Debt> debts = const [],
+  }) async {
     tester.view.physicalSize = const Size(1440, 1400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -112,11 +129,24 @@ void main() {
           transactionRepositoryProvider.overrideWithValue(
             FakeTransactionRepository(transactions),
           ),
+          debtRepositoryProvider.overrideWithValue(FakeDebtRepository(debts)),
           clockProvider.overrideWithValue(() => today),
         ],
-        child: MaterialApp(
+        child: MaterialApp.router(
           theme: buildAppTheme(),
-          home: const Scaffold(body: AgendaPage()),
+          routerConfig: GoRouter(
+            routes: [
+              GoRoute(
+                path: '/',
+                builder: (_, _) => const Scaffold(body: AgendaPage()),
+              ),
+              GoRoute(
+                path: '/patrimonio',
+                builder: (_, _) =>
+                    const Scaffold(body: Text('Tela Patrimônio')),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -145,6 +175,46 @@ void main() {
     expect(find.text('Fatura Nubank Platinum •••• 7772'), findsOneWidget);
     expect(find.text('Vivo Fibra'), findsOneWidget);
     expect(find.text('TER 15/12'), findsOneWidget);
+  });
+
+  group('parcelas de dívidas', () {
+    testWidgets('aparecem nos próximos 30 dias, com instituição e parcelas '
+        'restantes', (tester) async {
+      await pumpPage(tester, debts: [carFinancing]);
+
+      expect(find.text('Parcela · Financiamento do carro'), findsOneWidget);
+      expect(
+        find.textContaining('Banco do Brasil · 36 parcelas restantes'),
+        findsOneWidget,
+      );
+      expect(find.text('SEX 20/12'), findsNothing);
+    });
+
+    testWidgets('contam no que ainda falta pagar no mês', (tester) async {
+      await pumpPage(tester, debts: [carFinancing]);
+
+      // Fatura R$ 800,00 + internet R$ 104,90 + parcela R$ 890,00.
+      expect(find.text('3 compromissos'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp(r'^R\$.1\.794,90$')), findsOneWidget);
+    });
+
+    testWidgets('ficam em "Só vencimentos"', (tester) async {
+      await pumpPage(tester, debts: [carFinancing]);
+
+      await tester.tap(find.text('Só vencimentos'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Parcela · Financiamento do carro'), findsOneWidget);
+    });
+
+    testWidgets('clicar leva ao Patrimônio', (tester) async {
+      await pumpPage(tester, debts: [carFinancing]);
+
+      await tester.tap(find.text('Parcela · Financiamento do carro'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Tela Patrimônio'), findsOneWidget);
+    });
   });
 
   testWidgets('"Só vencimentos" esconde os previstos', (tester) async {

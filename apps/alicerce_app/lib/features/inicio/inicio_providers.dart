@@ -6,6 +6,7 @@ import '../../app/state/when_all_loaded.dart';
 import '../categorias/categories_provider.dart';
 import '../contas/contas_providers.dart';
 import '../lancamentos/lancamentos_providers.dart';
+import '../patrimonio/patrimonio_providers.dart';
 import '../plano/plano_providers.dart';
 
 /// O mês de hoje, que é o que a tela Início resume.
@@ -20,13 +21,15 @@ final financialHealthProvider = Provider<AsyncValue<FinancialHealth>>((ref) {
   final transactions = ref.watch(
     monthTransactionsProvider(ref.watch(homeMonthProvider)),
   );
-  return whenAllLoaded([plan, transactions], () {
+  final netWorth = ref.watch(netWorthProvider);
+  return whenAllLoaded([plan, transactions, netWorth], () {
     final uncategorized = transactions.requireValue.where(
       (transaction) => transaction.isUncategorized,
     );
     return FinancialHealth.assess(
       plan: plan.requireValue.summary,
       uncategorizedThisMonth: uncategorized.length,
+      netWorth: netWorth.requireValue,
     );
   });
 });

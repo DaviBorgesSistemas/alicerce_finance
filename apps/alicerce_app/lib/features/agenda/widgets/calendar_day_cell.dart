@@ -188,7 +188,11 @@ class _EventMarkers extends StatelessWidget {
             width: 7,
             height: 7,
             decoration: BoxDecoration(
-              color: markerColorOf(event, expectedColor: colors.faint),
+              color: markerColorOf(
+                event,
+                colors: colors,
+                expectedColor: colors.faint,
+              ),
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -203,10 +207,21 @@ class _EventMarkers extends StatelessWidget {
 }
 
 /// A cor do quadradinho do evento: a do cartão nos vencimentos e
-/// fechamentos; [expectedColor] nos previstos.
-Color markerColorOf(AgendaEvent event, {required Color expectedColor}) =>
-    switch (event) {
-      StatementDueEvent(:final card) ||
-      StatementClosingEvent(:final card) => colorFromHex(card.colorHex),
-      ExpectedTransactionEvent() => expectedColor,
-    };
+/// fechamentos, a do tipo de dívida nas parcelas ([debtColorOf]) e
+/// [expectedColor] nos previstos.
+Color markerColorOf(
+  AgendaEvent event, {
+  required AppColors colors,
+  required Color expectedColor,
+}) => switch (event) {
+  StatementDueEvent(:final card) ||
+  StatementClosingEvent(:final card) => colorFromHex(card.colorHex),
+  DebtInstallmentEvent(:final debt) => debtColorOf(debt, colors),
+  ExpectedTransactionEvent() => expectedColor,
+};
+
+/// Financiamento em âmbar, empréstimo e outras dívidas em laranja.
+Color debtColorOf(Debt debt, AppColors colors) => switch (debt.type) {
+  DebtType.financing => colors.amber,
+  DebtType.loan => colors.orange,
+};

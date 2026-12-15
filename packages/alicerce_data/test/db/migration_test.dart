@@ -12,6 +12,7 @@ import 'describe_structure.dart';
 /// drift e confere se o resultado é igual ao banco criado do zero.
 void main() {
   const v1Snapshot = 'test/db/schema_snapshots/schema_v1.sql';
+  const v2Snapshot = 'test/db/schema_snapshots/schema_v2.sql';
 
   Database createVersion1Database() {
     final database = sqlite3.openInMemory()
@@ -28,18 +29,71 @@ void main() {
     return database;
   }
 
-  test('da versão 1 para a 2, o banco fica igual ao criado do zero', () async {
-    final migrated = createVersion1Database();
-    final database = AppDatabase(NativeDatabase.opened(migrated));
-    addTearDown(database.close);
+  test(
+    'da versão 1 para a atual, o banco fica igual ao criado do zero',
+    () async {
+      final migrated = createVersion1Database();
+      final database = AppDatabase(NativeDatabase.opened(migrated));
+      addTearDown(database.close);
 
-    await database.customSelect('SELECT 1').get(); // dispara a migração
+      await database.customSelect('SELECT 1').get(); // dispara a migração
 
-    final fromSchemaSql = sqlite3.openInMemory()
-      ..execute(File('../../docs/banco/schema.sql').readAsStringSync());
-    addTearDown(fromSchemaSql.close);
-    expect(describeStructure(migrated), describeStructure(fromSchemaSql));
-    expect(migrated.userVersion, 2);
+      final fromSchemaSql = sqlite3.openInMemory()
+        ..execute(File('../../docs/banco/schema.sql').readAsStringSync());
+      addTearDown(fromSchemaSql.close);
+      expect(describeStructure(migrated), describeStructure(fromSchemaSql));
+      expect(migrated.userVersion, currentSchemaVersion);
+    },
+  );
+
+  group('da versão 2 para a 3', () {
+    Database createVersion2Database() {
+      final database = sqlite3.openInMemory()
+        ..execute(File(v2Snapshot).readAsStringSync())
+        ..execute(
+          "INSERT INTO households (id, name, created_at, updated_at) "
+          "VALUES ('h1', 'Ana e Davi', '2026-12-01T00:00:00.000Z', '2026-12-01T00:00:00.000Z');"
+          "INSERT INTO debts (id, household_id, type, name, balance_cents, installment_cents, created_at, updated_at) "
+          "VALUES ('d1', 'h1', 'financiamento', 'Carro', 3500000, 89000, '2026-12-05T00:00:00.000Z', '2026-12-05T00:00:00.000Z');",
+        );
+      database.userVersion = 2;
+      return database;
+    }
+
+    test('o banco fica igual ao criado do zero', () async {
+      final migrated = createVersion2Database();
+      final database = AppDatabase(NativeDatabase.opened(migrated));
+      addTearDown(database.close);
+
+      await database.customSelect('SELECT 1').get(); // dispara a migração
+
+      final fromSchemaSql = sqlite3.openInMemory()
+        ..execute(File('../../docs/banco/schema.sql').readAsStringSync());
+      addTearDown(fromSchemaSql.close);
+      expect(describeStructure(migrated), describeStructure(fromSchemaSql));
+      expect(migrated.userVersion, 3);
+    });
+
+    test('as dívidas continuam lá, sem dia de vencimento', () async {
+      final database = AppDatabase(
+        NativeDatabase.opened(createVersion2Database()),
+      );
+      addTearDown(database.close);
+
+      final debt = await database.select(database.debts).getSingle();
+
+      expect(debt.balanceCents, 3500000);
+      expect(debt.dueDay, isNull);
+    });
+
+    test('nasce a tabela de fotografias do patrimônio, vazia', () async {
+      final database = AppDatabase(
+        NativeDatabase.opened(createVersion2Database()),
+      );
+      addTearDown(database.close);
+
+      expect(await database.select(database.netWorthSnapshots).get(), isEmpty);
+    });
   });
 
   test('os lançamentos da versão 1 continuam lá, sem forma de pagamento '

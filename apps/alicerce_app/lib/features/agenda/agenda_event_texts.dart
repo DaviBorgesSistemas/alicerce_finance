@@ -10,6 +10,7 @@ abstract final class AgendaEventTexts {
     StatementDueEvent(:final card) => 'Fatura ${_cardName(card)}',
     StatementClosingEvent(:final card) => 'Fechamento ${_cardName(card)}',
     ExpectedTransactionEvent(:final expected) => expected.title,
+    DebtInstallmentEvent(:final debt) => 'Parcela · ${debt.name}',
   };
 
   /// O tipo do evento: "Vencimento de fatura", "Recorrência prevista".
@@ -17,6 +18,10 @@ abstract final class AgendaEventTexts {
     StatementDueEvent() => 'Vencimento de fatura',
     StatementClosingEvent() => 'Fechamento de fatura',
     ExpectedTransactionEvent() => 'Recorrência prevista',
+    DebtInstallmentEvent(:final debt) => switch (debt.type) {
+      DebtType.financing => 'Parcela de financiamento',
+      DebtType.loan => 'Parcela de empréstimo',
+    },
   };
 
   /// Detalhe depois do tipo; [meansLabel] é o nome da conta ou do cartão
@@ -33,6 +38,7 @@ abstract final class AgendaEventTexts {
           'média dos 2 últimos meses',
           ?meansLabel,
         ].join(' · '),
+        DebtInstallmentEvent(:final debt) => _installmentNote(debt),
       };
 
   /// Quando, a partir de hoje: "hoje", "amanhã", "em 5 dias", "venceu há
@@ -64,6 +70,17 @@ abstract final class AgendaEventTexts {
       '${Formatters.date(event.date)}, ${whenFrom(event.date, today)}',
       if (amount != null) Formatters.money(amount),
     ].join(', ');
+  }
+
+  /// "Banco do Brasil · 36 parcelas restantes"; `null` sem nenhum dos dois.
+  static String? _installmentNote(Debt debt) {
+    final remaining = debt.remainingInstallments;
+    final parts = [
+      if (debt.institution.isNotEmpty) debt.institution,
+      if (remaining != null && remaining > 0)
+        Formatters.count(remaining, 'parcela restante', 'parcelas restantes'),
+    ];
+    return parts.isEmpty ? null : parts.join(' · ');
   }
 
   static String _cardName(CreditCard card) =>

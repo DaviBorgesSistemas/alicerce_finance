@@ -1,12 +1,14 @@
 import '../contas/card_statement.dart';
 import '../contas/credit_card.dart';
+import '../patrimonio/debt.dart';
+import '../shared/money.dart';
 import '../shared/month.dart';
 import '../shared/stored_date.dart';
 import 'agenda_event.dart';
 import 'expected_transaction.dart';
 
 /// Os compromissos da família por data: vencimentos e fechamentos das
-/// faturas dos cartões e os lançamentos previstos.
+/// faturas dos cartões, as parcelas das dívidas e os lançamentos previstos.
 ///
 /// ```dart
 /// final agenda = Agenda(
@@ -23,6 +25,7 @@ final class Agenda {
     required this.statementTotals,
     required this.expected,
     required DateTime today,
+    this.debts = const [],
   }) : today = dateOnly(today);
 
   final List<CreditCard> cards;
@@ -32,9 +35,16 @@ final class Agenda {
   final List<ExpectedTransaction> expected;
   final DateTime today;
 
+  /// Financiamentos e dívidas; só as que têm parcela e dia de vencimento
+  /// ([Debt.isInAgenda]) aparecem.
+  final List<Debt> debts;
+
   /// Os eventos de [from] a [to] (inclusive), por data e, no mesmo dia, as
-  /// maiores saídas primeiro. Previstos com data antes de hoje ficam de
-  /// fora: já deveriam ter acontecido e só aparecem em Lançamentos.
+  /// maiores saídas primeiro. Previstos e parcelas com data antes de hoje
+  /// ficam de fora: já deveriam ter acontecido e só aparecem em Lançamentos.
+  ///
+  /// Um previsto com o valor de uma parcela cadastrada também fica de fora:
+  /// a parcela já aparece pela dívida.
   List<AgendaEvent> eventsBetween(DateTime from, DateTime to) {
     final first = dateOnly(from);
     final last = dateOnly(to);
@@ -43,8 +53,11 @@ final class Agenda {
 
     final events = <AgendaEvent>[
       ..._statementEvents(first, last).where((event) => isInRange(event.date)),
+      ..._installmentEvents(first, last),
       for (final transaction in expected)
-        if (isInRange(transaction.date) && !transaction.date.isBefore(today))
+        if (isInRange(transaction.date) &&
+            !transaction.date.isBefore(today) &&
+            !_isInstallmentOfDebt(transaction.amount))
           ExpectedTransactionEvent(transaction),
     ];
     return events..sort(_byDateThenAmount);
@@ -116,6 +129,36 @@ final class Agenda {
         if (due.statement.remaining.isPositive) yield due;
       }
     }
+  }
+
+  /// A parcela de cada dívida em cada mês entre [first] e [last], de hoje em
+  /// diante. Em meses curtos, o dia 31 cai no último dia do mês.
+  Iterable<DebtInstallmentEvent> _installmentEvents(
+    DateTime first,
+    DateTime last,
+  ) sync* {
+    for (final debt in debts.where((debt) => debt.isInAgenda)) {
+      for (
+        var month = Month.of(first);
+        !month.isAfter(Month.of(last));
+        month = month.next
+      ) {
+        final date = month.dayClampedToMonth(debt.dueDay!);
+        if (date.isBefore(first) || date.isAfter(last)) continue;
+        if (date.isBefore(today)) continue;
+        yield DebtInstallmentEvent(debt: debt, date: date);
+      }
+    }
+  }
+
+  /// O valor de [amount] (saída) é o de uma parcela, com folga de 1%.
+  bool _isInstallmentOfDebt(Money amount) {
+    if (!amount.isNegative) return false;
+    return debts.where((debt) => debt.isInAgenda).any((debt) {
+      final tolerance = debt.installment.cents ~/ 100;
+      return (amount.abs().cents - debt.installment.cents).abs() <=
+          (tolerance < 1 ? 1 : tolerance);
+    });
   }
 
   StatementDueEvent _dueEvent(CreditCard card, StatementTotals totals) =>

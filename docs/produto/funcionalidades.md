@@ -53,7 +53,7 @@ Os IDs (`LAN-01`, `PLA-03`…) servem para citar o item no roadmap e nas tarefas
 | SAU-04 | Nota por pilar | Anel "N de 100" com o rótulo da faixa | P, R | Feito na Fase 2 |
 | SAU-05 | Mensagens com ação | Cada pilar lista mensagens (bom / atenção / ruim) com um link de ação ("Ajustar plano", "Categorizar", "Ver futuro"…) | P, R | Feito na Fase 2 ("Ajustar plano" e "Categorizar"; as demais vêm com as telas da Fase 3) |
 | SAU-06 | Pilar Controle do mês | 70% pelo gasto ÷ renda do plano (100 até 80%, 0 a partir de 140%) e 30% pelo peso de dívidas e financiamentos nas despesas (100 até 10%, 0 a partir de 35%). Também avisa sobre lançamentos sem categoria no mês | P, R | Feito na Fase 2: sem renda no plano, fica sem nota e diz o que informar |
-| SAU-07 | Pilar Solidez patrimonial | 50% pela razão dívidas ÷ ativos (0 a 50%) e 50% pela fatia dos ativos que gera renda (investimentos ÷ ativos) | P, R | Protótipo |
+| SAU-07 | Pilar Solidez patrimonial | 50% pela razão dívidas ÷ ativos (0 a 50%) e 50% pela fatia dos ativos que gera renda (investimentos ÷ ativos) | P, R | Feito na Fase 3: sem nenhum ativo cadastrado, o pilar fica sem nota e pede o cadastro |
 | SAU-08 | Pilar Rumo à independência | Patrimônio projetado na aposentadoria ÷ patrimônio necessário. Mostra o aporte mensal que falta | P, R | Protótipo |
 | SAU-09 | Pilar Reservas e objetivos | 60% pela reserva de emergência alocada ÷ meta e 40% pelo valor alocado ÷ necessário dos projetos de curto prazo (até 24 meses) | P, R | Protótipo |
 | SAU-10 | Mensagem de projetos × poupança | "Vocês pouparão mais do que os projetos consumirão nos próximos 6 anos" | R | Lacuna |
@@ -145,12 +145,12 @@ Os IDs (`LAN-01`, `PLA-03`…) servem para citar o item no roadmap e nas tarefas
 
 | ID | Funcionalidade | Detalhes | Fontes | Situação |
 |---|---|---|---|---|
-| PAT-01 | Investimentos por instituição | Banco – titular, data da última atualização, saldo e total | P, R | Protótipo |
-| PAT-02 | Bens | Cadastro com tipo (imóvel, veículo, outro), titular (ou família), descrição e valor estimado | P | Protótipo |
-| PAT-03 | Financiamentos e dívidas | Tipo (financiamento, empréstimo/dívida), instituição, descrição, saldo devedor, parcela mensal, parcelas restantes | P, R | Protótipo |
-| PAT-04 | Aviso de saldo zerado | Pede o saldo devedor dos itens com R$ 0,00 | P | Protótipo |
-| PAT-05 | Cartões de resumo | Ativos (investimentos + contas + bens), saldo dos financiamentos, saldo de empréstimos e dívidas, patrimônio líquido | P, R | Protótipo |
-| PAT-06 | Composição | Rosca: investimentos, saldo em conta, imóveis, veículos, outros bens | P | Protótipo |
+| PAT-01 | Investimentos por instituição | Banco – titular, data da última atualização, saldo e total | P, R | Feito na Fase 3 |
+| PAT-02 | Bens | Cadastro com tipo (imóvel, veículo, outro), titular (ou família), descrição e valor estimado | P | Feito na Fase 3 |
+| PAT-03 | Financiamentos e dívidas | Tipo (financiamento, empréstimo/dívida), instituição, descrição, saldo devedor, parcela mensal, parcelas restantes | P, R | Feito na Fase 3 |
+| PAT-04 | Aviso de saldo zerado | Pede o saldo devedor dos itens com R$ 0,00 | P | Feito na Fase 3 |
+| PAT-05 | Cartões de resumo | Ativos (investimentos + contas + bens), saldo dos financiamentos, saldo de empréstimos e dívidas, patrimônio líquido | P, R | Feito na Fase 3 |
+| PAT-06 | Composição | Rosca: investimentos, saldo em conta, imóveis, veículos, outros bens | P | Feito na Fase 3 |
 
 ## 9. Investimentos (INV)
 

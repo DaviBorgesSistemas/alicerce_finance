@@ -5,6 +5,7 @@ import 'package:alicerce_app/features/categorias/categories_provider.dart';
 import 'package:alicerce_app/features/inicio/inicio_providers.dart';
 import 'package:alicerce_app/features/investimentos/investimentos_providers.dart';
 import 'package:alicerce_app/features/lancamentos/lancamentos_providers.dart';
+import 'package:alicerce_app/features/patrimonio/patrimonio_providers.dart';
 import 'package:alicerce_core/alicerce_core.dart';
 import 'package:alicerce_data/alicerce_data.dart';
 import 'package:drift/native.dart';
@@ -31,9 +32,16 @@ final _emptyHomeOverrides = [
       FinancialHealth.assess(
         plan: PlanSummary.of(const [], const {}),
         uncategorizedThisMonth: 0,
+        netWorth: NetWorth(
+          investments: Money.zero,
+          accountsBalance: Money.zero,
+          possessions: const [],
+          debts: const [],
+        ),
       ),
     ),
   ),
+  netWorthSnapshotKeeperProvider.overrideWithValue(null),
   homeMonthSummariesProvider.overrideWithValue(
     const AsyncData((
       current: MonthSummary.empty,

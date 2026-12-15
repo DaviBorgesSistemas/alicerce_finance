@@ -13,6 +13,7 @@ import '../contas/fake_repositories.dart';
 import '../lancamentos/fake_lancamentos_repositories.dart';
 import '../plano/fake_budget_repository.dart';
 import '../investimentos/fake_investment_repository.dart';
+import '../patrimonio/fake_patrimonio_repositories.dart';
 
 void main() {
   setUpAll(() => initializeDateFormatting('pt_BR'));
@@ -44,6 +45,16 @@ void main() {
     colorHex: '#820ad1',
     initials: 'NU',
     balance: const Money.fromCents(431839),
+  );
+
+  /// Conta sem saldo: o patrimônio fica vazio e o pilar Solidez sem nota.
+  final emptyAccount = Account(
+    id: 'conta-zerada',
+    institution: 'Nubank',
+    type: AccountType.checking,
+    colorHex: '#820ad1',
+    initials: 'NU',
+    balance: Money.zero,
   );
 
   BudgetEntry entry(Category category, int averageCents, int goalCents) =>
@@ -83,6 +94,9 @@ void main() {
     List<Transaction> transactions = const [],
     List<CreditCard> cards = const [],
     List<StatementTotals> statementTotals = const [],
+    List<Possession> possessions = const [],
+    List<Debt> debts = const [],
+    List<Account> accounts = const [],
   }) async {
     tester.view.physicalSize = const Size(1440, 1200);
     tester.view.devicePixelRatio = 1;
@@ -97,6 +111,10 @@ void main() {
         GoRoute(
           path: '/lancamentos',
           builder: (_, _) => const Scaffold(body: Text('Tela Lançamentos')),
+        ),
+        GoRoute(
+          path: '/patrimonio',
+          builder: (_, _) => const Scaffold(body: Text('Tela Patrimônio')),
         ),
         GoRoute(
           path: '/plano',
@@ -118,7 +136,14 @@ void main() {
           FakeTransactionRepository(transactions),
         ),
         accountRepositoryProvider.overrideWithValue(
-          FakeAccountRepository([nubank]),
+          FakeAccountRepository(accounts.isEmpty ? [nubank] : accounts),
+        ),
+        possessionRepositoryProvider.overrideWithValue(
+          FakePossessionRepository(possessions),
+        ),
+        debtRepositoryProvider.overrideWithValue(FakeDebtRepository(debts)),
+        netWorthSnapshotRepositoryProvider.overrideWithValue(
+          FakeNetWorthSnapshotRepository(),
         ),
         creditCardRepositoryProvider.overrideWithValue(
           FakeCreditCardRepository(cards),
@@ -144,7 +169,7 @@ void main() {
   testWidgets('mostra a nota, a faixa e diz que só um pilar conta por ora', (
     tester,
   ) async {
-    await pumpPage(tester, budgets: healthyPlan);
+    await pumpPage(tester, budgets: healthyPlan, accounts: [emptyAccount]);
 
     expect(find.text('Saúde financeira'), findsOneWidget);
     expect(find.text('Excelente'), findsWidgets);
@@ -167,6 +192,7 @@ void main() {
     await pumpPage(
       tester,
       budgets: FakeBudgetRepository(entries: [entry(mercado, 70000, 70000)]),
+      accounts: [emptyAccount],
     );
 
     expect(find.text('Sem nota'), findsWidgets);
@@ -226,14 +252,117 @@ void main() {
   ) async {
     await pumpPage(tester, budgets: healthyPlan);
 
-    await tester.tap(find.text('Solidez patrimonial').first);
+    await tester.tap(find.text('Rumo à independência').first);
     await tester.pumpAndSettle();
 
     expect(
-      find.textContaining('Chega na Fase 3, com a tela Patrimônio'),
+      find.textContaining('Chega na Fase 3, com o simulador do Futuro'),
       findsOneWidget,
     );
     expect(find.text('Ainda sem nota'), findsOneWidget);
+  });
+
+  group('solidez patrimonial', () {
+    final carFinancing = Debt(
+      id: 'carro',
+      type: DebtType.financing,
+      name: 'Financiamento do carro',
+      institution: 'Banco do Brasil',
+      balance: const Money.fromCents(1000000),
+      installment: const Money.fromCents(89000),
+    );
+    final apartment = Possession(
+      id: 'apto',
+      type: PossessionType.realEstate,
+      name: 'Apartamento',
+      value: const Money.fromCents(3000000),
+    );
+
+    testWidgets('sem nenhum ativo, pede o cadastro e leva ao Patrimônio', (
+      tester,
+    ) async {
+      await pumpPage(tester, budgets: healthyPlan, accounts: [emptyAccount]);
+
+      await tester.tap(find.text('Solidez patrimonial').first);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.textContaining('Cadastre contas com saldo, investimentos ou bens'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Cadastrar bens'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Tela Patrimônio'), findsOneWidget);
+    });
+
+    testWidgets('com dívida, dá nota, avisa do saldo devedor e leva às '
+        'dívidas', (tester) async {
+      await pumpPage(
+        tester,
+        budgets: healthyPlan,
+        possessions: [apartment],
+        debts: [carFinancing],
+      );
+
+      await tester.tap(find.text('Solidez patrimonial').first);
+      await tester.pumpAndSettle();
+
+      // Ativos: R$ 4.318,39 nas contas + R$ 30.000,00 do imóvel.
+      expect(
+        find.textContaining('O saldo devedor é de R\$ 10.000,00'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('dos ativos estão gerando renda'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Ver dívidas'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Tela Patrimônio'), findsOneWidget);
+    });
+
+    testWidgets('sem dívidas, comemora', (tester) async {
+      await pumpPage(tester, budgets: healthyPlan, possessions: [apartment]);
+
+      await tester.tap(find.text('Solidez patrimonial').first);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.textContaining('Vocês não têm saldo devedor'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('com dois pilares com nota, a nota geral os considera', (
+      tester,
+    ) async {
+      await pumpPage(tester, budgets: healthyPlan, possessions: [apartment]);
+
+      expect(
+        find.text(
+          'Por enquanto, a nota considera só Controle do mês, Solidez '
+          'patrimonial. Os outros pilares chegam na Fase 3.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('grava a fotografia do patrimônio do mês', (tester) async {
+      final container = await pumpPage(
+        tester,
+        budgets: healthyPlan,
+        possessions: [apartment],
+        debts: [carFinancing],
+      );
+
+      final snapshots =
+          container.read(netWorthSnapshotRepositoryProvider)
+              as FakeNetWorthSnapshotRepository;
+      expect(snapshots.recorded.last.month, Month(2026, 12));
+      expect(snapshots.recorded.last.debts, const Money.fromCents(1000000));
+    });
   });
 
   testWidgets('cartões do mês, últimos lançamentos e metas do mês', (
@@ -302,6 +431,29 @@ void main() {
       expect(find.text('Fatura Nubank Platinum •••• 7772'), findsOneWidget);
       expect(find.text('amanhã · fatura fechada'), findsOneWidget);
       expect(find.text('DEZ'), findsOneWidget);
+    });
+
+    testWidgets('a parcela de financiamento aparece com a instituição', (
+      tester,
+    ) async {
+      await pumpPage(
+        tester,
+        budgets: healthyPlan,
+        debts: [
+          Debt(
+            id: 'carro',
+            type: DebtType.financing,
+            name: 'Financiamento do carro',
+            institution: 'Banco do Brasil',
+            balance: const Money.fromCents(1000000),
+            installment: const Money.fromCents(89000),
+            dueDay: 16,
+          ),
+        ],
+      );
+
+      expect(find.text('Parcela · Financiamento do carro'), findsOneWidget);
+      expect(find.text('em 2 dias · Banco do Brasil'), findsOneWidget);
     });
 
     testWidgets('fatura vencida aparece como atrasada', (tester) async {
