@@ -1,10 +1,13 @@
 ; Instalador do Alicerce para Windows (Inno Setup 6).
-; Antes de compilar: flutter build windows --release e copiar para a pasta Release
-; as DLLs msvcp140.dll, vcruntime140.dll e vcruntime140_1.dll (de C:\Windows\System32).
+; Gere com installer\build-installer.ps1: ele faz o build de release, copia as DLLs
+; do Visual C++ e passa a versão do pubspec.yaml do app (/DAppVersion=X.Y.Z).
 ; Os caminhos abaixo são relativos a esta pasta (installer\).
 
 #define AppName "Alicerce"
-#define AppVersion "1.0.0"
+#ifndef AppVersion
+  ; Compilado direto pelo Inno Setup, sem o script: versão de desenvolvimento.
+  #define AppVersion "0.0.0"
+#endif
 #define ReleaseDir "..\apps\alicerce_app\build\windows\x64\runner\Release"
 
 [Setup]
@@ -12,6 +15,7 @@
 AppId={{br.com.dcbsys.alicerce}
 AppName={#AppName}
 AppVersion={#AppVersion}
+VersionInfoVersion={#AppVersion}
 AppPublisher=DCB Sys
 DefaultDirName={autopf}\{#AppName}
 DefaultGroupName={#AppName}

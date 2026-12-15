@@ -1,0 +1,31 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Alicerce (debug)",
+            "request": "launch",
+            "type": "dart",
+            "cwd": "apps/alicerce_app",
+            "program": "lib/main.dart",
+            "deviceId": "windows"
+        },
+        {
+            "name": "Alicerce (profile)",
+            "request": "launch",
+            "type": "dart",
+            "cwd": "apps/alicerce_app",
+            "program": "lib/main.dart",
+            "deviceId": "windows",
+            "flutterMode": "profile"
+        },
+        {
+            "name": "Alicerce (release)",
+            "request": "launch",
+            "type": "dart",
+            "cwd": "apps/alicerce_app",
+            "program": "lib/main.dart",
+            "deviceId": "windows",
+            "flutterMode": "release"
+        }
+    ]
+}

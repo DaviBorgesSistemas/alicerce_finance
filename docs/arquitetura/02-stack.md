@@ -48,7 +48,7 @@
 | Formatação | `dart format` | Aceito |
 
 ## Distribuição
-Ver [Build e distribuição](06-build-e-distribuicao.md): CI no GitHub Actions **Aceito**; instalador (MSIX ou Inno Setup) em **Proposto**.
+Ver [Build e distribuição](06-build-e-distribuicao.md): CI no GitHub Actions **Aceito**; instalador com Inno Setup **Aceito** ([ADR 0011](../adr/0011-instalador-inno-setup.md)).
 
 ## Fase do servidor (referência, fora da v1)
 | Item | Escolha prevista |

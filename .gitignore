@@ -10,3 +10,5 @@ build/
 
 # FVM Version Cache
 .fvm/
+# Instalador gerado por installer/build-installer.ps1
+installer/dist/

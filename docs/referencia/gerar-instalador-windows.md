@@ -3,37 +3,25 @@
 Passo a passo para gerar o `Alicerce-Setup.exe` à mão. A escolha do Inno Setup está em [Build e distribuição, 6.2](../arquitetura/06-build-e-distribuicao.md#62-instalador).
 
 ## Pré-requisitos
-- Flutter **3.44.4**, a versão do projeto (`.fvmrc`). Está em `.fvm\versions\3.44.4`. O `flutter` do PATH pode ser mais antigo e falha com "requires SDK version ^3.11.0".
-- [Inno Setup 6](https://jrsoftware.org/isinfo.php) instalado.
+- Flutter **3.44.4**, a versão do projeto (`.fvmrc`). O script usa o de `.fvm\versions\3.44.4` se existir; senão, usa o `flutter` do PATH e avisa. Um Flutter antigo demais falha com "requires SDK version ^3.11.0".
+- [Inno Setup 6](https://jrsoftware.org/isinfo.php) instalado (`winget install JRSoftware.InnoSetup`).
 
-## 1. Gerar o build de release
+## 1 a 4. Gerar o instalador (um comando)
+Na raiz do projeto, no PowerShell:
 ```powershell
-cd C:\Projetos\mine\alicerce_finance\apps\alicerce_app
-..\..\.fvm\versions\3.44.4\bin\flutter.bat build windows --release
+.\installer\build-installer.ps1
 ```
-Com o FVM no PATH, `fvm flutter build windows --release` faz o mesmo.
+O script:
+1. faz o build de release em `apps\alicerce_app\build\windows\x64\runner\Release\`. Essa pasta inteira é o app: `alicerce.exe`, as `.dll` (incluindo `sqlcipher.dll`) e a pasta `data\`. Copiar só o `.exe` não funciona;
+2. copia para ela as DLLs do Visual C++ (`msvcp140.dll`, `vcruntime140.dll`, `vcruntime140_1.dll`), que não vêm no build e sem as quais o app pode não abrir num Windows limpo;
+3. compila [`installer\alicerce.iss`](../../installer/alicerce.iss) com a versão do `pubspec.yaml` do app;
+4. deixa o instalador em `installer\dist\Alicerce-Setup.exe` (fora do git).
 
-O resultado fica em `apps\alicerce_app\build\windows\x64\runner\Release\`. Essa pasta inteira é o app: `alicerce.exe`, as `.dll` (incluindo `sqlcipher.dll`) e a pasta `data\`. Copiar só o `.exe` não funciona.
+Se o PowerShell recusar o script ("a execução de scripts foi desabilitada"), rode uma vez `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
 
 > O ícone vem de `apps\alicerce_app\windows\runner\resources\app_icon.ico`. Se trocar o ícone e o antigo continuar aparecendo, apague `apps\alicerce_app\build\windows` e gere de novo.
 
-## 2. Copiar as DLLs do Visual C++
-Essas três DLLs não vêm no build. Sem elas, o app pode não abrir num Windows limpo.
-```powershell
-$release = "C:\Projetos\mine\alicerce_finance\apps\alicerce_app\build\windows\x64\runner\Release"
-"msvcp140.dll","vcruntime140.dll","vcruntime140_1.dll" | ForEach-Object { Copy-Item "C:\Windows\System32\$_" $release }
-```
-Refaça este passo sempre que apagar a pasta `build`.
-
-## 3. Testar o build
-Dê duplo clique em `Release\alicerce.exe`. O app deve abrir e abrir o banco normalmente. O teste que vale é numa máquina sem o Flutter instalado.
-
-## 4. Compilar o instalador
-1. Abra [`installer\alicerce.iss`](../../installer/alicerce.iss) (duplo clique abre no Inno Setup).
-2. Aperte **Ctrl+F9** (Build > Compile).
-3. O instalador sai em `installer\dist\Alicerce-Setup.exe`.
-
-Pela linha de comando: `iscc installer\alicerce.iss`.
+Antes de levar para a família, dê duplo clique em `Release\alicerce.exe` e confira se o app abre. O teste que vale é numa máquina sem o Flutter instalado.
 
 ## 5. Instalar no computador da família
 1. Copie o `Alicerce-Setup.exe` por pendrive ou nuvem e dê duplo clique.
@@ -41,8 +29,8 @@ Pela linha de comando: `iscc installer\alicerce.iss`.
 3. Abra o app e restaure o backup ou importe a planilha, se for o caso.
 
 ## Nova versão
-1. Aumente `AppVersion` no `alicerce.iss` (e a versão no `pubspec.yaml` do app).
-2. Repita os passos 1 a 4.
+1. Aumente `version` no `pubspec.yaml` do app (ex.: `1.0.0+1` → `1.1.0+2`). É a única fonte da versão; o `alicerce.iss` a recebe do script.
+2. Rode `.\installer\build-installer.ps1`.
 3. Rode o novo instalador no computador da família. O `AppId` é o mesmo, então ele atualiza por cima.
 
 Os dados ficam em `%APPDATA%\Alicerce`, fora da pasta do programa, e não são tocados ao atualizar ou desinstalar.
@@ -66,8 +54,9 @@ Ao abrir o app de novo, ele volta ao cadastro inicial.
 ## Problemas comuns
 | Sintoma | Causa e correção |
 |---|---|
-| `requires SDK version ^3.11.0` | Usou o `flutter` do PATH. Use o do `.fvm` (passo 1). |
-| App não abre numa máquina limpa | Faltam as DLLs do Visual C++ (passo 2). |
+| `requires SDK version ^3.11.0` | O `flutter` do PATH é antigo. Rode `fvm install` na raiz para o script usar o do projeto. |
+| App não abre numa máquina limpa | Faltam as DLLs do Visual C++. Gere pelo script, que as copia. |
 | Ícone antigo no `.exe` | Build em cache. Apague `build\windows` e gere de novo. |
-| Inno Setup não acha os arquivos | O build não foi gerado, ou a pasta `build` foi apagada depois. Refaça os passos 1 e 2. |
+| "Inno Setup 6 não encontrado" | Instale com `winget install JRSoftware.InnoSetup`. |
+| Inno Setup não acha os arquivos | Compilou o `.iss` direto, sem o build. Use o script. |
 | Aviso "editor desconhecido" | Falta de assinatura de código. Siga o passo 5. |
