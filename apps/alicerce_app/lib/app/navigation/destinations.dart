@@ -79,7 +79,7 @@ enum Destination {
     path: '/relatorios',
     label: 'Relatórios',
     icon: LucideIcons.chartLine,
-    subtitle: 'Fluxo de caixa, tendências por categoria e evolução',
+    subtitle: 'Fluxo de caixa, tendências por categoria e gastos por tag',
     arrivesInPhase: 2,
     goToKey: 'r',
   ),

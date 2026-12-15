@@ -10,6 +10,7 @@ import 'package:alicerce_app/ui/goal_progress_bar.dart';
 import 'package:alicerce_app/ui/kpi_tile.dart';
 import 'package:alicerce_app/ui/money_field.dart';
 import 'package:alicerce_app/ui/money_text.dart';
+import 'package:alicerce_app/ui/sparkline.dart';
 import 'package:alicerce_core/alicerce_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -41,6 +42,21 @@ void main() {
     test('porcentagem inteira', () {
       expect(Formatters.percent(0.725), '73%');
       expect(Formatters.percent(1.15), '115%');
+    });
+
+    test('porcentagem negativa usa o sinal de menos tipográfico', () {
+      expect(Formatters.percent(-0.08), '\u22128%');
+    });
+
+    test('variação com sinal; quase zero fica sem sinal', () {
+      expect(Formatters.signedPercent(0.15), '+15%');
+      expect(Formatters.signedPercent(-0.08), '\u22128%');
+      expect(Formatters.signedPercent(-0.001), '0%');
+    });
+
+    test('mês curto com o ano, para colunas de meses', () {
+      expect(Formatters.monthShort(Month(2026, 12)), 'dez/26');
+      expect(Formatters.monthShort(Month(2025, 1)), 'jan/25');
     });
 
     test('meses e datas em português', () {
@@ -317,6 +333,26 @@ void main() {
 
     expect(find.text('—'), findsOneWidget);
     expect(find.bySemanticsLabel('Saúde financeira: Sem nota'), findsOneWidget);
+  });
+
+  testWidgets('Sparkline aceita valores negativos, no tamanho do protótipo', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      inApp(
+        const Sparkline(
+          values: [
+            Money.fromCents(10000),
+            Money.fromCents(-2000),
+            Money.fromCents(30000),
+          ],
+          color: Colors.green,
+        ),
+      ),
+    );
+
+    expect(tester.getSize(find.byType(Sparkline)), const Size(90, 26));
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('ScoreRing mostra "N de 100"', (tester) async {

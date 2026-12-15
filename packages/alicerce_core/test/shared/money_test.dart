@@ -65,6 +65,21 @@ void main() {
     });
   });
 
+  group('dividedBy (médias)', () {
+    test('R\$ 100,00 em 3 meses dá R\$ 33,33 por mês', () {
+      expect(Money.fromCents(10000).dividedBy(3), Money.fromCents(3333));
+    });
+
+    test('meio centavo arredonda para longe do zero', () {
+      expect(Money.fromCents(5).dividedBy(2), Money.fromCents(3));
+      expect(Money.fromCents(-5).dividedBy(2), Money.fromCents(-3));
+    });
+
+    test('divisor zero é erro', () {
+      expect(() => Money.fromCents(100).dividedBy(0), throwsArgumentError);
+    });
+  });
+
   group('percentage (pontos-base)', () {
     test('4,00% de R\$ 1.000,00 = R\$ 40,00', () {
       expect(Money.fromCents(100000).percentage(400), Money.fromCents(4000));

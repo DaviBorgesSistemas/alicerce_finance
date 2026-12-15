@@ -81,6 +81,7 @@ Toda tabela também se liga a `households` por `household_id` (omitido no diagra
 |---|---|---|
 | Lançamentos | Lançamentos do mês, ordenados por data | `transactions_household_date_idx` (parcial, sem excluídos) |
 | Plano | Soma por categoria num período | `transactions_household_category_date_idx` |
+| Relatórios | Entradas e saídas por mês e categoria, sem transferências (`GROUP BY` mês, categoria); totais por tag | `transactions_household_date_idx`; nas tags, também o único `(transaction_id, tag_id)` de `transaction_tags` |
 | Contas | Total e pago de cada fatura (`GROUP BY card_id, statement_month`), uso do limite | `transactions_card_statement_idx` |
 | Alerta "sem categoria" | Contagem de pendentes | `transactions_uncategorized_idx` |
 | Importação | Deduplicação | Únicos `(account_id, external_id)` e `(card_id, external_id)` + `dedup_hash` |
@@ -99,6 +100,17 @@ GROUP BY c.id, c.name;
 ```
 
 O app usa a forma sem `JOIN` (só `category_id`), com o período de um mês ou do ano inteiro (`DriftBudgetRepository.watchSpending`).
+
+Entradas e saídas por mês e categoria (tela Relatórios, `DriftReportRepository.watchCategoryTotals`). As duas somas vêm separadas, lançamento a lançamento, para o fluxo de caixa contar como as telas do mês (sem categoria, pelo sinal) e a tendência descontar os estornos; transferências e pagamentos de fatura (`transfer_id`) ficam de fora:
+```sql
+SELECT substr(date, 1, 7) AS month, category_id,
+  SUM(MAX(amount_cents, 0))  AS income_cents,
+  -SUM(MIN(amount_cents, 0)) AS expense_cents
+FROM transactions
+WHERE household_id = :household AND deleted_at IS NULL
+  AND transfer_id IS NULL AND date BETWEEN :inicio AND :fim   -- '2026-06-01' e '2026-12-31'
+GROUP BY month, category_id;
+```
 
 Plano vigente num mês (última versão com `effective_month <= mês`). A tabela é pequena (uma linha por categoria e por mês em que o plano mudou), então o app lê todas as versões e escolhe a que vale em cada mês no core (`BudgetHistory`); assim o período anual soma a versão de cada mês sem doze consultas. Uma edição grava sempre a versão do mês atual ([ADR 0012](../adr/0012-plano-versionado-e-metas.md)). A consulta equivalente em SQL:
 ```sql

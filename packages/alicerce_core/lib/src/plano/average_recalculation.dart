@@ -96,7 +96,6 @@ final class AverageRecalculation {
   static Money _monthlyAverage(Money spent, CategoryGroupKind kind) {
     final total = kind == CategoryGroupKind.income ? -spent : spent;
     if (total.isNegative) return Money.zero;
-    // Divisão inteira arredondando a metade para cima (R$ 0,005 → R$ 0,01).
-    return Money.fromCents((total.cents * 2 + monthCount) ~/ (2 * monthCount));
+    return total.dividedBy(monthCount);
   }
 }

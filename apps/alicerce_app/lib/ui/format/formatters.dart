@@ -59,9 +59,14 @@ abstract final class Formatters {
     );
   }
 
-  /// Fração como porcentagem inteira: `0.725` → `73%`.
-  static String percent(double ratio) =>
-      _percent.format(ratio).replaceAll('\u00A0', '');
+  /// Fração como porcentagem inteira: `0.725` → `73%`; negativa com o
+  /// sinal de menos tipográfico, como no protótipo: `-0.08` → `−8%`.
+  static String percent(double ratio) => _percent
+      .format(ratio)
+      .replaceAll('\u00A0', '')
+      .replaceFirst('-', _minusSign);
+
+  static const _minusSign = '\u2212';
 
   /// `dezembro de 2026`.
   static String month(Month month) => _monthYear.format(month.firstDay);
@@ -117,6 +122,20 @@ abstract final class Formatters {
   /// `seg 15/12`, para cabeçalhos de listas por dia.
   static String shortWeekdayAndDate(DateTime date) =>
       _shortWeekdayAndDate.format(date).replaceAll('.', '');
+
+  /// `dez/26`, para colunas e eixos com meses de anos diferentes.
+  static String monthShort(Month month) =>
+      '${monthAbbreviation(month.firstDay)}/'
+      '${(month.year % 100).toString().padLeft(2, '0')}';
+
+  /// Variação com sinal, em porcentagem inteira: `+15%`, `−8%`; o que
+  /// arredonda para zero fica `0%`, sem sinal.
+  static String signedPercent(double ratio) {
+    final zero = percent(0);
+    final text = percent(ratio.abs());
+    if (text == zero) return zero;
+    return ratio.isNegative ? '$_minusSign$text' : '+$text';
+  }
 
   /// `dez`, o mês abreviado sem ponto.
   static String monthAbbreviation(DateTime date) =>

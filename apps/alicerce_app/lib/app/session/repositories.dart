@@ -100,6 +100,14 @@ final budgetRepositoryProvider = Provider<BudgetRepository>((ref) {
   );
 });
 
+final reportRepositoryProvider = Provider<ReportRepository>((ref) {
+  final session = _unlockedSession(ref);
+  return DriftReportRepository(
+    database: session.connection.database,
+    householdId: session.household.id,
+  );
+});
+
 final statementImportRepositoryProvider = Provider<StatementImportRepository>((
   ref,
 ) {

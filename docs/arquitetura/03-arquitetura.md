@@ -51,7 +51,7 @@ finance/
 │  │  │  ├─ investimentos/       # Investment, objetivos, alocação
 │  │  │  ├─ protecao/            # necessidade de cobertura, apólices
 │  │  │  ├─ saude/               # nota de saúde financeira e alertas
-│  │  │  ├─ relatorios/          # fluxo de caixa, tendências
+│  │  │  ├─ relatorios/          # período, fluxo de caixa, tendência por categoria, CSV do relatório
 │  │  │  └─ sync/                # relógio lógico, regra de fusão, interface SyncTransport
 │  │  └─ test/                   # testes das regras, com exemplos numéricos
 │  └─ alicerce_data/

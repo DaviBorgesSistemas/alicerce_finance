@@ -71,6 +71,17 @@ final class Money implements Comparable<Money> {
     ];
   }
 
+  /// Divide por [divisor] arredondando para o centavo mais próximo (meio
+  /// centavo arredonda para longe do zero). Para médias: R$ 100,00 em 3
+  /// meses dá R$ 33,33. Para dividir sem perder centavos, use [splitInto].
+  Money dividedBy(int divisor) {
+    if (divisor < 1) {
+      throw ArgumentError.value(divisor, 'divisor', 'precisa ser 1 ou mais');
+    }
+    final rounded = (cents.abs() * 2 + divisor) ~/ (2 * divisor);
+    return Money.fromCents(cents.isNegative ? -rounded : rounded);
+  }
+
   /// Aplica um percentual em pontos-base (400 = 4,00%), arredondando para o
   /// centavo mais próximo (meio centavo arredonda para longe do zero).
   Money percentage(int basisPoints) {
