@@ -3,6 +3,7 @@ import 'package:alicerce_app/app/session/session.dart';
 import 'package:alicerce_app/features/agenda/agenda_providers.dart';
 import 'package:alicerce_app/features/categorias/categories_provider.dart';
 import 'package:alicerce_app/features/futuro/futuro_providers.dart';
+import 'package:alicerce_app/features/futuro/retirement_providers.dart';
 import 'package:alicerce_app/features/inicio/inicio_providers.dart';
 import 'package:alicerce_app/features/investimentos/investimentos_providers.dart';
 import 'package:alicerce_app/features/lancamentos/lancamentos_providers.dart';
@@ -50,6 +51,7 @@ final _emptyHomeOverrides = [
           allocated: Money.zero,
           monthlySaving: Money.zero,
         ),
+        retirement: null,
       ),
     ),
   ),
@@ -67,6 +69,10 @@ final _emptyHomeOverrides = [
   recentTransactionsProvider.overrideWith((_) => Stream.value(const [])),
   categoriesProvider.overrideWith((_) => Stream.value(const [])),
   projectsProvider.overrideWith((_) => Stream.value(const [])),
+  retirementPlanProvider.overrideWith(
+    (_) => Stream.value(RetirementPlan.defaults),
+  ),
+  peopleProvider.overrideWith((_) => Stream.value(const [])),
   upcomingEventsProvider.overrideWith((_, _) => const AsyncData([])),
 ];
 

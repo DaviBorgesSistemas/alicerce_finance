@@ -1,6 +1,7 @@
 import 'package:alicerce_app/app/session/repositories.dart';
 import 'package:alicerce_app/app/theme/app_theme.dart';
 import 'package:alicerce_app/features/futuro/futuro_page.dart';
+import 'package:alicerce_app/features/futuro/retirement_providers.dart';
 import 'package:alicerce_core/alicerce_core.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,8 +9,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../contas/fake_repositories.dart';
 import '../lancamentos/fake_lancamentos_repositories.dart';
 import 'fake_project_repository.dart';
+import 'fake_retirement_repository.dart';
 
 void main() {
   setUpAll(() => initializeDateFormatting('pt_BR'));
@@ -102,6 +105,19 @@ void main() {
           ),
           categoryRepositoryProvider.overrideWithValue(
             FakeCategoryRepository([vehicles, trips, groceries]),
+          ),
+          // Sem data de nascimento o simulador só mostra o convite; os
+          // testes dele ficam em retirement_simulator_test.dart.
+          retirementRepositoryProvider.overrideWithValue(
+            FakeRetirementRepository(),
+          ),
+          personRepositoryProvider.overrideWithValue(
+            FakePersonRepository(const [
+              Person(id: 'p-ana', name: 'Ana', kind: PersonKind.holder),
+            ]),
+          ),
+          retirementInvestedTodayProvider.overrideWithValue(
+            const AsyncData(Money.zero),
           ),
           clockProvider.overrideWithValue(() => DateTime(2026, 12, 15)),
         ],

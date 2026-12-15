@@ -60,4 +60,31 @@ void main() {
     expect(await repository.watchEmergencyMonths().first, 6);
     expect(await database.select(database.syncOutbox).get(), isEmpty);
   });
+
+  test('família nova começa sem meta de investimento mensal', () async {
+    expect(await repository.watchMonthlyInvestmentGoal().first, Money.zero);
+  });
+
+  test(
+    'grava a meta de investimento mensal e registra na sync_outbox',
+    () async {
+      final observed = expectLater(
+        repository.watchMonthlyInvestmentGoal(),
+        emitsInOrder([Money.zero, const Money.fromCents(150000)]),
+      );
+
+      await repository.saveMonthlyInvestmentGoal(const Money.fromCents(150000));
+      await observed;
+
+      final outbox = await database.select(database.syncOutbox).get();
+      expect(outbox.single.entity, 'households');
+    },
+  );
+
+  test('recusa meta de investimento negativa', () async {
+    await expectLater(
+      repository.saveMonthlyInvestmentGoal(const Money.fromCents(-1)),
+      throwsA(isA<ArgumentError>()),
+    );
+  });
 }

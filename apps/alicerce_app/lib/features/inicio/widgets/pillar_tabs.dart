@@ -79,7 +79,16 @@ class _PillarTab extends StatelessWidget {
       ),
       PillarNeedsPlanIncome() => (0, true, 'sem nota: falta a renda no plano'),
       PillarNeedsAssets() => (0, true, 'sem nota: falta cadastrar ativos'),
-      PillarNotYetAvailable() => (0, false, 'chega na Fase 3'),
+      PillarNeedsRetirementSetup(:final missing) => (
+        0,
+        true,
+        switch (missing) {
+          RetirementSetupStep.birthDate =>
+            'sem nota: falta a data de nascimento',
+          RetirementSetupStep.desiredIncome =>
+            'sem nota: falta a renda desejada na aposentadoria',
+        },
+      ),
     };
     return Semantics(
       button: true,
@@ -160,7 +169,7 @@ class _TabHeader extends StatelessWidget {
   }
 }
 
-/// "82/100", ou "— Fase 3" no pilar que ainda não existe.
+/// "82/100", ou "—/100" no pilar sem nota.
 class _TabScore extends StatelessWidget {
   const _TabScore({required this.assessment});
 
@@ -172,7 +181,7 @@ class _TabScore extends StatelessWidget {
       ScoredPillar(:final score) => ('$score', '/100'),
       PillarNeedsPlanIncome() => ('—', '/100'),
       PillarNeedsAssets() => ('—', '/100'),
-      PillarNotYetAvailable() => ('—', '  Fase 3'),
+      PillarNeedsRetirementSetup() => ('—', '/100'),
     };
     return Text.rich(
       TextSpan(

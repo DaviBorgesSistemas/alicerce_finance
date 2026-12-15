@@ -3,10 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/theme/app_sizes.dart';
 import 'widgets/projects_content.dart';
 import 'widgets/projects_header.dart';
+import 'widgets/retirement_section.dart';
 
-/// Futuro: "estamos no caminho dos nossos planos?". Por enquanto traz a
-/// seção Projetos de vida; a simulação de aposentadoria chega no próximo
-/// item do roadmap.
+/// Futuro: "estamos no caminho dos nossos planos?". Traz o simulador de
+/// aposentadoria (independência financeira) e, abaixo, os projetos de vida.
 class FuturoPage extends StatelessWidget {
   const FuturoPage({super.key});
 
@@ -25,7 +25,11 @@ class FuturoPage extends StatelessWidget {
           constraints: const BoxConstraints(maxWidth: AppSizes.contentMaxWidth),
           child: const Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [ProjectsHeader(), ProjectsContent()],
+            children: [
+              RetirementSection(),
+              ProjectsHeader(),
+              ProjectsContent(),
+            ],
           ),
         ),
       ),

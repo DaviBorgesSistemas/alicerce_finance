@@ -13,6 +13,17 @@ final personRepositoryProvider = Provider<PersonRepository>((ref) {
   final session = _unlockedSession(ref);
   return DriftPersonRepository(
     database: session.connection.database,
+    writer: session.connection.writer,
+    householdId: session.household.id,
+    now: ref.watch(clockProvider),
+  );
+});
+
+final retirementRepositoryProvider = Provider<RetirementRepository>((ref) {
+  final session = _unlockedSession(ref);
+  return DriftRetirementRepository(
+    database: session.connection.database,
+    writer: session.connection.writer,
     householdId: session.household.id,
   );
 });

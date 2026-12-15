@@ -43,6 +43,8 @@ export 'src/repositories/drift_possession_repository.dart'
     show DriftPossessionRepository;
 export 'src/repositories/drift_project_repository.dart'
     show DriftProjectRepository;
+export 'src/repositories/drift_retirement_repository.dart'
+    show DriftRetirementRepository;
 export 'src/repositories/drift_person_repository.dart'
     show DriftPersonRepository;
 export 'src/repositories/drift_report_repository.dart'

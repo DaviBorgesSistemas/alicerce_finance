@@ -111,6 +111,32 @@ final class EmergencyReserveFunded extends HealthMessage {
   HealthMessageLevel get level => _fundedLevel(ratio);
 }
 
+/// O patrimônio projetado para a aposentadoria cobre [ratio] do capital
+/// necessário (0,5 = 50%; passa de 1 se sobrar).
+final class RetirementCapitalFunded extends HealthMessage {
+  const RetirementCapitalFunded(this.ratio);
+
+  final double ratio;
+
+  @override
+  HealthMessageLevel get level => _fundedLevel(ratio);
+}
+
+/// Para chegar ao capital necessário, a família precisa investir
+/// [monthlyContribution] por mês até os [retireAge] anos.
+final class RetirementContributionNeeded extends HealthMessage {
+  const RetirementContributionNeeded({
+    required this.monthlyContribution,
+    required this.retireAge,
+  });
+
+  final Money monthlyContribution;
+  final int retireAge;
+
+  @override
+  HealthMessageLevel get level => HealthMessageLevel.warning;
+}
+
 /// [ratio] do valor necessário dos projetos de curto prazo (até 2 anos) já
 /// está guardado (0,5 = 50%; no máximo 1).
 final class ShortTermProjectsFunded extends HealthMessage {

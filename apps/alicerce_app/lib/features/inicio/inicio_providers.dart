@@ -5,6 +5,7 @@ import '../../app/session/repositories.dart';
 import '../../app/state/when_all_loaded.dart';
 import '../categorias/categories_provider.dart';
 import '../contas/contas_providers.dart';
+import '../futuro/retirement_providers.dart';
 import '../investimentos/investimentos_providers.dart';
 import '../lancamentos/lancamentos_providers.dart';
 import '../patrimonio/patrimonio_providers.dart';
@@ -26,8 +27,16 @@ final financialHealthProvider = Provider<AsyncValue<FinancialHealth>>((ref) {
   final netWorth = ref.watch(netWorthProvider);
   final emergencyReserve = ref.watch(emergencyReserveProgressProvider);
   final shortTermProjects = ref.watch(shortTermProjectSummaryProvider);
+  final retirement = ref.watch(savedRetirementProjectionProvider);
   return whenAllLoaded(
-    [plan, transactions, netWorth, emergencyReserve, shortTermProjects],
+    [
+      plan,
+      transactions,
+      netWorth,
+      emergencyReserve,
+      shortTermProjects,
+      retirement,
+    ],
     () {
       final uncategorized = transactions.requireValue.where(
         (transaction) => transaction.isUncategorized,
@@ -38,6 +47,7 @@ final financialHealthProvider = Provider<AsyncValue<FinancialHealth>>((ref) {
         netWorth: netWorth.requireValue,
         emergencyReserve: emergencyReserve.requireValue,
         shortTermProjects: shortTermProjects.requireValue,
+        retirement: retirement.requireValue,
       );
     },
   );

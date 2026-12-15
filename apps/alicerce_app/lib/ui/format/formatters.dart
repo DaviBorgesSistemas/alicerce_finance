@@ -43,6 +43,31 @@ abstract final class Formatters {
   static String moneyRounded(Money value) =>
       _roundedCurrency.format(value.cents / 100).replaceAll('\u00A0', ' ');
 
+  static final _oneDecimal = NumberFormat.decimalPatternDigits(
+    locale: 'pt_BR',
+    decimalDigits: 1,
+  );
+
+  /// Valor curto para eixos de gráfico: `R$ 850`, `R$ 12,5 mil`, `R$ 1,2 mi`.
+  /// Não serve para mostrar um valor exato: use [money].
+  static String moneyCompact(Money value) {
+    const thousand = 1000;
+    const million = 1000000;
+    final reais = value.cents.abs() / 100;
+    final sign = value.isNegative ? _minusSign : '';
+    if (reais >= million) {
+      return '${sign}R\$ ${_trimmedDecimal(reais / million)} mi';
+    }
+    if (reais >= thousand) {
+      return '${sign}R\$ ${_trimmedDecimal(reais / thousand)} mil';
+    }
+    return '${sign}R\$ ${reais.round()}';
+  }
+
+  /// `1,2` e, sem casa inútil, `2` (não `2,0`).
+  static String _trimmedDecimal(double number) =>
+      _oneDecimal.format(number).replaceFirst(RegExp(r',0$'), '');
+
   /// `1.235`, sem símbolo nem sinal, arredondado ao real: para os dias do
   /// calendário, onde não cabe mais.
   static String amountRounded(Money value) =>

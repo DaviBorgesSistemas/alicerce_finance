@@ -22,6 +22,12 @@ enum HealthAction {
   /// Abre a tela Futuro, para ver os projetos.
   viewProjects('Ver projetos'),
 
+  /// Abre a tela Futuro, no simulador de aposentadoria.
+  viewFuture('Ver futuro'),
+
+  /// Abre a tela Futuro, para informar o que falta no simulador.
+  openFuture('Abrir Futuro'),
+
   /// Abre Lançamentos no mês de hoje, só com os sem categoria.
   categorize('Categorizar');
 
@@ -44,22 +50,6 @@ extension HealthPillarTexts on HealthPillar {
     HealthPillar.wealthSolidity => LucideIcons.landmark,
     HealthPillar.independence => LucideIcons.umbrella,
     HealthPillar.reservesAndGoals => LucideIcons.piggyBank,
-  };
-
-  /// Para os pilares que ainda não têm nota: o que vão medir e quando
-  /// chegam.
-  String get upcomingDescription => switch (this) {
-    HealthPillar.monthControl =>
-      'Compara os gastos do plano com a renda e o peso das dívidas.',
-    HealthPillar.wealthSolidity =>
-      'Compara as dívidas com o que a família tem e mostra quanto do '
-          'patrimônio gera renda.',
-    HealthPillar.independence =>
-      'Vai comparar o patrimônio projetado com o necessário para a '
-          'aposentadoria. Chega na Fase 3, com o simulador do Futuro.',
-    HealthPillar.reservesAndGoals =>
-      'Mostra quanto da reserva de emergência e dos projetos de curto prazo '
-          'já está guardado.',
   };
 }
 
@@ -148,7 +138,39 @@ final class HealthMessageText {
       highlight: Formatters.percent(share),
       after: ' dos ativos estão gerando renda.',
     ),
+    RetirementCapitalFunded(:final ratio) => HealthMessageText(
+      before: 'O patrimônio projetado representa ',
+      highlight: Formatters.percent(ratio),
+      after: ' do necessário para a independência financeira.',
+      action: ratio < 1 ? HealthAction.viewFuture : null,
+    ),
+    RetirementContributionNeeded(
+      :final monthlyContribution,
+      :final retireAge,
+    ) =>
+      HealthMessageText(
+        before: 'Para chegar lá, invistam cerca de ',
+        highlight: '${Formatters.money(monthlyContribution)}/mês',
+        after: ' até os $retireAge anos.',
+      ),
   };
+
+  /// O que pedir quando o pilar de independência ainda não tem nota.
+  factory HealthMessageText.ofRetirementSetup(RetirementSetupStep missing) =>
+      switch (missing) {
+        RetirementSetupStep.birthDate => const HealthMessageText(
+          before: 'Informe a ',
+          highlight: 'data de nascimento',
+          after: ' de quem vai se aposentar para calcular.',
+          action: HealthAction.openFuture,
+        ),
+        RetirementSetupStep.desiredIncome => const HealthMessageText(
+          before: 'Defina a ',
+          highlight: 'renda desejada',
+          after: ' na aposentadoria para calcular.',
+          action: HealthAction.openFuture,
+        ),
+      };
 
   final String before;
   final String highlight;

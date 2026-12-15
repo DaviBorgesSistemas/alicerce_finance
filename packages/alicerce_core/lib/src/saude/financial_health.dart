@@ -1,4 +1,5 @@
 import '../futuro/project_summary.dart';
+import '../futuro/retirement_projection.dart';
 import '../investimentos/goal_progress.dart';
 import '../patrimonio/net_worth.dart';
 import '../plano/plan_summary.dart';
@@ -15,7 +16,6 @@ enum HealthPillar {
   wealthSolidity,
 
   /// Patrimônio projetado contra o necessário para se aposentar (SAU-08).
-  /// Fase 3.
   independence,
 
   /// Reserva de emergência e projetos de curto prazo já guardados (SAU-09).
@@ -61,10 +61,21 @@ final class PillarNeedsAssets extends PillarAssessment {
   const PillarNeedsAssets(super.pillar);
 }
 
-/// Pilar que depende de uma tela que o app ainda não tem (a aposentadoria).
-/// Fica fora da nota geral.
-final class PillarNotYetAvailable extends PillarAssessment {
-  const PillarNotYetAvailable(super.pillar);
+/// O que falta informar para o pilar de independência ter nota.
+enum RetirementSetupStep {
+  /// A data de nascimento de quem vai se aposentar (sem idade não há conta).
+  birthDate,
+
+  /// A renda desejada na aposentadoria, maior que as outras fontes.
+  desiredIncome,
+}
+
+/// Pilar de independência que ainda não tem nota porque falta informar
+/// [missing] no simulador. Fica fora da nota geral.
+final class PillarNeedsRetirementSetup extends PillarAssessment {
+  const PillarNeedsRetirementSetup(super.pillar, {required this.missing});
+
+  final RetirementSetupStep missing;
 }
 
 /// A nota de saúde financeira da família (SAU-01): cada pilar e a nota
@@ -78,17 +89,19 @@ final class FinancialHealth {
   /// Avalia pelo plano de hoje, pelos lançamentos sem categoria do mês, pelo
   /// patrimônio, pela reserva de emergência ([emergencyReserve]: o alocado
   /// nela contra a reserva ideal do plano) e pelos projetos de curto prazo
-  /// ([shortTermProjects]: só ativos e não vencidos).
+  /// ([shortTermProjects]: só ativos e não vencidos) e pela simulação da
+  /// aposentadoria salva ([retirement]; `null` = sem data de nascimento).
   factory FinancialHealth.assess({
     required PlanSummary plan,
     required int uncategorizedThisMonth,
     required NetWorth netWorth,
     required GoalProgress emergencyReserve,
     required ProjectHorizonSummary shortTermProjects,
+    required RetirementProjection? retirement,
   }) => FinancialHealth([
     _assessMonthControl(plan, uncategorizedThisMonth),
     _assessWealthSolidity(netWorth),
-    const PillarNotYetAvailable(HealthPillar.independence),
+    _assessIndependence(retirement),
     _assessReservesAndGoals(plan, emergencyReserve, shortTermProjects),
   ]);
 
@@ -200,6 +213,39 @@ final class FinancialHealth {
         else
           const NoDebts(),
         IncomeGeneratingAssets(investedShare),
+      ],
+    );
+  }
+
+  /// SAU-08: a nota é a parte do capital necessário que o patrimônio
+  /// projetado cobre, limitada a 100%. Sem data de nascimento ou sem renda
+  /// desejada não há o que comparar e o pilar pede o que falta.
+  static PillarAssessment _assessIndependence(
+    RetirementProjection? retirement,
+  ) {
+    if (retirement == null) {
+      return const PillarNeedsRetirementSetup(
+        HealthPillar.independence,
+        missing: RetirementSetupStep.birthDate,
+      );
+    }
+    if (!retirement.hasGoal) {
+      return const PillarNeedsRetirementSetup(
+        HealthPillar.independence,
+        missing: RetirementSetupStep.desiredIncome,
+      );
+    }
+    final fundedRatio = retirement.fundedRatio;
+    return ScoredPillar(
+      HealthPillar.independence,
+      score: (fundedRatio.clamp(0.0, 1.0) * 100).round(),
+      messages: [
+        RetirementCapitalFunded(fundedRatio),
+        if (retirement.requiredMonthlyContribution.isPositive)
+          RetirementContributionNeeded(
+            monthlyContribution: retirement.requiredMonthlyContribution,
+            retireAge: retirement.plan.retireAge,
+          ),
       ],
     );
   }

@@ -2,6 +2,7 @@ import 'package:alicerce_app/app/session/repositories.dart';
 import 'package:alicerce_app/app/theme/app_theme.dart';
 import 'package:alicerce_app/features/inicio/inicio_page.dart';
 import 'package:alicerce_app/features/lancamentos/lancamentos_controller.dart';
+import 'package:alicerce_app/ui/format/formatters.dart';
 import 'package:alicerce_core/alicerce_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,6 +15,7 @@ import '../lancamentos/fake_lancamentos_repositories.dart';
 import '../plano/fake_budget_repository.dart';
 import '../plano/fake_household_repository.dart';
 import '../futuro/fake_project_repository.dart';
+import '../futuro/fake_retirement_repository.dart';
 import '../investimentos/fake_investment_repository.dart';
 import '../patrimonio/fake_patrimonio_repositories.dart';
 
@@ -101,6 +103,8 @@ void main() {
     List<Project> projects = const [],
     List<Investment> investments = const [],
     List<Account> accounts = const [],
+    List<Person> people = const [],
+    RetirementPlan retirementPlan = RetirementPlan.defaults,
   }) async {
     tester.view.physicalSize = const Size(1440, 1200);
     tester.view.devicePixelRatio = 1;
@@ -160,6 +164,12 @@ void main() {
         projectRepositoryProvider.overrideWithValue(
           FakeProjectRepository(projects),
         ),
+        retirementRepositoryProvider.overrideWithValue(
+          FakeRetirementRepository(retirementPlan),
+        ),
+        personRepositoryProvider.overrideWithValue(
+          FakePersonRepository(people),
+        ),
         netWorthSnapshotRepositoryProvider.overrideWithValue(
           FakeNetWorthSnapshotRepository(),
         ),
@@ -193,8 +203,8 @@ void main() {
     expect(find.text('Excelente'), findsWidgets);
     expect(
       find.text(
-        'Por enquanto, a nota considera só Controle do mês, Reservas e '
-        'objetivos. Os outros pilares chegam na Fase 3.',
+        'A nota considera só Controle do mês, Reservas e objetivos. '
+        'Complete os dados dos outros pilares para incluí-los.',
       ),
       findsOneWidget,
     );
@@ -265,19 +275,142 @@ void main() {
     expect(view.filter.onlyUncategorized, isTrue);
   });
 
-  testWidgets('pilar da Fase 3 explica o que vai medir e quando chega', (
-    tester,
-  ) async {
-    await pumpPage(tester, budgets: healthyPlan);
-
-    await tester.tap(find.text('Rumo à independência').first);
-    await tester.pumpAndSettle();
-
-    expect(
-      find.textContaining('Chega na Fase 3, com o simulador do Futuro'),
-      findsOneWidget,
+  group('rumo à independência', () {
+    // Nasceu em 14/12/1991: tem 35 anos no dia do teste e se aposenta aos 65.
+    final ana = Person(
+      id: 'ana',
+      name: 'Ana',
+      kind: PersonKind.holder,
+      birthDate: DateTime(1991, 12, 14),
     );
-    expect(find.text('Ainda sem nota'), findsOneWidget);
+    const desiredIncomePlan = RetirementPlan(
+      desiredIncome: Money.fromCents(1000000),
+    );
+    Investment retirementInvestment(int cents) => Investment(
+      id: 'aposentadoria',
+      accountId: nubank.id,
+      product: 'Previdência',
+      assetClass: AssetClass.cdb,
+      category: AssetCategory.fixedIncome,
+      liquidity: Liquidity.daily,
+      goal: InvestmentGoal.financialIndependence,
+      balance: Money.fromCents(cents),
+      balanceUpdatedAt: DateTime(2026, 12, 1),
+    );
+    RetirementProjection projectionOf(int investedCents) => simulateRetirement(
+      plan: desiredIncomePlan,
+      currentAge: 35,
+      investedToday: Money.fromCents(investedCents),
+    );
+
+    testWidgets('patrimônio abaixo do necessário dá nota, pede o aporte e '
+        'leva ao Futuro', (tester) async {
+      const investedCents = 1000000;
+      final projection = projectionOf(investedCents);
+      await pumpPage(
+        tester,
+        budgets: healthyPlan,
+        people: [ana],
+        retirementPlan: desiredIncomePlan,
+        investments: [retirementInvestment(investedCents)],
+      );
+
+      await tester.tap(find.text('Rumo à independência').first);
+      await tester.pumpAndSettle();
+
+      final percent = Formatters.percent(projection.fundedRatio);
+      expect(
+        find.text(
+          'O patrimônio projetado representa $percent do necessário para a '
+          'independência financeira.',
+        ),
+        findsOneWidget,
+      );
+      final monthly = Formatters.money(projection.requiredMonthlyContribution);
+      expect(
+        find.text(
+          'Para chegar lá, invistam cerca de $monthly/mês até os 65 anos.',
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Ver futuro'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Tela Futuro'), findsOneWidget);
+    });
+
+    testWidgets('patrimônio acima do necessário mostra o valor real, sem '
+        'aporte nem ação', (tester) async {
+      // Capital necessário de cerca de R$ 2,1 milhões; R$ 1 milhão hoje
+      // rende bem mais que isso até os 65 anos.
+      const investedCents = 100000000;
+      final projection = projectionOf(investedCents);
+      expect(projection.fundedRatio, greaterThan(1));
+      await pumpPage(
+        tester,
+        budgets: healthyPlan,
+        people: [ana],
+        retirementPlan: desiredIncomePlan,
+        investments: [retirementInvestment(investedCents)],
+      );
+
+      await tester.tap(find.text('Rumo à independência').first);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.textContaining(
+          'representa ${Formatters.percent(projection.fundedRatio)} do '
+          'necessário',
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Para chegar lá'), findsNothing);
+      expect(find.text('Ver futuro'), findsNothing);
+    });
+
+    testWidgets('sem data de nascimento, pede a data e leva ao Futuro', (
+      tester,
+    ) async {
+      await pumpPage(
+        tester,
+        budgets: healthyPlan,
+        people: [const Person(id: 'ana', name: 'Ana', kind: PersonKind.holder)],
+        retirementPlan: desiredIncomePlan,
+      );
+
+      await tester.tap(find.text('Rumo à independência').first);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+          'Informe a data de nascimento de quem vai se aposentar para '
+          'calcular.',
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Abrir Futuro'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Tela Futuro'), findsOneWidget);
+    });
+
+    testWidgets('sem renda desejada, pede a renda e leva ao Futuro', (
+      tester,
+    ) async {
+      await pumpPage(tester, budgets: healthyPlan, people: [ana]);
+
+      await tester.tap(find.text('Rumo à independência').first);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Defina a renda desejada na aposentadoria para calcular.'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Abrir Futuro'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Tela Futuro'), findsOneWidget);
+    });
   });
 
   group('reservas e objetivos', () {
@@ -459,9 +592,9 @@ void main() {
 
       expect(
         find.text(
-          'Por enquanto, a nota considera só Controle do mês, Solidez '
-          'patrimonial, Reservas e objetivos. Os outros pilares chegam na '
-          'Fase 3.',
+          'A nota considera só Controle do mês, Solidez patrimonial, Reservas '
+          'e objetivos. Complete os dados dos outros pilares para '
+          'incluí-los.',
         ),
         findsOneWidget,
       );

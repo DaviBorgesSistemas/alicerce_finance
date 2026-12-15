@@ -34,6 +34,8 @@ final class InicioActions {
       case HealthAction.allocate:
         goTo(Destination.investimentos);
       case HealthAction.viewProjects:
+      case HealthAction.viewFuture:
+      case HealthAction.openFuture:
         goTo(Destination.futuro);
       case HealthAction.categorize:
         _ref.read(lancamentosControllerProvider.notifier)

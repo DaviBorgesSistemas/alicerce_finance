@@ -67,18 +67,35 @@ void main() {
     monthlySaving: Money.zero,
   );
 
+  /// Simulação com os valores já resolvidos, sem rodar a conta de juros.
+  RetirementProjection retirementOf({
+    required int requiredCapitalCents,
+    required int projectedCents,
+    int requiredMonthlyCents = 0,
+    int retireAge = 65,
+  }) => RetirementProjection(
+    plan: RetirementPlan(retireAge: retireAge),
+    currentAge: 35,
+    requiredCapital: Money.fromCents(requiredCapitalCents),
+    requiredMonthlyContribution: Money.fromCents(requiredMonthlyCents),
+    points: const [],
+    projectedAtRetirement: Money.fromCents(projectedCents),
+  );
+
   FinancialHealth assess(
     Map<String, BudgetValues> plan, {
     int uncategorizedThisMonth = 0,
     NetWorth? netWorth,
     GoalProgress? emergencyReserve,
     ProjectHorizonSummary? shortTermProjects,
+    RetirementProjection? retirement,
   }) => FinancialHealth.assess(
     plan: PlanSummary.of(categories, plan),
     uncategorizedThisMonth: uncategorizedThisMonth,
     netWorth: netWorth ?? netWorthOf(),
     emergencyReserve: emergencyReserve ?? reserveOf(allocatedCents: 0),
     shortTermProjects: shortTermProjects ?? shortTermOf(),
+    retirement: retirement,
   );
 
   ScoredPillar monthControlOf(FinancialHealth health) =>
@@ -269,7 +286,7 @@ void main() {
         ],
       );
       expect(health.pillars[1], isA<PillarNeedsAssets>());
-      expect(health.pillars[2], isA<PillarNotYetAvailable>());
+      expect(health.pillars[2], isA<PillarNeedsRetirementSetup>());
       expect(health.pillars[3], isA<ScoredPillar>());
     });
 
@@ -277,10 +294,156 @@ void main() {
       const health = FinancialHealth([
         ScoredPillar(HealthPillar.monthControl, score: 82, messages: []),
         ScoredPillar(HealthPillar.wealthSolidity, score: 45, messages: []),
-        PillarNotYetAvailable(HealthPillar.independence),
+        PillarNeedsRetirementSetup(
+          HealthPillar.independence,
+          missing: RetirementSetupStep.birthDate,
+        ),
       ]);
 
       expect(health.overallScore, 64);
+    });
+
+    test('com os quatro pilares avaliados, a nota é a média dos quatro', () {
+      final health = assess(
+        {
+          salario.id: values(1000000, 1000000),
+          mercado.id: values(700000, 700000),
+        },
+        netWorth: netWorthOf(investmentsCents: 5000000),
+        retirement: retirementOf(
+          requiredCapitalCents: 100000000,
+          projectedCents: 50000000,
+        ),
+      );
+
+      // Controle do mês 100, solidez 100, independência 50, reservas 100.
+      expect(health.scoredPillarCount, 4);
+      expect(health.overallScore, 88);
+    });
+  });
+
+  group('rumo à independência', () {
+    ScoredPillar independenceOf(FinancialHealth health) =>
+        health.pillars[2] as ScoredPillar;
+
+    test('patrimônio projetado igual ao necessário dá 100 e é boa notícia', () {
+      final health = assess(
+        {},
+        retirement: retirementOf(
+          requiredCapitalCents: 100000000,
+          projectedCents: 100000000,
+        ),
+      );
+
+      final pillar = independenceOf(health);
+      expect(pillar.score, 100);
+      expect(pillar.messages.single, isA<RetirementCapitalFunded>());
+      expect(pillar.messages.single.level, HealthMessageLevel.good);
+      expect(pillar.hasAlert, isFalse);
+    });
+
+    test('metade do necessário dá 50 e pede atenção, com o aporte '
+        'necessário', () {
+      final health = assess(
+        {},
+        retirement: retirementOf(
+          requiredCapitalCents: 100000000,
+          projectedCents: 50000000,
+          requiredMonthlyCents: 250000,
+          retireAge: 60,
+        ),
+      );
+
+      final pillar = independenceOf(health);
+      expect(pillar.score, 50);
+      final funded = pillar.messages.first as RetirementCapitalFunded;
+      expect(funded.ratio, closeTo(0.5, 0.0001));
+      expect(funded.level, HealthMessageLevel.warning);
+      final contribution = pillar.messages.last as RetirementContributionNeeded;
+      expect(contribution.monthlyContribution, const Money.fromCents(250000));
+      expect(contribution.retireAge, 60);
+      expect(contribution.level, HealthMessageLevel.warning);
+    });
+
+    test('menos de metade do necessário é ruim', () {
+      final health = assess(
+        {},
+        retirement: retirementOf(
+          requiredCapitalCents: 100000000,
+          projectedCents: 20000000,
+          requiredMonthlyCents: 400000,
+        ),
+      );
+
+      final pillar = independenceOf(health);
+      expect(pillar.score, 20);
+      expect(pillar.messages.first.level, HealthMessageLevel.bad);
+    });
+
+    test('150% do necessário limita a nota a 100, mas a mensagem mostra '
+        '150%', () {
+      final health = assess(
+        {},
+        retirement: retirementOf(
+          requiredCapitalCents: 100000000,
+          projectedCents: 150000000,
+        ),
+      );
+
+      final pillar = independenceOf(health);
+      expect(pillar.score, 100);
+      expect(
+        (pillar.messages.single as RetirementCapitalFunded).ratio,
+        closeTo(1.5, 0.0001),
+      );
+    });
+
+    test('sem data de nascimento, o pilar pede a data e fica fora da '
+        'média', () {
+      final health = assess({
+        salario.id: values(1000000, 1000000),
+        mercado.id: values(700000, 700000),
+      });
+
+      final pillar = health.pillars[2] as PillarNeedsRetirementSetup;
+      expect(pillar.missing, RetirementSetupStep.birthDate);
+      // Só o controle do mês e as reservas (solidez também sem dados).
+      expect(health.scoredPillarCount, 2);
+    });
+
+    test('sem renda desejada maior que as outras fontes, o pilar pede a '
+        'renda', () {
+      final health = assess(
+        {},
+        retirement: retirementOf(requiredCapitalCents: 0, projectedCents: 0),
+      );
+
+      final pillar = health.pillars[2] as PillarNeedsRetirementSetup;
+      expect(pillar.missing, RetirementSetupStep.desiredIncome);
+    });
+
+    test('quem já passou da idade de aposentar é avaliado pelo patrimônio '
+        'de hoje', () {
+      final projection = simulateRetirement(
+        plan: const RetirementPlan(
+          desiredIncome: Money.fromCents(500000),
+          retireAge: 60,
+        ),
+        currentAge: 70,
+        investedToday: const Money.fromCents(20000000),
+      );
+
+      final pillar = assess({}, retirement: projection).pillars[2];
+
+      expect(pillar, isA<ScoredPillar>());
+      expect(
+        (pillar as ScoredPillar).messages.first,
+        isA<RetirementCapitalFunded>().having(
+          (message) => message.ratio,
+          'ratio',
+          closeTo(projection.fundedRatio, 0.0001),
+        ),
+      );
     });
   });
 

@@ -6,12 +6,31 @@ import 'package:alicerce_core/alicerce_core.dart';
 /// lista e emitem a lista nova a cada gravação, como os streams do drift.
 
 final class FakePersonRepository implements PersonRepository {
-  FakePersonRepository(this.people);
+  FakePersonRepository(List<Person> initial) : people = [...initial];
 
   final List<Person> people;
+  final _changes = StreamController<void>.broadcast();
 
   @override
-  Stream<List<Person>> watchAll() => Stream.value(people);
+  Stream<List<Person>> watchAll() async* {
+    yield List.unmodifiable(people);
+    await for (final _ in _changes.stream) {
+      yield List.unmodifiable(people);
+    }
+  }
+
+  @override
+  Future<void> setBirthDate(String personId, DateTime? birthDate) async {
+    final index = people.indexWhere((person) => person.id == personId);
+    final person = people[index];
+    people[index] = Person(
+      id: person.id,
+      name: person.name,
+      kind: person.kind,
+      birthDate: birthDate,
+    );
+    _changes.add(null);
+  }
 }
 
 final class FakeAccountRepository implements AccountRepository {

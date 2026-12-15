@@ -91,8 +91,8 @@ class _OverallScore extends StatelessWidget {
     final note = switch (scoredCount) {
       0 => 'Informe a renda média no plano para calcular a nota.',
       final count when count < health.pillars.length =>
-        'Por enquanto, a nota considera só '
-            '${_scoredPillarNames()}. Os outros pilares chegam na Fase 3.',
+        'A nota considera só ${_scoredPillarNames()}. Complete os dados dos '
+            'outros pilares para incluí-los.',
       _ => null,
     };
     return Column(

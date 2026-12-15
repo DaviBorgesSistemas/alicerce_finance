@@ -318,7 +318,7 @@ CREATE TABLE retirement_plans (                   -- um por família
   updated_at                 TEXT NOT NULL,
   deleted_at                 TEXT,
   CHECK (life_expectancy > retire_age)
-) STRICT;
+) STRICT AS RetirementPlanRow;
 CREATE UNIQUE INDEX retirement_plans_household_uq ON retirement_plans (household_id) WHERE deleted_at IS NULL;
 
 -- ---------------------------------------------------------------------

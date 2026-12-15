@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// O erro é lido por `hasError`, e não por `AsyncError`: enquanto o
 /// Riverpod tenta de novo sozinho, a fonte fica "carregando com erro".
 AsyncValue<R> whenAllLoaded<R>(
-  List<AsyncValue<Object>> sources,
+  List<AsyncValue<Object?>> sources,
   R Function() build,
 ) {
   for (final source in sources) {

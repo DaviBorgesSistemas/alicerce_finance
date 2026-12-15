@@ -31,12 +31,13 @@ class PillarDetail extends StatelessWidget {
       ),
       PillarNeedsPlanIncome() => (null, colors.line2, 'Sem nota'),
       PillarNeedsAssets() => (null, colors.line2, 'Sem nota'),
-      PillarNotYetAvailable() => (null, colors.line2, 'Ainda sem nota'),
+      PillarNeedsRetirementSetup() => (null, colors.line2, 'Sem nota'),
     };
     final messages = switch (assessment) {
       ScoredPillar(:final messages) => messages,
       PillarNeedsPlanIncome(:final messages) => messages,
-      PillarNeedsAssets() || PillarNotYetAvailable() => const <HealthMessage>[],
+      PillarNeedsAssets() ||
+      PillarNeedsRetirementSetup() => const <HealthMessage>[],
     };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -94,8 +95,12 @@ class PillarDetail extends StatelessWidget {
                 ),
                 onAction: onAction,
               ),
-            if (assessment is PillarNotYetAvailable)
-              _UpcomingNote(text: pillar.upcomingDescription),
+            if (assessment case PillarNeedsRetirementSetup(:final missing))
+              _MessageTile(
+                level: HealthMessageLevel.warning,
+                text: HealthMessageText.ofRetirementSetup(missing),
+                onAction: onAction,
+              ),
             for (final message in messages)
               _MessageTile(
                 level: message.level,
@@ -190,37 +195,6 @@ class _MessageTile extends StatelessWidget {
                 ],
               ),
             ),
-        ],
-      ),
-    );
-  }
-}
-
-class _UpcomingNote extends StatelessWidget {
-  const _UpcomingNote({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: colors.surface2,
-        border: Border.all(color: colors.line),
-        borderRadius: BorderRadius.circular(13),
-      ),
-      child: Row(
-        spacing: 12,
-        children: [
-          Icon(LucideIcons.hourglass, size: 18, color: colors.muted),
-          Expanded(
-            child: Text(
-              text,
-              style: AppTypography.body().copyWith(color: colors.ink2),
-            ),
-          ),
         ],
       ),
     );

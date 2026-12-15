@@ -54,7 +54,7 @@ Os IDs (`LAN-01`, `PLA-03`…) servem para citar o item no roadmap e nas tarefas
 | SAU-05 | Mensagens com ação | Cada pilar lista mensagens (bom / atenção / ruim) com um link de ação ("Ajustar plano", "Categorizar", "Ver futuro"…) | P, R | Feito na Fase 2 ("Ajustar plano" e "Categorizar"; as demais vêm com as telas da Fase 3) |
 | SAU-06 | Pilar Controle do mês | 70% pelo gasto ÷ renda do plano (100 até 80%, 0 a partir de 140%) e 30% pelo peso de dívidas e financiamentos nas despesas (100 até 10%, 0 a partir de 35%). Também avisa sobre lançamentos sem categoria no mês | P, R | Feito na Fase 2: sem renda no plano, fica sem nota e diz o que informar |
 | SAU-07 | Pilar Solidez patrimonial | 50% pela razão dívidas ÷ ativos (0 a 50%) e 50% pela fatia dos ativos que gera renda (investimentos ÷ ativos) | P, R | Feito na Fase 3: sem nenhum ativo cadastrado, o pilar fica sem nota e pede o cadastro |
-| SAU-08 | Pilar Rumo à independência | Patrimônio projetado na aposentadoria ÷ patrimônio necessário. Mostra o aporte mensal que falta | P, R | Protótipo |
+| SAU-08 | Pilar Rumo à independência | Patrimônio projetado na aposentadoria ÷ patrimônio necessário. Mostra o aporte mensal que falta | P, R | Feito na Fase 3: sem data de nascimento ou sem renda desejada, o pilar fica sem nota e pede o dado |
 | SAU-09 | Pilar Reservas e objetivos | 60% pela reserva de emergência alocada ÷ meta e 40% pelo valor alocado ÷ necessário dos projetos de curto prazo (até 24 meses) | P, R | Feito na Fase 3: sem meta de reserva ou sem projetos de curto prazo, a parte vale 100% |
 | SAU-10 | Mensagem de projetos × poupança | "Vocês pouparão mais do que os projetos consumirão nos próximos 6 anos" | R | Lacuna |
 | SAU-11 | Ação "Falar com planejador" | Botão nas mensagens de alerta para contatar um consultor | R | Lacuna (depende do perfil "Planejador", previsto para o futuro) |
@@ -126,14 +126,14 @@ Os IDs (`LAN-01`, `PLA-03`…) servem para citar o item no roadmap e nas tarefas
 
 | ID | Funcionalidade | Detalhes | Fontes | Situação |
 |---|---|---|---|---|
-| FUT-01 | Simulador de independência financeira | Controles deslizantes: idade de aposentadoria, renda desejada, outras fontes de renda, investimento mensal, rentabilidade real a.a. | P, R | Protótipo |
-| FUT-02 | Cálculo | Taxa mensal equivalente à real anual; capital necessário = valor presente dos saques (renda − outras fontes) até a expectativa de vida (95); aporte necessário para chegar lá partindo do total investido hoje | P, R | Protótipo |
-| FUT-03 | Gráfico de projeção | Patrimônio total projetado (área), principal investido (área) e aposentadoria ideal (linha), por idade. Marcador na idade de aposentadoria | P, R | Protótipo |
-| FUT-04 | Intervalo do gráfico | 2 anos, 5 anos, 10 anos, Máximo | P, R | Protótipo |
-| FUT-05 | Mensagem do simulador | "Vocês precisam investir R$ X/mês para chegar à aposentadoria ideal com R$ Y acumulados" | P, R | Protótipo |
-| FUT-06 | Salvar / desfazer meta | Os ajustes ficam em rascunho até "Salvar meta" | P, R | Protótipo |
+| FUT-01 | Simulador de independência financeira | Controles deslizantes: idade de aposentadoria, renda desejada, outras fontes de renda, investimento mensal, rentabilidade real a.a. | P, R | Feito na Fase 3 |
+| FUT-02 | Cálculo | Taxa mensal equivalente à real anual; capital necessário = valor presente dos saques (renda − outras fontes) até a expectativa de vida (95); aporte necessário para chegar lá partindo do total investido hoje | P, R | Feito na Fase 3 |
+| FUT-03 | Gráfico de projeção | Patrimônio total projetado (área), principal investido (área) e aposentadoria ideal (linha), por idade. Marcador na idade de aposentadoria | P, R | Feito na Fase 3 |
+| FUT-04 | Intervalo do gráfico | 2 anos, 5 anos, 10 anos, Máximo | P, R | Feito na Fase 3 |
+| FUT-05 | Mensagem do simulador | "Vocês precisam investir R$ X/mês para chegar à aposentadoria ideal com R$ Y acumulados" | P, R | Feito na Fase 3 |
+| FUT-06 | Salvar / desfazer meta | Os ajustes ficam em rascunho até "Salvar meta" | P, R | Feito na Fase 3 |
 | FUT-07 | Mostrar negativos | Chave "Negativos" no gráfico, provavelmente para exibir o patrimônio abaixo de zero após o esgotamento | R | Lacuna |
-| FUT-08 | Configurações do simulador | Engrenagem no gráfico, provavelmente idade atual, expectativa de vida e premissas | R | A confirmar (no protótipo, idade e expectativa vêm do perfil e de um padrão) |
+| FUT-08 | Configurações do simulador | Engrenagem no gráfico, provavelmente idade atual, expectativa de vida e premissas | R | Feito na Fase 3: pessoa de referência, data de nascimento e expectativa de vida |
 | FUT-09 | Projetos: cadastro | Nome, tipo (categoria de Projetos), prioridade (essencial, desejo, sonho), data prevista, ativo, valor necessário, valor já alocado | P, R | Feito na Fase 3 |
 | FUT-10 | Projetos: visão Prioridade | Quadro com 3 colunas, total dos ativos e nº de ativos por coluna; cartão com data, "em N meses", barra alocado/meta | P, R | Feito na Fase 3 |
 | FUT-11 | Projetos: visão Tabela | Projeto, prioridade, data, meta, alocado, quanto falta por mês, ativo | P, R | Feito na Fase 3 |
