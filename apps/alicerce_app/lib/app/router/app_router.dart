@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/contas/contas_page.dart';
+import '../../features/plano/plano_page.dart';
 import '../../features/em_breve/coming_soon_page.dart';
 import '../../features/familia/family_setup_page.dart';
 import '../../features/lancamentos/lancamentos_page.dart';
@@ -62,6 +63,7 @@ final routerProvider = Provider<GoRouter>((ref) {
 Widget _pageFor(Destination destination) => switch (destination) {
   Destination.lancamentos => const LancamentosPage(),
   Destination.contas => const ContasPage(),
+  Destination.plano => const PlanoPage(),
   _ => ComingSoonPage(destination: destination),
 };
 

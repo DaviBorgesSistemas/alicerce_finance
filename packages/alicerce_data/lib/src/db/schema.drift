@@ -281,7 +281,7 @@ CREATE TABLE budget_entries (
   created_at      TEXT NOT NULL,
   updated_at      TEXT NOT NULL,
   deleted_at      TEXT
-) STRICT;
+) STRICT AS BudgetEntryRow;
 CREATE UNIQUE INDEX budget_entries_uq
   ON budget_entries (household_id, category_id, effective_month) WHERE deleted_at IS NULL;
 

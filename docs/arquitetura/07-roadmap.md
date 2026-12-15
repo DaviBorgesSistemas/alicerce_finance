@@ -2,7 +2,7 @@
 
 Fases incrementais: cada uma termina com algo **utilizável pela família**. Não há prazos fixos; a ordem importa mais que as datas.
 
-**Andamento:** `- [x]` = feito, `- [ ]` = a fazer. Fase 0 concluída em 13/12/2026; **Fase 1** em andamento.
+**Andamento:** `- [x]` = feito, `- [ ]` = a fazer. Fase 0 concluída em 13/12/2026; itens da Fase 1 feitos em 14/12/2026; **Fase 2** em andamento.
 
 **Ordem decidida em 14/12/2026:** primeiro o aplicativo **completo e 100% offline** (desktop, depois celular e web, cada um com o banco no próprio aparelho). Só depois vêm a **sincronização e tudo o que é online** (pasta compartilhada, servidor, Open Finance, produto). Até a Fase 5, nenhum item usa rede.
 
@@ -22,11 +22,10 @@ flowchart LR
 Fases 0 a 5: **offline**. Fases 6 a 9: **online**.
 
 ## Decisões pendentes
-Subcategorias, renda por pessoa, forma de pagamento, classificações próprias e fatura do cartão foram decididas em 13/12/2026 ([ADR 0010](../adr/0010-modelo-de-lancamentos.md)). Continuam em aberto (detalhes no [inventário de funcionalidades](../produto/funcionalidades.md)):
+Subcategorias, renda por pessoa, forma de pagamento, classificações próprias e fatura do cartão foram decididas em 13/12/2026 ([ADR 0010](../adr/0010-modelo-de-lancamentos.md)); contas nos campos de meta (PLA-15) e o versionamento do plano, em 14/12/2026 ([ADR 0012](../adr/0012-plano-versionado-e-metas.md)). Continuam em aberto (detalhes no [inventário de funcionalidades](../produto/funcionalidades.md)):
 
 | Tema | Pergunta | Itens do inventário | Decidir antes de |
 |---|---|---|---|
-| Valor calculado na meta | Aceitar contas como `20*21` nos campos de meta? | PLA-15 | Fase 2 (Plano) |
 | Itens "Proposto" | Aprovar ou trocar as escolhas da [stack](02-stack.md), da [segurança](05-seguranca.md) e da [distribuição](06-build-e-distribuicao.md) | — | O item da Fase 1 que usa cada um (importação CSV/OFX, backup, instalador) |
 
 ## Fase 0: Fundação
@@ -57,7 +56,7 @@ Subcategorias, renda por pessoa, forma de pagamento, classificações próprias 
 **Pronto quando:** a família para de usar a planilha para registrar gastos.
 
 ## Fase 2: Plano e saúde financeira
-- [ ] Médias e metas por categoria (versionadas por mês), edição por classificação
+- [x] Médias e metas por categoria (versionadas por mês), edição por classificação. Tela Plano ([ADR 0012](../adr/0012-plano-versionado-e-metas.md)): KPIs do plano de hoje (renda média, gastos médios com investimentos, saldo do plano com texto de sobra ou falta); "Médias por classificação" com média e meta somadas e "Editar", que abre todas as categorias da classificação de uma vez, em valores mensais ou anuais (o anual é convertido e gravado por mês, arredondado ao centavo); metas do mês ou do ano com setas, ordem (maior média, maior meta, maior gasto, nome), "Adicionar meta" e clique no nome para editar. Cada meta mostra a barra do gasto com marcador na meta, "restam", "passou" (em vermelho, com ícone e texto) ou "sem meta", e a média riscada quando a meta é menor (PLA-11). Os campos de média e meta aceitam contas como `20*21` (PLA-15), gravando só o resultado. Toda edição grava a versão do **mês atual**; meses passados são só para consulta, e o ano soma a versão de cada mês. Gasto pela data do lançamento (compra no cartão conta no dia da compra), somado no SQL. Regras no core (`BudgetHistory`, `PlanSummary`, `buildCategoryGoals`, `evaluateAmountExpression`), `DriftBudgetRepository` no data. Sem mudança no esquema. Metas por subcategoria (PLA-14) ficam para a Fase 4
 - [ ] Recalcular médias pelos últimos meses
 - [ ] Gráfico renda × gastos; economia ao cumprir metas
 - [ ] Reserva de emergência
@@ -78,7 +77,7 @@ Subcategorias, renda por pessoa, forma de pagamento, classificações próprias 
 
 ## Fase 4: Completar o app (tudo o que não precisa de rede)
 Itens do [inventário](../produto/funcionalidades.md) e pendências deixadas pelas fases anteriores, para o desktop ficar **completo** antes de ir para outras plataformas.
-- [ ] Tela Categorias: criar, editar, arquivar, reordenar, classificações próprias e subcategorias ([ADR 0010](../adr/0010-modelo-de-lancamentos.md))
+- [ ] Tela Categorias: criar, editar, arquivar, reordenar, classificações próprias e subcategorias ([ADR 0010](../adr/0010-modelo-de-lancamentos.md)); metas do plano por subcategoria (PLA-14, [ADR 0012](../adr/0012-plano-versionado-e-metas.md))
 - [ ] Tela de regras de categorização, com "contém" e "começa com"
 - [ ] Ajuste manual do mês da fatura de um lançamento
 - [ ] Perfil da família: nome, titulares, dependentes, idade; renda por pessoa (Renda 1 e Renda 2)

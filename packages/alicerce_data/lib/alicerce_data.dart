@@ -22,6 +22,8 @@ export 'src/repositories/drift_account_repository.dart'
     show DriftAccountRepository;
 export 'src/repositories/drift_backup_repository.dart'
     show DriftBackupRepository;
+export 'src/repositories/drift_budget_repository.dart'
+    show DriftBudgetRepository;
 export 'src/repositories/drift_card_statement_repository.dart'
     show DriftCardStatementRepository;
 export 'src/repositories/drift_categorization_rule_repository.dart'

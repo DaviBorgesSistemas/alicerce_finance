@@ -69,7 +69,7 @@ Toda tabela também se liga a `households` por `household_id` (omitido no diagra
 | Categorias | `category_groups`, `categories`, `subcategories`, `categorization_rules` | Cada família recebe uma cópia das padrão e pode editá-las. `code` identifica as padrão para regras e importação. |
 | Contas | `accounts`, `cards` | `balance_cents` é o saldo informado ou conciliado. A fatura é calculada pelos lançamentos. |
 | Lançamentos | `transactions`, `tags`, `transaction_tags`, `recurring_rules`, `import_batches` | Exatamente um meio: `account_id` **ou** `card_id`. Parcelas compartilham `series_id`. Os dois lados de uma transferência compartilham `transfer_id`. O pagamento de fatura também: saída na conta e crédito no cartão (com `statement_month`), os dois na categoria neutra `fatura`; o total da fatura é a soma, por `(card_id, statement_month)`, das compras sem `transfer_id`, e o pago é a soma dos créditos com `transfer_id`. |
-| Plano | `budget_entries` | Versionado por mês: mudar a meta em março não altera janeiro. |
+| Plano | `budget_entries` | Versionado por mês: mudar a meta em março não altera janeiro. A edição grava sempre a versão do mês atual ([ADR 0012](../adr/0012-plano-versionado-e-metas.md)). |
 | Futuro | `projects`, `retirement_plans` | |
 | Patrimônio e investimentos | `investments`, `investment_balances`, `assets`, `debts` | `investments.goal` alimenta a reserva e os objetivos. |
 | Proteção | `protection_needs`, `insurance_policies` | |
@@ -98,7 +98,9 @@ WHERE t.household_id = :household
 GROUP BY c.id, c.name;
 ```
 
-Plano vigente num mês (última versão com `effective_month <= mês`):
+O app usa a forma sem `JOIN` (só `category_id`), com o período de um mês ou do ano inteiro (`DriftBudgetRepository.watchSpending`).
+
+Plano vigente num mês (última versão com `effective_month <= mês`). A tabela é pequena (uma linha por categoria e por mês em que o plano mudou), então o app lê todas as versões e escolhe a que vale em cada mês no core (`BudgetHistory`); assim o período anual soma a versão de cada mês sem doze consultas. Uma edição grava sempre a versão do mês atual ([ADR 0012](../adr/0012-plano-versionado-e-metas.md)). A consulta equivalente em SQL:
 ```sql
 SELECT b.category_id, b.avg_cents, b.goal_cents
 FROM budget_entries b

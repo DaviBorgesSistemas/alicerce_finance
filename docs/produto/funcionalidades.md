@@ -115,11 +115,11 @@ Os IDs (`LAN-01`, `PLA-03`…) servem para citar o item no roadmap e nas tarefas
 | PLA-08 | Economia ao cumprir metas | Soma de (média − meta) quando a meta é menor, por mês e por ano | P, R | Protótipo |
 | PLA-09 | Metas por categoria no período | Navegação por mês, período Mensal ou Anual (anual = gasto do ano × meta×12) | P, R | Protótipo |
 | PLA-10 | Barra de progresso com marcador | Gasto do período sobre a barra, marcador na meta, nome em vermelho com ícone ⓘ quando passa da meta, "Restam R$ X" | P, R | Protótipo |
-| PLA-11 | Média riscada | Média exibida riscada ao lado da barra, para comparar com a meta | R | Lacuna (o protótipo mostra a média sem risco) |
+| PLA-11 | Média riscada | Média exibida riscada ao lado da barra, para comparar com a meta | R | Feito na Fase 2: riscada quando a meta é menor ([ADR 0012](../adr/0012-plano-versionado-e-metas.md)) |
 | PLA-12 | Ordenação das metas | Alterna entre maior média, maior meta, maior gasto e nome | P, R | Protótipo |
 | PLA-13 | Adicionar meta | Escolhe uma categoria e informa média e meta | P, R | Protótipo |
-| PLA-14 | Metas no nível de subcategoria | Valor por subcategoria, somado na categoria e na classificação (ex.: Casa = água + energia + condomínio…) | X | Lacuna |
-| PLA-15 | Valor calculado na meta | Campo aceita conta, ex.: `20*21` (marmita × dias úteis), `270*4` (consulta × semanas) | X | Lacuna |
+| PLA-14 | Metas no nível de subcategoria | Valor por subcategoria, somado na categoria e na classificação (ex.: Casa = água + energia + condomínio…) | X | Lacuna (decidido: Fase 4, com a tela Categorias, [ADR 0012](../adr/0012-plano-versionado-e-metas.md)) |
+| PLA-15 | Valor calculado na meta | Campo aceita conta, ex.: `20*21` (marmita × dias úteis), `270*4` (consulta × semanas) | X | Feito na Fase 2: grava só o resultado ([ADR 0012](../adr/0012-plano-versionado-e-metas.md)) |
 | PLA-16 | Análise meta × gasto × restante | Tabela por categoria do mês | X | Lacuna (o protótipo mostra o equivalente em barras) |
 
 ## 7. Futuro: aposentadoria e projetos (FUT)

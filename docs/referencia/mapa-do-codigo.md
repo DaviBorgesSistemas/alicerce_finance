@@ -1,6 +1,6 @@
 # Mapa do código · o que foi feito e o que é cada coisa
 
-Guia para quem abre o projeto depois de um tempo e quer saber **onde está cada coisa e por quê**. Ele descreve o estado do código em 14/12/2026 (Fases 0 e 1 do [roadmap](../arquitetura/07-roadmap.md)). Para decisões e motivos, veja os [ADRs](../README.md#registros-de-decisão-adrs); para o esquema do banco, o [banco de dados](../arquitetura/04-banco-de-dados.md).
+Guia para quem abre o projeto depois de um tempo e quer saber **onde está cada coisa e por quê**. Ele descreve o estado do código em 14/12/2026 (Fases 0 e 1 e o primeiro item da Fase 2 do [roadmap](../arquitetura/07-roadmap.md)). Para decisões e motivos, veja os [ADRs](../README.md#registros-de-decisão-adrs); para o esquema do banco, o [banco de dados](../arquitetura/04-banco-de-dados.md).
 
 ## 1. A ideia em um parágrafo
 O Alicerce é um app Flutter para Windows que guarda as finanças da família num **arquivo SQLite criptografado** no próprio computador (`%APPDATA%\Alicerce\alicerce.db`), aberto com uma senha. Não há servidor nem internet. O código se divide em **três pacotes**, e cada um só conhece o de baixo:
@@ -74,6 +74,17 @@ Proibido aqui: Flutter, drift e `dart:io`.
 | `similarity_key.dart` | Chave que diz quando dois lançamentos são "parecidos" (mesmo estabelecimento ou descrição, exceto PIX) |
 | `categorization_rule_repository.dart` | Regras gravadas por "Aplicar aos semelhantes"; a importação as usa |
 
+### `plano/` · médias, metas e gasto por categoria
+| Arquivo | O que é |
+|---|---|
+| `budget_values.dart`, `budget_entry.dart` | Média e meta mensais de uma categoria; uma versão delas a partir de um mês; o rascunho para gravar |
+| `budget_history.dart` | `BudgetHistory`: todas as versões; diz o que vale em cada mês e soma o ano ([ADR 0012](../adr/0012-plano-versionado-e-metas.md)) |
+| `plan_summary.dart` | KPIs do plano (renda e gastos médios, saldo) e a soma por classificação |
+| `category_goal.dart` | As linhas de metas do período: gasto, quanto resta ou passou, média riscada, ordenação |
+| `plan_period.dart` | Mensal ou anual: meses do período e conversão de valores |
+| `amount_expression.dart` | Calcula a conta digitada (`20*21`) em centavos |
+| `budget_repository.dart` | Interface: versões, gasto por categoria (somado no banco) e gravação |
+
 ### `importacao/` · interfaces e regras de leitura de extratos
 Aqui ficam só os **contratos**; quem lê os arquivos está no `alicerce_data`.
 | Arquivo | O que é |
@@ -111,7 +122,7 @@ Aqui ficam só os **contratos**; quem lê os arquivos está no `alicerce_data`.
 `app_database.g.dart` é código gerado pelo drift e não vai para o git (`dart run build_runner build`).
 
 ### `repositories/` · as implementações
-Um `Drift…Repository` para cada interface do core: lançamentos, contas, cartões, faturas, categorias, regras de categorização, pessoas, backup e importação. Os arquivos de apoio:
+Um `Drift…Repository` para cada interface do core: lançamentos, contas, cartões, faturas, categorias, regras de categorização, plano (`budget_entries`), pessoas, backup e importação. Os arquivos de apoio:
 | Arquivo | O que é |
 |---|---|
 | `household_rows.dart` | O que todo repositório repete: filtrar por família e por não excluídos, excluir e desfazer |
@@ -162,7 +173,7 @@ lib/
 | `window/app_window.dart` | Tamanho e posição da janela, guardados em `%APPDATA%\Alicerce\janela.json` |
 
 ### `ui/` · componentes reutilizáveis
-`app_card`, `kpi_tile`, `side_panel` (painel lateral dos formulários), `money_field` (campo que trabalha em centavos), `money_text`, `date_field`, `category_picker`, `limit_meter` (medidor do limite), `empty_state`, `skeleton_lines` (carregando), `notice_banner`, `undo_snack_bar` ("Desfazer"), `format/formatters.dart` (`R$ 1.234,56`, datas e meses em português) e outros.
+`app_card`, `kpi_tile`, `side_panel` (painel lateral dos formulários), `money_field` (campo que trabalha em centavos e, no plano, aceita contas como `20*21`), `money_text`, `date_field`, `category_picker`, `limit_meter` (medidor do limite), `goal_progress_bar` (barra do gasto com marcador da meta), `empty_state`, `skeleton_lines` (carregando), `notice_banner`, `undo_snack_bar` ("Desfazer"), `format/formatters.dart` (`R$ 1.234,56`, datas e meses em português) e outros.
 
 ### `features/` · as telas
 | Pasta | Tela ou função | Estado |
@@ -172,6 +183,7 @@ lib/
 | `lancamentos/` | **Lançamentos**: tabela por mês, filtros, painel de cadastro, transferência, parcelas, ações em massa, "aplicar aos semelhantes" | pronta |
 | `lancamentos/importacao/` | "Importar extrato": escolher arquivo, prévia, resultado | pronta |
 | `contas/` | **Contas e cartões**: cadastro, saldo, fatura, pagar fatura | pronta |
+| `plano/` | **Plano**: KPIs, médias por classificação (edição em lote, mensal ou anual), metas do mês ou do ano | pronta (gráfico, recalcular médias, economia e reserva vêm nos próximos itens) |
 | `backup/` | Menu da família: exportar e importar backup, exportar CSV, importar do protótipo | pronta |
 | `busca/` | Busca global (Ctrl+K), atalhos e ajuda de atalhos | pronta |
 | `categorias/` | Só o provedor de categorias (a tela de gestão é da Fase 4) | parcial |
@@ -184,14 +196,14 @@ lib/
 |---|---|---|
 | Início | Provisória | 2 |
 | **Lançamentos** | **Pronta** | 1 |
-| Plano | Provisória | 2 |
+| **Plano** | **Médias e metas prontas**; gráfico, recalcular, economia e reserva a fazer | 2 |
 | Futuro, Patrimônio, Investimentos, Proteção | Provisórias | 3 |
 | **Contas e cartões** | **Pronta** | 1 |
 | Agenda, Relatórios | Provisórias | 2 |
 | Categorias | Provisória (só o seletor existe) | 4 |
 
 ## 7. Como o código é testado
-Cerca de 430 casos em 56 arquivos:
+Cerca de 500 casos em 64 arquivos:
 - `packages/alicerce_core/test`: regras puras, com exemplos numéricos (fatura, parcelas, importação).
 - `packages/alicerce_data/test`: repositórios num banco **em memória**, mais a migração do esquema.
 - `apps/alicerce_app/test`: widgets e estados das telas, com repositórios falsos em memória.
@@ -208,7 +220,7 @@ Use o Flutter 3.44.4 do projeto (`.fvmrc`), não o do PATH.
 ## 8. Onde mexer para…
 | Quero… | Mexa em |
 |---|---|
-| Mudar uma regra de cálculo (fatura, parcela) | `core/contas/` ou `core/lancamentos/`, com teste em `core/test` |
+| Mudar uma regra de cálculo (fatura, parcela, meta) | `core/contas/`, `core/lancamentos/` ou `core/plano/`, com teste em `core/test` |
 | Mudar uma tabela do banco | `docs/banco/schema.sql`, depois `tool/reference_files.dart`, a migração em `app_database.dart` e `currentSchemaVersion` |
 | Ajustar um banco que importa errado | `data/importacao/csv_profiles.dart` |
 | Mudar cor, fonte ou espaçamento | `app/theme/` (nunca numa tela só) |

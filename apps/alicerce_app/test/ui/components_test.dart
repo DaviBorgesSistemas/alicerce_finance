@@ -2,6 +2,7 @@ import 'package:alicerce_app/app/theme/app_theme.dart';
 import 'package:alicerce_app/ui/app_card.dart';
 import 'package:alicerce_app/ui/category_picker.dart';
 import 'package:alicerce_app/ui/format/formatters.dart';
+import 'package:alicerce_app/ui/goal_progress_bar.dart';
 import 'package:alicerce_app/ui/kpi_tile.dart';
 import 'package:alicerce_app/ui/money_field.dart';
 import 'package:alicerce_app/ui/money_text.dart';
@@ -67,6 +68,100 @@ void main() {
       await tester.enterText(find.byType(TextFormField), '12.34');
       await tester.pump();
       expect(find.text('Use o formato 1.234,56.'), findsOneWidget);
+    });
+
+    testWidgets('com contas, entrega o resultado e o mostra ao sair', (
+      tester,
+    ) async {
+      Money? value;
+      await tester.pumpWidget(
+        inApp(
+          Column(
+            children: [
+              MoneyField(
+                label: 'Meta',
+                acceptsArithmetic: true,
+                onChanged: (v) => value = v,
+              ),
+              const TextField(),
+            ],
+          ),
+        ),
+      );
+
+      await tester.enterText(find.byType(TextFormField), '20*21');
+      expect(value, Money.fromCents(42000));
+
+      await tester.tap(find.byType(TextField).last);
+      await tester.pump();
+      expect(find.text('420,00'), findsOneWidget);
+    });
+
+    testWidgets('com contas, explica a conta inválida', (tester) async {
+      await tester.pumpWidget(
+        inApp(const MoneyField(label: 'Meta', acceptsArithmetic: true)),
+      );
+
+      await tester.enterText(find.byType(TextFormField), '20*');
+      await tester.pump();
+
+      expect(
+        find.text('Use um valor (1.234,56) ou uma conta (20*21).'),
+        findsOneWidget,
+      );
+    });
+  });
+
+  group('GoalProgressBar', () {
+    /// Largura e cor da parte preenchida, numa barra de 200 px com meta de
+    /// R\$ 1.200 e escala até R\$ 1.500.
+    Future<({double width, Color color})> pumpBar(
+      WidgetTester tester, {
+      required int spentCents,
+    }) async {
+      await tester.pumpWidget(
+        inApp(
+          SizedBox(
+            width: 200,
+            child: GoalProgressBar(
+              spent: Money.fromCents(spentCents),
+              goal: const Money.fromCents(120000),
+              scaleMax: const Money.fromCents(150000),
+              color: Colors.green,
+            ),
+          ),
+        ),
+      );
+      final fill = tester
+          .widgetList<Container>(
+            find.descendant(
+              of: find.byType(GoalProgressBar),
+              matching: find.byType(Container),
+            ),
+          )
+          .elementAt(1);
+      return (
+        width: fill.constraints!.maxWidth,
+        color: (fill.decoration! as BoxDecoration).color!,
+      );
+    }
+
+    testWidgets('a barra é proporcional ao gasto e marca a meta', (
+      tester,
+    ) async {
+      final fill = await pumpBar(tester, spentCents: 75000);
+
+      expect(fill.width, 100);
+      expect(fill.color, Colors.green);
+      expect(find.byType(Positioned), findsOneWidget);
+    });
+
+    testWidgets('passou da meta, a barra muda da cor da classificação', (
+      tester,
+    ) async {
+      final fill = await pumpBar(tester, spentCents: 131000);
+
+      expect(fill.color, isNot(Colors.green));
     });
   });
 
