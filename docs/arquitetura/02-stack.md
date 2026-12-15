@@ -5,8 +5,8 @@
 ## Plataforma e linguagem
 | Item | Escolha | Status |
 |---|---|---|
-| Framework | **Flutter** (canal stable; instalado: 3.41.7) | Aceito ([ADR 0001](../adr/0001-flutter-multiplataforma.md)) |
-| Linguagem | **Dart 3** (instalado: 3.11.5) | Aceito |
+| Framework | **Flutter** (canal stable). **Use 3.44 ou mais novo** (mínimo exigido pelo `material_ui`); testado até a 3.50.3 | Aceito ([ADR 0001](../adr/0001-flutter-multiplataforma.md)) |
+| Linguagem | **Dart 3.12 ou mais novo** (vem com o Flutter 3.44; os `pubspec.yaml` pedem `^3.11.5`) | Aceito |
 | Plataforma da v1 | **Windows 10/11 (x64)** | Aceito |
 | Compilação Windows | Visual Studio 2022 com "Desenvolvimento para desktop com C++" (instalado) | — |
 | Organização do código | Workspace Dart (`pub workspaces`) com 3 pacotes ([ADR 0004](../adr/0004-monolito-modular-em-pacotes.md)) | Aceito |

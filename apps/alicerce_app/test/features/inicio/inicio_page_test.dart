@@ -3,7 +3,7 @@ import 'package:alicerce_app/app/theme/app_theme.dart';
 import 'package:alicerce_app/features/inicio/inicio_page.dart';
 import 'package:alicerce_app/features/lancamentos/lancamentos_controller.dart';
 import 'package:alicerce_core/alicerce_core.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -12,6 +12,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import '../contas/fake_repositories.dart';
 import '../lancamentos/fake_lancamentos_repositories.dart';
 import '../plano/fake_budget_repository.dart';
+import '../investimentos/fake_investment_repository.dart';
 
 void main() {
   setUpAll(() => initializeDateFormatting('pt_BR'));
@@ -107,6 +108,9 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         budgetRepositoryProvider.overrideWithValue(budgets),
+        investmentRepositoryProvider.overrideWithValue(
+          FakeInvestmentRepository(),
+        ),
         categoryRepositoryProvider.overrideWithValue(
           FakeCategoryRepository([salario, mercado]),
         ),
@@ -258,7 +262,7 @@ void main() {
 
     expect(find.text('Entradas em dezembro'), findsOneWidget);
     expect(find.bySemanticsLabel(r'R$ 4.318,39'), findsOneWidget);
-    expect(find.text('A carteira chega na Fase 3'), findsOneWidget);
+    expect(find.text('Ver carteira'), findsOneWidget);
     expect(find.text('Supermercado Rede Top'), findsOneWidget);
     expect(find.text('Salário Ana'), findsOneWidget);
     expect(find.text(r'R$ 460 / R$ 1.200'), findsOneWidget);

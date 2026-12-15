@@ -1,5 +1,5 @@
 import 'package:alicerce_core/alicerce_core.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -9,6 +9,7 @@ import '../../../ui/callout.dart';
 import '../../../ui/format/formatters.dart';
 import '../../../ui/load_error.dart';
 import '../../../ui/skeleton_lines.dart';
+import '../../investimentos/investimentos_providers.dart';
 import '../plano_providers.dart';
 import 'emergency_months_form.dart';
 
@@ -20,6 +21,7 @@ class EmergencyReserveCallout extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final reserve = ref.watch(emergencyReserveProvider);
+    final progress = ref.watch(emergencyReserveProgressProvider).value;
     final isPlanMissing = ref.watch(
       currentPlanProvider.select((plan) => plan.hasError),
     );
@@ -34,7 +36,7 @@ class EmergencyReserveCallout extends ConsumerWidget {
       AsyncData(:final value) => Callout(
         icon: LucideIcons.piggyBank,
         accent: context.colors.forest3,
-        message: _reserveMessage(context, value),
+        message: _reserveMessage(context, value, progress),
         trailing: IconButton(
           onPressed: () => showEmergencyMonthsForm(context, reserve: value),
           tooltip: 'Alterar meses da reserva',
@@ -48,7 +50,11 @@ class EmergencyReserveCallout extends ConsumerWidget {
 
 /// A frase da reserva, com o valor em destaque; sem custos essenciais no
 /// plano, diz o que preencher.
-InlineSpan _reserveMessage(BuildContext context, EmergencyReserve reserve) {
+InlineSpan _reserveMessage(
+  BuildContext context,
+  EmergencyReserve reserve,
+  GoalProgress? progress,
+) {
   if (!reserve.hasEssentialCosts) {
     return const TextSpan(
       text:
@@ -73,6 +79,13 @@ InlineSpan _reserveMessage(BuildContext context, EmergencyReserve reserve) {
             '${Formatters.money(reserve.essentialMonthlyCost)} em custos '
             'essenciais).',
       ),
+      if (progress != null && progress.current.isPositive)
+        TextSpan(
+          text:
+              ' Já há ${Formatters.money(progress.current)} alocado na '
+              'carteira de investimentos para a reserva'
+              '${progress.ratio == null ? '' : ' (${Formatters.percent(progress.ratio!)})'}.',
+        ),
     ],
   );
 }

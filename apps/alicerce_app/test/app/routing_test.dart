@@ -3,11 +3,12 @@ import 'package:alicerce_app/app/session/session.dart';
 import 'package:alicerce_app/features/agenda/agenda_providers.dart';
 import 'package:alicerce_app/features/categorias/categories_provider.dart';
 import 'package:alicerce_app/features/inicio/inicio_providers.dart';
+import 'package:alicerce_app/features/investimentos/investimentos_providers.dart';
 import 'package:alicerce_app/features/lancamentos/lancamentos_providers.dart';
 import 'package:alicerce_core/alicerce_core.dart';
 import 'package:alicerce_data/alicerce_data.dart';
 import 'package:drift/native.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -40,6 +41,7 @@ final _emptyHomeOverrides = [
     )),
   ),
   accountsBalanceProvider.overrideWithValue(const AsyncData(Money.zero)),
+  portfolioProvider.overrideWithValue(AsyncData(InvestmentPortfolio(const []))),
   homeGoalsProvider.overrideWithValue(const AsyncData([])),
   paymentMeansOptionsProvider.overrideWithValue(const AsyncData([])),
   recentTransactionsProvider.overrideWith((_) => Stream.value(const [])),

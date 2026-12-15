@@ -2,7 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' show PointMode;
 
 import 'package:alicerce_core/alicerce_core.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_typography.dart';

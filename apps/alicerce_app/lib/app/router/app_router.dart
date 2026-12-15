@@ -9,6 +9,7 @@ import '../../features/relatorios/relatorios_page.dart';
 import '../../features/em_breve/coming_soon_page.dart';
 import '../../features/familia/family_setup_page.dart';
 import '../../features/inicio/inicio_page.dart';
+import '../../features/investimentos/investimentos_page.dart';
 import '../../features/lancamentos/lancamentos_page.dart';
 import '../../features/senha/create_password_page.dart';
 import '../../features/senha/unlock_page.dart';
@@ -68,6 +69,7 @@ Widget _pageFor(Destination destination) => switch (destination) {
   Destination.lancamentos => const LancamentosPage(),
   Destination.contas => const ContasPage(),
   Destination.plano => const PlanoPage(),
+  Destination.investimentos => const InvestimentosPage(),
   Destination.agenda => const AgendaPage(),
   Destination.relatorios => const RelatoriosPage(),
   _ => ComingSoonPage(destination: destination),

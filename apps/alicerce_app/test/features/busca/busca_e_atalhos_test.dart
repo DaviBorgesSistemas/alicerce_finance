@@ -6,7 +6,7 @@ import 'package:alicerce_app/app/shell/app_shortcuts.dart';
 import 'package:alicerce_app/app/theme/app_theme.dart';
 import 'package:alicerce_app/features/busca/search_palette.dart';
 import 'package:alicerce_core/alicerce_core.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

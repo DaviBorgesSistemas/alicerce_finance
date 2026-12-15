@@ -49,6 +49,9 @@ Uma tela nova costuma pedir os quatro ao mesmo tempo.
 | Documentação de bibliotecas (drift, sqlite3, Riverpod) | o README do pacote em `%LOCALAPPDATA%\Pub\Cache\hosted\pub.dev\<pacote>-<versão>` primeiro; depois a web |
 | Busca ampla no código | subagente `Explore` (só se pedido ou se a busca for grande) |
 
+## Versão do Flutter
+Use **Flutter 3.44 ou mais novo** (Dart 3.12+), o mesmo no terminal e no VS Code: SDKs diferentes dão avisos e erros diferentes. Detalhes em [stack](docs/arquitetura/02-stack.md#plataforma-e-linguagem). O app usa `package:material_ui/material_ui.dart`, não `flutter/material.dart` (obsoleto desde o Flutter 3.47).
+
 ## Comandos (na raiz, salvo indicação)
 ```powershell
 flutter pub get                                   # dependências do workspace

@@ -62,6 +62,16 @@ final class TransactionReferences {
   Future<String?> statementPaymentCategoryId() =>
       _categoryIdOf(DefaultCategoryCodes.statementPayment);
 
+  /// A categoria "Aplicação em investimentos" da família; `null` se ela foi
+  /// excluída (o lançamento fica sem categoria).
+  Future<String?> investmentContributionCategoryId() =>
+      _categoryIdOf(DefaultCategoryCodes.investmentContribution);
+
+  /// A categoria "Resgate de investimentos" da família; `null` se ela foi
+  /// excluída.
+  Future<String?> investmentWithdrawalCategoryId() =>
+      _categoryIdOf(DefaultCategoryCodes.investmentWithdrawal);
+
   Future<String?> _categoryIdOf(String code) async {
     final categories = _database.categories;
     final category =

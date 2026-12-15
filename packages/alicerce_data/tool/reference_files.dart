@@ -57,6 +57,8 @@ const _rowClassNames = {
   'tags': 'TagRow',
   'transaction_tags': 'TransactionTagRow',
   'budget_entries': 'BudgetEntryRow',
+  'investments': 'InvestmentRow',
+  'investment_balances': 'InvestmentBalanceRow',
   'import_batches': 'ImportBatch',
   'audit_log': 'AuditEntry',
   'sync_outbox': 'OutboxEntry',

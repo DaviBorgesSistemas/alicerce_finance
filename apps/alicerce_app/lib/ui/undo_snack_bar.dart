@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Aviso de ação feita com o botão "Desfazer" (ex.: "Conta excluída."), no
 /// lugar de pedir confirmação antes.

@@ -1,5 +1,5 @@
 import 'package:alicerce_core/alicerce_core.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -10,11 +10,12 @@ import '../../../ui/kpi_tile.dart';
 import '../../../ui/link_button.dart';
 import '../../../ui/money_text.dart';
 import '../../../ui/month_comparison.dart';
+import '../../investimentos/investimentos_providers.dart';
 import '../inicio_actions.dart';
 import '../inicio_providers.dart';
 
 /// Cartões rápidos (SAU-12): entradas e saídas do mês comparadas com o
-/// anterior, saldo nas contas e o lugar dos investimentos (Fase 3).
+/// anterior, saldo nas contas e o total investido.
 /// Quatro numa linha; em telas estreitas, dois por linha.
 class QuickCards extends ConsumerWidget {
   const QuickCards({super.key});
@@ -26,6 +27,7 @@ class QuickCards extends ConsumerWidget {
     final month = ref.watch(homeMonthProvider);
     final summaries = ref.watch(homeMonthSummariesProvider).value;
     final balance = ref.watch(accountsBalanceProvider).value;
+    final invested = ref.watch(portfolioProvider).value?.total;
     final monthName = Formatters.monthName(month);
     final previousName = Formatters.monthName(month.previous);
     final actions = InicioActions(context, ref);
@@ -69,11 +71,17 @@ class QuickCards extends ConsumerWidget {
           ),
         ),
       ),
-      const KpiTile(
+      KpiTile(
         label: 'Investimentos',
         icon: LucideIcons.chartColumn,
-        value: Text('—'),
-        caption: Text('A carteira chega na Fase 3'),
+        value: _amountOrDash(invested),
+        caption: Align(
+          alignment: Alignment.centerLeft,
+          child: LinkButton(
+            label: 'Ver carteira',
+            onPressed: () => actions.goTo(Destination.investimentos),
+          ),
+        ),
       ),
     ];
 

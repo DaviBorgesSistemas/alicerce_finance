@@ -2,7 +2,7 @@ import 'package:alicerce_app/app/session/repositories.dart';
 import 'package:alicerce_app/app/theme/app_theme.dart';
 import 'package:alicerce_app/features/plano/plano_page.dart';
 import 'package:alicerce_core/alicerce_core.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -10,6 +10,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import '../lancamentos/fake_lancamentos_repositories.dart';
 import 'fake_budget_repository.dart';
 import 'fake_household_repository.dart';
+import '../investimentos/fake_investment_repository.dart';
 
 void main() {
   setUpAll(() => initializeDateFormatting('pt_BR'));
@@ -76,6 +77,9 @@ void main() {
       ProviderScope(
         overrides: [
           budgetRepositoryProvider.overrideWithValue(budgets),
+          investmentRepositoryProvider.overrideWithValue(
+            FakeInvestmentRepository(),
+          ),
           householdRepositoryProvider.overrideWithValue(
             household ?? FakeHouseholdRepository(),
           ),

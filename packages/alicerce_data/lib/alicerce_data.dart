@@ -34,6 +34,8 @@ export 'src/repositories/drift_credit_card_repository.dart'
     show DriftCreditCardRepository;
 export 'src/repositories/drift_household_repository.dart'
     show DriftHouseholdRepository;
+export 'src/repositories/drift_investment_repository.dart'
+    show DriftInvestmentRepository;
 export 'src/repositories/drift_person_repository.dart'
     show DriftPersonRepository;
 export 'src/repositories/drift_report_repository.dart'

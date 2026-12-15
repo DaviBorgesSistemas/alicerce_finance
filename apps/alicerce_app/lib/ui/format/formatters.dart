@@ -19,6 +19,10 @@ abstract final class Formatters {
     decimalDigits: 2,
   );
   static final _percent = NumberFormat.percentPattern('pt_BR');
+  static final _percentWithDecimal = NumberFormat.decimalPercentPattern(
+    locale: 'pt_BR',
+    decimalDigits: 1,
+  );
   static final _monthYear = DateFormat("MMMM 'de' y", 'pt_BR');
   static final _monthName = DateFormat('MMMM', 'pt_BR');
   static final _shortDate = DateFormat('dd/MM/yyyy', 'pt_BR');
@@ -65,6 +69,10 @@ abstract final class Formatters {
       .format(ratio)
       .replaceAll('\u00A0', '')
       .replaceFirst('-', _minusSign);
+
+  /// `12,5%`: uma casa decimal, para partes pequenas não virarem `0%`.
+  static String percentPrecise(double ratio) =>
+      _percentWithDecimal.format(ratio).replaceAll('\u00A0', '');
 
   static const _minusSign = '\u2212';
 

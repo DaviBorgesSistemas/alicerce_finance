@@ -1,5 +1,5 @@
 import 'package:alicerce_core/alicerce_core.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../ui/side_panel.dart';
 import 'entry_kind_selector.dart';

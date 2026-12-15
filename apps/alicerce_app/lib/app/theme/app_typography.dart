@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Famílias de fonte: Manrope no texto, Sora nos números e títulos.
 abstract final class AppFonts {

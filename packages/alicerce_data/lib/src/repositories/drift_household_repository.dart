@@ -39,4 +39,28 @@ final class DriftHouseholdRepository implements HouseholdRepository {
       HouseholdsCompanion(emergencyMonths: Value(months)),
     );
   }
+
+  @override
+  Stream<Money> watchMonthlyInvestmentGoal() {
+    final query = _database.select(_database.households)
+      ..where(
+        (household) =>
+            household.id.equals(_householdId) & household.deletedAt.isNull(),
+      );
+    return query.watchSingle().map(
+      (household) => Money.fromCents(household.monthlyInvestGoalCents),
+    );
+  }
+
+  @override
+  Future<void> saveMonthlyInvestmentGoal(Money goal) async {
+    if (goal.isNegative) {
+      throw ArgumentError('A meta de investimento não pode ser negativa.');
+    }
+    await _writer.update(
+      _database.households,
+      _householdId,
+      HouseholdsCompanion(monthlyInvestGoalCents: Value(goal.cents)),
+    );
+  }
 }

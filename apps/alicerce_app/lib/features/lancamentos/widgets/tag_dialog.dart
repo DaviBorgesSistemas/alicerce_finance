@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Pergunta o nome da tag a acrescentar. Devolve o texto digitado, ou
 /// `null` se cancelar.

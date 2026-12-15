@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Converte a cor gravada no banco (`#rrggbb`) para [Color].
 /// Texto fora do formato vira cinza, para a tela nunca quebrar.

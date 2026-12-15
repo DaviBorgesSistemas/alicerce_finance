@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Cores do Alicerce, iguais aos tokens do protótipo
 /// (`docs/prototipo/alicerce/css/styles.css`, bloco `:root`).

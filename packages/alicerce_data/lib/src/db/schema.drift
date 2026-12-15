@@ -340,7 +340,7 @@ CREATE TABLE investments (
   created_at         TEXT NOT NULL,
   updated_at         TEXT NOT NULL,
   deleted_at         TEXT
-) STRICT;
+) STRICT AS InvestmentRow;
 CREATE INDEX investments_household_idx ON investments (household_id) WHERE archived_at IS NULL AND deleted_at IS NULL;
 
 CREATE TABLE investment_balances (                -- histórico de saldos
@@ -352,7 +352,7 @@ CREATE TABLE investment_balances (                -- histórico de saldos
   created_at    TEXT NOT NULL,
   updated_at    TEXT NOT NULL,
   deleted_at    TEXT
-) STRICT;
+) STRICT AS InvestmentBalanceRow;
 CREATE UNIQUE INDEX investment_balances_uq ON investment_balances (investment_id, date) WHERE deleted_at IS NULL;
 
 CREATE TABLE assets (                             -- bens

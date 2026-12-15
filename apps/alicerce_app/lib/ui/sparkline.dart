@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:alicerce_core/alicerce_core.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Minigráfico de linha (`.spark` do protótipo): o desenho da tendência,
 /// sem eixos nem números. Os valores ficam na tabela ao lado, então ele é

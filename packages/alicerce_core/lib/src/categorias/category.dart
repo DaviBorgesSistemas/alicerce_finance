@@ -73,4 +73,11 @@ abstract final class DefaultCategoryCodes {
 
   /// "Pagamento fatura de cartão", da classificação neutra.
   static const statementPayment = 'fatura';
+
+  /// "Aplicação em investimentos", da classificação Investimentos: o aporte
+  /// conta como gasto no plano.
+  static const investmentContribution = 'aplicacao';
+
+  /// "Resgate de investimentos", da classificação neutra.
+  static const investmentWithdrawal = 'resgate';
 }
