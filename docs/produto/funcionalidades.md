@@ -109,7 +109,7 @@ Os IDs (`LAN-01`, `PLA-03`…) servem para citar o item no roadmap e nas tarefas
 | PLA-02 | Gráfico renda × gastos | Barra de renda ao lado de uma barra de gastos empilhada por classificação, com legenda. Alterna entre "Atual" (médias) e "Com metas" | P, R | Feito na Fase 2: com valores nos blocos, dica e resumo em texto |
 | PLA-03 | Recalcular médias | Usa os 3 meses fechados anteriores. Não altera as metas e ignora a neutra | P, R | Feito na Fase 2: com "Desfazer" no lugar da confirmação |
 | PLA-04 | Aviso de saldo | "Vocês gastam R$ X (Y%) a mais do que ganham" ou "O plano sobra R$ X por mês" | P, R | Protótipo |
-| PLA-05 | Reserva de emergência ideal | Meses (padrão 6) × custo essencial (obrigatórias + financiamentos + dívidas + dízimo). O número de meses é editável | P, R | Protótipo |
+| PLA-05 | Reserva de emergência ideal | Meses (padrão 6) × custo essencial (obrigatórias + financiamentos + dívidas + dízimo). O número de meses é editável | P, R | Feito na Fase 2: de 1 a 36 meses (limite do banco), com a reserva recalculada enquanto digita |
 | PLA-06 | Médias por classificação | Lista com média e meta somadas, e botão Editar por classificação | P | Protótipo |
 | PLA-07 | Editar médias em lote | "Quanto vocês costumam gastar em {classificação}?": tabela com média e meta de cada categoria, barra proporcional e alternância Mensal/Anual que converte os valores | P, R | Protótipo |
 | PLA-08 | Economia ao cumprir metas | Soma de (média − meta) quando a meta é menor, por mês e por ano | P, R | Feito na Fase 2: só categorias de gasto, como no protótipo |

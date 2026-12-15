@@ -1,5 +1,6 @@
 import 'package:alicerce_app/app/theme/app_theme.dart';
 import 'package:alicerce_app/ui/app_card.dart';
+import 'package:alicerce_app/ui/callout.dart';
 import 'package:alicerce_app/ui/category_picker.dart';
 import 'package:alicerce_app/ui/format/formatters.dart';
 import 'package:alicerce_app/ui/goal_progress_bar.dart';
@@ -237,5 +238,38 @@ void main() {
     expect(find.text('Resumo do mês'), findsOneWidget);
     expect(find.text('Saldo do mês'), findsOneWidget);
     expect(find.text('12% acima de novembro'), findsOneWidget);
+  });
+
+  testWidgets('Callout mostra a frase com destaque e a ação ao lado', (
+    tester,
+  ) async {
+    var tapped = false;
+    await tester.pumpWidget(
+      inApp(
+        Callout(
+          icon: Icons.savings_outlined,
+          accent: Colors.green,
+          message: const TextSpan(
+            children: [
+              TextSpan(text: 'A reserva ideal é de '),
+              TextSpan(
+                text: r'R$ 12.000,00',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ],
+          ),
+          trailing: IconButton(
+            onPressed: () => tapped = true,
+            tooltip: 'Alterar meses',
+            icon: const Icon(Icons.edit),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byTooltip('Alterar meses'));
+
+    expect(find.text(r'A reserva ideal é de R$ 12.000,00'), findsOneWidget);
+    expect(tapped, isTrue);
   });
 }

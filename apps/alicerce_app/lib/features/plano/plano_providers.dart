@@ -40,6 +40,24 @@ final currentPlanProvider = Provider<AsyncValue<CurrentPlan>>((ref) {
   });
 });
 
+/// Quantos meses de custos essenciais a reserva deve cobrir.
+final emergencyMonthsProvider = StreamProvider<int>(
+  (ref) => ref.watch(householdRepositoryProvider).watchEmergencyMonths(),
+);
+
+/// A reserva de emergência ideal pelo plano de hoje (PLA-05).
+final emergencyReserveProvider = Provider<AsyncValue<EmergencyReserve>>((ref) {
+  final plan = ref.watch(currentPlanProvider);
+  final months = ref.watch(emergencyMonthsProvider);
+  return _whenAllLoaded(
+    [plan, months],
+    () => EmergencyReserve.of(
+      plan.requireValue.summary,
+      months: months.requireValue,
+    ),
+  );
+});
+
 /// As metas do mês (ou ano) exibido, na ordem escolhida.
 final categoryGoalsProvider = Provider<AsyncValue<List<CategoryGoal>>>((ref) {
   final view = ref.watch(planoControllerProvider);

@@ -3,14 +3,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme/app_sizes.dart';
 import 'plano_providers.dart';
+import 'widgets/emergency_reserve_callout.dart';
 import 'widgets/goals_card.dart';
 import 'widgets/group_budgets_card.dart';
 import 'widgets/income_expense_card.dart';
 import 'widgets/plan_kpis.dart';
 
 /// Plano de gastos: "estamos dentro da meta?". KPIs do plano de hoje, o
-/// gráfico renda × gastos, médias por classificação (para editar) e as
-/// metas do mês com o gasto.
+/// gráfico renda × gastos, a reserva de emergência ideal, médias por
+/// classificação (para editar) e as metas do mês com o gasto.
 ///
 /// Em telas largas, gráfico e médias à esquerda e metas à direita
 /// (proporção do protótipo, 1,55 : 1); nas estreitas, um embaixo do outro.
@@ -58,7 +59,11 @@ class PlanoPage extends ConsumerWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             spacing: AppSizes.gridGap,
-                            children: [IncomeExpenseCard(), GroupBudgetsCard()],
+                            children: [
+                              IncomeExpenseCard(),
+                              EmergencyReserveCallout(),
+                              GroupBudgetsCard(),
+                            ],
                           ),
                         ),
                         Expanded(flex: _sideColumnFlex, child: GoalsCard()),
@@ -66,6 +71,7 @@ class PlanoPage extends ConsumerWidget {
                     )
                   else ...const [
                     IncomeExpenseCard(),
+                    EmergencyReserveCallout(),
                     GroupBudgetsCard(),
                     GoalsCard(),
                   ],

@@ -9,6 +9,7 @@ import 'package:intl/date_symbol_data_local.dart';
 
 import '../lancamentos/fake_lancamentos_repositories.dart';
 import 'fake_budget_repository.dart';
+import 'fake_household_repository.dart';
 
 void main() {
   setUpAll(() => initializeDateFormatting('pt_BR'));
@@ -65,6 +66,7 @@ void main() {
   Future<void> pumpPage(
     WidgetTester tester, {
     required FakeBudgetRepository budgets,
+    FakeHouseholdRepository? household,
   }) async {
     tester.view.physicalSize = const Size(1440, 1000);
     tester.view.devicePixelRatio = 1;
@@ -74,6 +76,9 @@ void main() {
       ProviderScope(
         overrides: [
           budgetRepositoryProvider.overrideWithValue(budgets),
+          householdRepositoryProvider.overrideWithValue(
+            household ?? FakeHouseholdRepository(),
+          ),
           categoryRepositoryProvider.overrideWithValue(
             FakeCategoryRepository([salario, mercado, casa, fatura]),
           ),
@@ -395,6 +400,88 @@ void main() {
       find.textContaining('defina metas menores que a média'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('mostra a reserva ideal pelos meses e pelas médias essenciais', (
+    tester,
+  ) async {
+    await pumpPage(
+      tester,
+      budgets: FakeBudgetRepository(
+        entries: [
+          entry(salario, 800000, 800000),
+          entry(mercado, 150000, 120000),
+          entry(casa, 50000, 40000),
+        ],
+      ),
+    );
+
+    expect(
+      find.text(
+        'De acordo com o estilo de vida atual, a reserva de emergência ideal '
+        'é de R\$ 12.000,00 (6 meses de R\$ 2.000,00 em custos essenciais).',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('sem médias essenciais, a reserva diz o que preencher', (
+    tester,
+  ) async {
+    await pumpPage(
+      tester,
+      budgets: FakeBudgetRepository(entries: [entry(salario, 800000, 800000)]),
+    );
+
+    expect(
+      find.textContaining('para calcular a reserva de emergência ideal'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('mudar os meses mostra a nova reserva antes e depois de salvar', (
+    tester,
+  ) async {
+    final household = FakeHouseholdRepository();
+    await pumpPage(
+      tester,
+      budgets: FakeBudgetRepository(entries: [entry(mercado, 150000, 120000)]),
+      household: household,
+    );
+
+    await tester.tap(find.byTooltip('Alterar meses da reserva'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '12');
+    await tester.pump();
+
+    expect(find.text('R\$ 18.000,00'), findsOneWidget);
+
+    await tester.tap(find.text('Salvar reserva'));
+    await tester.pumpAndSettle();
+
+    expect(household.savedEmergencyMonths, [12]);
+    expect(
+      find.textContaining('R\$ 18.000,00 (12 meses de R\$ 1.500,00'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('meses fora de 1 a 36 não são gravados', (tester) async {
+    final household = FakeHouseholdRepository();
+    await pumpPage(
+      tester,
+      budgets: FakeBudgetRepository(entries: [entry(mercado, 150000, 120000)]),
+      household: household,
+    );
+
+    await tester.tap(find.byTooltip('Alterar meses da reserva'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '0');
+    await tester.tap(find.text('Salvar reserva'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Use de 1 a 36 meses.'), findsOneWidget);
+    expect(household.savedEmergencyMonths, isEmpty);
   });
 
   testWidgets('se o plano não carrega, diz o que houve e oferece tentar', (

@@ -17,6 +17,15 @@ final personRepositoryProvider = Provider<PersonRepository>((ref) {
   );
 });
 
+final householdRepositoryProvider = Provider<HouseholdRepository>((ref) {
+  final session = _unlockedSession(ref);
+  return DriftHouseholdRepository(
+    database: session.connection.database,
+    writer: session.connection.writer,
+    householdId: session.household.id,
+  );
+});
+
 final accountRepositoryProvider = Provider<AccountRepository>((ref) {
   final session = _unlockedSession(ref);
   return DriftAccountRepository(

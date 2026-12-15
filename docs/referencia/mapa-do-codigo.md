@@ -83,6 +83,7 @@ Proibido aqui: Flutter, drift e `dart:io`.
 | `income_expense_bars.dart` | Dados do gráfico renda × gastos: renda e blocos de gasto por classificação, pelas médias ou pelas metas |
 | `category_goal.dart` | As linhas de metas do período: gasto, quanto resta ou passou, média riscada, ordenação |
 | `plan_period.dart` | Mensal ou anual: meses do período e conversão de valores |
+| `emergency_reserve.dart` | `EmergencyReserve`: reserva ideal = meses × custo essencial (médias de obrigatórias, financiamentos, dívidas e dízimo) e o limite de 1 a 36 meses (PLA-05) |
 | `average_recalculation.dart` | `AverageRecalculation`: médias novas pelo gasto dos 3 meses fechados, sem mexer nas metas (PLA-03) |
 | `amount_expression.dart` | Calcula a conta digitada (`20*21`) em centavos |
 | `budget_repository.dart` | Interface: versões, gasto por categoria (somado no banco) e gravação |
@@ -108,7 +109,7 @@ Aqui ficam só os **contratos**; quem lê os arquivos está no `alicerce_data`.
 | `prototype_backup.dart` | Converte o backup do **protótipo** (reais, `localStorage`) para o formato do Alicerce |
 
 ### Os demais
-- `familia/`: `Person` (titular ou dependente), cadastro da família e a interface `PersonRepository`.
+- `familia/`: `Person` (titular ou dependente), cadastro da família e as interfaces `PersonRepository` e `HouseholdRepository` (preferências da família, por ora os meses da reserva de emergência).
 - `seguranca/`: `password_policy.dart` (força da senha) e `unlock_throttle.dart` (espera crescente após senhas erradas).
 - `sync/`: `sync_clock.dart`, o relógio lógico. O resto da sincronização é da Fase 6.
 
@@ -124,7 +125,7 @@ Aqui ficam só os **contratos**; quem lê os arquivos está no `alicerce_data`.
 `app_database.g.dart` é código gerado pelo drift e não vai para o git (`dart run build_runner build`).
 
 ### `repositories/` · as implementações
-Um `Drift…Repository` para cada interface do core: lançamentos, contas, cartões, faturas, categorias, regras de categorização, plano (`budget_entries`), pessoas, backup e importação. Os arquivos de apoio:
+Um `Drift…Repository` para cada interface do core: lançamentos, contas, cartões, faturas, categorias, regras de categorização, plano (`budget_entries`), pessoas, família (`households`), backup e importação. Os arquivos de apoio:
 | Arquivo | O que é |
 |---|---|
 | `household_rows.dart` | O que todo repositório repete: filtrar por família e por não excluídos, excluir e desfazer |
@@ -175,7 +176,7 @@ lib/
 | `window/app_window.dart` | Tamanho e posição da janela, guardados em `%APPDATA%\Alicerce\janela.json` |
 
 ### `ui/` · componentes reutilizáveis
-`app_card`, `kpi_tile`, `side_panel` (painel lateral dos formulários), `money_field` (campo que trabalha em centavos e, no plano, aceita contas como `20*21`), `money_text`, `date_field`, `category_picker`, `limit_meter` (medidor do limite), `goal_progress_bar` (barra do gasto com marcador da meta), `chart_axis` (marcas redondas do eixo dos gráficos), `empty_state`, `skeleton_lines` (carregando), `notice_banner`, `undo_snack_bar` ("Desfazer"), `format/formatters.dart` (`R$ 1.234,56`, datas e meses em português) e outros.
+`app_card`, `kpi_tile`, `side_panel` (painel lateral dos formulários), `money_field` (campo que trabalha em centavos e, no plano, aceita contas como `20*21`), `money_text`, `date_field`, `category_picker`, `limit_meter` (medidor do limite), `goal_progress_bar` (barra do gasto com marcador da meta), `chart_axis` (marcas redondas do eixo dos gráficos), `empty_state`, `skeleton_lines` (carregando), `notice_banner`, `callout` (faixa de destaque com ícone, como a da reserva de emergência), `undo_snack_bar` ("Desfazer"), `format/formatters.dart` (`R$ 1.234,56`, datas e meses em português) e outros.
 
 ### `features/` · as telas
 | Pasta | Tela ou função | Estado |
@@ -185,7 +186,7 @@ lib/
 | `lancamentos/` | **Lançamentos**: tabela por mês, filtros, painel de cadastro, transferência, parcelas, ações em massa, "aplicar aos semelhantes" | pronta |
 | `lancamentos/importacao/` | "Importar extrato": escolher arquivo, prévia, resultado | pronta |
 | `contas/` | **Contas e cartões**: cadastro, saldo, fatura, pagar fatura | pronta |
-| `plano/` | **Plano**: KPIs, médias por classificação (edição em lote, mensal ou anual), metas do mês ou do ano, recalcular médias pelos últimos 3 meses, gráfico renda × gastos e economia ao cumprir as metas | pronta (a reserva de emergência vem no próximo item) |
+| `plano/` | **Plano**: KPIs, médias por classificação (edição em lote, mensal ou anual), metas do mês ou do ano, recalcular médias pelos últimos 3 meses, gráfico renda × gastos, economia ao cumprir as metas e reserva de emergência ideal | pronta |
 | `backup/` | Menu da família: exportar e importar backup, exportar CSV, importar do protótipo | pronta |
 | `busca/` | Busca global (Ctrl+K), atalhos e ajuda de atalhos | pronta |
 | `categorias/` | Só o provedor de categorias (a tela de gestão é da Fase 4) | parcial |
@@ -198,7 +199,7 @@ lib/
 |---|---|---|
 | Início | Provisória | 2 |
 | **Lançamentos** | **Pronta** | 1 |
-| **Plano** | **Médias, metas, recálculo, gráfico e economia prontos**; reserva de emergência a fazer | 2 |
+| **Plano** | **Pronta** (médias, metas, recálculo, gráfico, economia e reserva de emergência) | 2 |
 | Futuro, Patrimônio, Investimentos, Proteção | Provisórias | 3 |
 | **Contas e cartões** | **Pronta** | 1 |
 | Agenda, Relatórios | Provisórias | 2 |
