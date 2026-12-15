@@ -18,6 +18,7 @@ import '../futuro/fake_project_repository.dart';
 import '../futuro/fake_retirement_repository.dart';
 import '../investimentos/fake_investment_repository.dart';
 import '../patrimonio/fake_patrimonio_repositories.dart';
+import '../protecao/fake_protection_repositories.dart';
 
 void main() {
   setUpAll(() => initializeDateFormatting('pt_BR'));
@@ -161,6 +162,9 @@ void main() {
           FakePossessionRepository(possessions),
         ),
         debtRepositoryProvider.overrideWithValue(FakeDebtRepository(debts)),
+        insurancePolicyRepositoryProvider.overrideWithValue(
+          FakeInsurancePolicyRepository(),
+        ),
         projectRepositoryProvider.overrideWithValue(
           FakeProjectRepository(projects),
         ),

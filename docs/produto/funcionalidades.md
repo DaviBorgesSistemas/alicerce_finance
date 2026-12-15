@@ -173,11 +173,11 @@ Os IDs (`LAN-01`, `PLA-03`…) servem para citar o item no roadmap e nas tarefas
 
 | ID | Funcionalidade | Detalhes | Fontes | Situação |
 |---|---|---|---|---|
-| PRO-01 | Abas Família / titular | A visão Família soma todos; a visão por titular permite configurar | P, R | Protótipo |
-| PRO-02 | Cobertura necessária | Educação e dependentes + padrão de vida (renda mensal × 12 × anos) + sucessão patrimonial | P, R | Protótipo |
-| PRO-03 | Sugestão de sucessão | ~15% da parte do patrimônio de cada titular (ITCMD, inventário, honorários) | P | Protótipo |
-| PRO-04 | Cobertura atual e descoberto | Soma do capital das apólices de Vida, % coberto e valor descoberto | P, R | Protótipo |
-| PRO-05 | Apólices | Seguradora, tipo (vida, saúde, auto, residencial, viagem, outro), segurado, renovação, capital segurado, prêmio mensal, total de prêmios | P, R | Protótipo |
+| PRO-01 | Abas Família / titular | A visão Família soma todos; a visão por titular permite configurar | P, R | Feito na Fase 3 |
+| PRO-02 | Cobertura necessária | Educação e dependentes + padrão de vida (renda mensal × 12 × anos) + sucessão patrimonial | P, R | Feito na Fase 3 |
+| PRO-03 | Sugestão de sucessão | ~15% da parte do patrimônio de cada titular (ITCMD, inventário, honorários) | P | Feito na Fase 3: 15% do patrimônio (ativos) dividido entre os titulares, já preenchido no campo enquanto não há valor salvo |
+| PRO-04 | Cobertura atual e descoberto | Soma do capital das apólices de Vida, % coberto e valor descoberto | P, R | Feito na Fase 3: só apólices de vida contam; na aba do titular, as dele; na da família, todas |
+| PRO-05 | Apólices | Seguradora, tipo (vida, saúde, auto, residencial, viagem, outro), segurado, renovação, capital segurado, prêmio mensal, total de prêmios | P, R | Feito na Fase 3: tipo em lista fechada; o segurado é um titular ou "Toda a família"; a renovação aparece na Agenda |
 | PRO-06 | Cobertura atual por bloco | "Cobertura atual" em cada bloco (educação, padrão de vida, sucessão) | R | Lacuna |
 
 ## 11. Contas e cartões (CON)

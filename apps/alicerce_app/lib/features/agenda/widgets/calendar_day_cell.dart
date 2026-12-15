@@ -207,8 +207,8 @@ class _EventMarkers extends StatelessWidget {
 }
 
 /// A cor do quadradinho do evento: a do cartão nos vencimentos e
-/// fechamentos, a do tipo de dívida nas parcelas ([debtColorOf]) e
-/// [expectedColor] nos previstos.
+/// fechamentos, a do tipo de dívida nas parcelas ([debtColorOf]), azul nas
+/// renovações de seguro ([policyColorOf]) e [expectedColor] nos previstos.
 Color markerColorOf(
   AgendaEvent event, {
   required AppColors colors,
@@ -217,8 +217,12 @@ Color markerColorOf(
   StatementDueEvent(:final card) ||
   StatementClosingEvent(:final card) => colorFromHex(card.colorHex),
   DebtInstallmentEvent(:final debt) => debtColorOf(debt, colors),
+  PolicyRenewalEvent() => policyColorOf(colors),
   ExpectedTransactionEvent() => expectedColor,
 };
+
+/// Renovação de seguro em azul: a única cor de aviso sem dinheiro.
+Color policyColorOf(AppColors colors) => colors.blue;
 
 /// Financiamento em âmbar, empréstimo e outras dívidas em laranja.
 Color debtColorOf(Debt debt, AppColors colors) => switch (debt.type) {

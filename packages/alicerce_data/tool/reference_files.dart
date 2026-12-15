@@ -64,6 +64,8 @@ const _rowClassNames = {
   'retirement_plans': 'RetirementPlanRow',
   'debts': 'DebtRow',
   'net_worth_snapshots': 'NetWorthSnapshotRow',
+  'protection_needs': 'ProtectionNeedRow',
+  'insurance_policies': 'InsurancePolicyRow',
   'import_batches': 'ImportBatch',
   'audit_log': 'AuditEntry',
   'sync_outbox': 'OutboxEntry',

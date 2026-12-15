@@ -12,6 +12,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import '../contas/fake_repositories.dart';
 import '../lancamentos/fake_lancamentos_repositories.dart';
 import '../patrimonio/fake_patrimonio_repositories.dart';
+import '../protecao/fake_protection_repositories.dart';
 
 void main() {
   setUpAll(() => initializeDateFormatting('pt_BR'));
@@ -79,6 +80,16 @@ void main() {
     ),
   ];
 
+  // Hoje é 14/12/2026: a apólice renova dia 22.
+  final lifePolicy = InsurancePolicy(
+    id: 'vida',
+    insurer: 'Porto',
+    type: InsuranceType.life,
+    coverage: const Money.fromCents(50000000),
+    premium: const Money.fromCents(18900),
+    renewalDate: DateTime(2026, 12, 22),
+  );
+
   // Parcela de R$ 890,00 todo dia 20.
   final carFinancing = Debt(
     id: 'carro',
@@ -94,6 +105,7 @@ void main() {
   Future<void> pumpPage(
     WidgetTester tester, {
     List<Debt> debts = const [],
+    List<InsurancePolicy> policies = const [],
   }) async {
     tester.view.physicalSize = const Size(1440, 1400);
     tester.view.devicePixelRatio = 1;
@@ -130,6 +142,9 @@ void main() {
             FakeTransactionRepository(transactions),
           ),
           debtRepositoryProvider.overrideWithValue(FakeDebtRepository(debts)),
+          insurancePolicyRepositoryProvider.overrideWithValue(
+            FakeInsurancePolicyRepository(policies),
+          ),
           clockProvider.overrideWithValue(() => today),
         ],
         child: MaterialApp.router(
@@ -144,6 +159,10 @@ void main() {
                 path: '/patrimonio',
                 builder: (_, _) =>
                     const Scaffold(body: Text('Tela Patrimônio')),
+              ),
+              GoRoute(
+                path: '/protecao',
+                builder: (_, _) => const Scaffold(body: Text('Tela Proteção')),
               ),
             ],
           ),
@@ -214,6 +233,45 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Tela Patrimônio'), findsOneWidget);
+    });
+  });
+
+  group('renovações de apólices', () {
+    testWidgets('aparecem nos próximos 30 dias, com capital e prêmio', (
+      tester,
+    ) async {
+      await pumpPage(tester, policies: [lifePolicy]);
+
+      expect(find.text('Renovação de seguro Vida · Porto'), findsOneWidget);
+      expect(
+        find.textContaining('capital R\$ 500.000,00 · prêmio R\$ 189,00/mês'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('não contam no que ainda falta pagar no mês', (tester) async {
+      await pumpPage(tester, policies: [lifePolicy]);
+
+      // Só a fatura de R$ 800,00 e a internet prevista de R$ 104,90.
+      expect(find.text('2 compromissos'), findsOneWidget);
+    });
+
+    testWidgets('ficam em "Só vencimentos"', (tester) async {
+      await pumpPage(tester, policies: [lifePolicy]);
+
+      await tester.tap(find.text('Só vencimentos'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Renovação de seguro Vida · Porto'), findsOneWidget);
+    });
+
+    testWidgets('clicar leva à Proteção', (tester) async {
+      await pumpPage(tester, policies: [lifePolicy]);
+
+      await tester.tap(find.text('Renovação de seguro Vida · Porto'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Tela Proteção'), findsOneWidget);
     });
   });
 

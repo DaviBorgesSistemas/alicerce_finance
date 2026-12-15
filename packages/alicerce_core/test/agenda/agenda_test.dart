@@ -37,11 +37,13 @@ void main() {
     List<StatementTotals> statementTotals = const [],
     List<ExpectedTransaction> expectedTransactions = const [],
     List<Debt> debts = const [],
+    List<InsurancePolicy> policies = const [],
   }) => Agenda(
     cards: [card],
     statementTotals: statementTotals,
     expected: expectedTransactions,
     debts: debts,
+    policies: policies,
     today: today,
   );
 
@@ -58,6 +60,65 @@ void main() {
     installment: Money.fromCents(installmentCents),
     dueDay: dueDay,
   );
+
+  InsurancePolicy policy({DateTime? renewalDate}) => InsurancePolicy(
+    id: 'apolice-vida',
+    insurer: 'Porto',
+    type: InsuranceType.life,
+    coverage: const Money.fromCents(50000000),
+    premium: const Money.fromCents(18900),
+    renewalDate: renewalDate,
+  );
+
+  group('renovações de apólices', () {
+    test('a renovação aparece no dia, como aviso sem valor', () {
+      final events = agenda(
+        policies: [policy(renewalDate: DateTime(2026, 12, 20))],
+      ).eventsBetween(DateTime(2026, 12, 1), DateTime(2026, 12, 31));
+
+      final renewal = events.whereType<PolicyRenewalEvent>().single;
+      expect(renewal.date, DateTime(2026, 12, 20));
+      expect(renewal.amount, isNull);
+      expect(renewal.isDeadline, isTrue);
+      expect(renewal.movesAccounts, isFalse);
+    });
+
+    test('apólice sem data de renovação não aparece', () {
+      final events = agenda(
+        policies: [policy()],
+      ).eventsBetween(DateTime(2026, 12, 1), DateTime(2027, 12, 31));
+
+      expect(events.whereType<PolicyRenewalEvent>(), isEmpty);
+    });
+
+    test('renovação que já passou fica de fora', () {
+      final events = agenda(
+        policies: [policy(renewalDate: DateTime(2026, 12, 9))],
+      ).eventsBetween(DateTime(2026, 12, 1), DateTime(2026, 12, 31));
+
+      expect(events.whereType<PolicyRenewalEvent>(), isEmpty);
+    });
+
+    test('renovação no mês seguinte não entra no mês atual', () {
+      final events = agenda(
+        policies: [policy(renewalDate: DateTime(2027, 1, 5))],
+      ).eventsBetween(DateTime(2026, 12, 1), DateTime(2026, 12, 31));
+
+      expect(events.whereType<PolicyRenewalEvent>(), isEmpty);
+    });
+
+    test('a renovação não conta no que falta pagar do mês', () {
+      final remaining = agenda(
+        policies: [policy(renewalDate: DateTime(2026, 12, 20))],
+      ).remainingIn(Month(2026, 12));
+
+      expect(remaining.whereType<PolicyRenewalEvent>(), hasLength(1));
+      expect(
+        CashOutlook.of(remaining, accountsBalance: Money.zero).paymentCount,
+        0,
+      );
+    });
+  });
 
   group('parcelas de dívidas', () {
     test('a parcela aparece no dia de vencimento, como saída', () {

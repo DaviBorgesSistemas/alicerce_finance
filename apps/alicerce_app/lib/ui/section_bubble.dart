@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../app/theme/app_colors.dart';
+import '../app/theme/app_colors.dart';
 
-/// O círculo com o ícone no começo de uma linha de bem ou de dívida.
+/// O círculo com o ícone no começo de uma linha de bem, dívida ou bloco.
 class SectionBubble extends StatelessWidget {
   const SectionBubble({super.key, required this.icon});
 

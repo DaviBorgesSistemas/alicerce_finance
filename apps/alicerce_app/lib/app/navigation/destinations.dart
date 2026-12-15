@@ -58,6 +58,7 @@ enum Destination {
     icon: LucideIcons.shield,
     subtitle: 'Seguros e cobertura para quem depende de vocês',
     arrivesInPhase: 3,
+    goToKey: 'o',
   ),
   contas(
     path: '/contas',

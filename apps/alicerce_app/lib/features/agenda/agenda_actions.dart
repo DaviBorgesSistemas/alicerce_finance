@@ -39,6 +39,8 @@ final class AgendaActions {
         showStatementPanel(_context, card: card, month: cycle.month).ignore();
       case DebtInstallmentEvent():
         GoRouter.of(_context).go(Destination.patrimonio.path);
+      case PolicyRenewalEvent():
+        GoRouter.of(_context).go(Destination.protecao.path);
     }
   }
 

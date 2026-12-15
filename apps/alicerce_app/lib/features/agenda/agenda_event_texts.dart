@@ -11,6 +11,8 @@ abstract final class AgendaEventTexts {
     StatementClosingEvent(:final card) => 'Fechamento ${_cardName(card)}',
     ExpectedTransactionEvent(:final expected) => expected.title,
     DebtInstallmentEvent(:final debt) => 'Parcela · ${debt.name}',
+    PolicyRenewalEvent(:final policy) =>
+      'Renovação de seguro ${policy.type.label} · ${policy.insurer}',
   };
 
   /// O tipo do evento: "Vencimento de fatura", "Recorrência prevista".
@@ -22,6 +24,7 @@ abstract final class AgendaEventTexts {
       DebtType.financing => 'Parcela de financiamento',
       DebtType.loan => 'Parcela de empréstimo',
     },
+    PolicyRenewalEvent() => 'Renovação de seguro',
   };
 
   /// Detalhe depois do tipo; [meansLabel] é o nome da conta ou do cartão
@@ -39,6 +42,7 @@ abstract final class AgendaEventTexts {
           ?meansLabel,
         ].join(' · '),
         DebtInstallmentEvent(:final debt) => _installmentNote(debt),
+        PolicyRenewalEvent(:final policy) => _renewalNote(policy),
       };
 
   /// Quando, a partir de hoje: "hoje", "amanhã", "em 5 dias", "venceu há
@@ -79,6 +83,17 @@ abstract final class AgendaEventTexts {
       if (debt.institution.isNotEmpty) debt.institution,
       if (remaining != null && remaining > 0)
         Formatters.count(remaining, 'parcela restante', 'parcelas restantes'),
+    ];
+    return parts.isEmpty ? null : parts.join(' · ');
+  }
+
+  /// "Capital R$ 500.000,00 · prêmio R$ 189,00/mês"; sem valores, sem nota.
+  static String? _renewalNote(InsurancePolicy policy) {
+    final parts = [
+      if (policy.coverage.isPositive)
+        'capital ${Formatters.money(policy.coverage)}',
+      if (policy.premium.isPositive)
+        'prêmio ${Formatters.money(policy.premium)}/mês',
     ];
     return parts.isEmpty ? null : parts.join(' · ');
   }

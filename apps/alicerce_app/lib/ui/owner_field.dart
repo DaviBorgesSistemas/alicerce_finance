@@ -19,6 +19,7 @@ class OwnerField extends StatelessWidget {
     required this.noOwnerLabel,
     required this.onChanged,
     this.enabled = true,
+    this.label = 'Titular',
   });
 
   final List<Person> people;
@@ -26,6 +27,9 @@ class OwnerField extends StatelessWidget {
   final String noOwnerLabel;
   final ValueChanged<String?> onChanged;
   final bool enabled;
+
+  /// O rótulo do campo: "Titular", "Segurado".
+  final String label;
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +41,7 @@ class OwnerField extends StatelessWidget {
     return DropdownButtonFormField<String?>(
       isExpanded: true,
       initialValue: isKnownOwner ? ownerPersonId : null,
-      decoration: const InputDecoration(labelText: 'Titular'),
+      decoration: InputDecoration(labelText: label),
       items: [
         for (final holder in holders)
           DropdownMenuItem(value: holder.id, child: Text(holder.name)),

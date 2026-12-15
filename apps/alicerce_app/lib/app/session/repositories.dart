@@ -138,6 +138,28 @@ final projectRepositoryProvider = Provider<ProjectRepository>((ref) {
   );
 });
 
+final insurancePolicyRepositoryProvider = Provider<InsurancePolicyRepository>((
+  ref,
+) {
+  final session = _unlockedSession(ref);
+  return DriftInsurancePolicyRepository(
+    database: session.connection.database,
+    writer: session.connection.writer,
+    householdId: session.household.id,
+  );
+});
+
+final protectionNeedRepositoryProvider = Provider<ProtectionNeedRepository>((
+  ref,
+) {
+  final session = _unlockedSession(ref);
+  return DriftProtectionNeedRepository(
+    database: session.connection.database,
+    writer: session.connection.writer,
+    householdId: session.household.id,
+  );
+});
+
 final debtRepositoryProvider = Provider<DebtRepository>((ref) {
   final session = _unlockedSession(ref);
   return DriftDebtRepository(

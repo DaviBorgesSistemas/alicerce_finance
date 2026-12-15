@@ -1,0 +1,68 @@
+import '../shared/money.dart';
+import 'insurance_policy.dart';
+import 'protection_need.dart';
+
+/// O retrato da proteção de vida de um titular ou da família: quanto de
+/// cobertura é necessário, quanto as apólices de vida já cobrem e quanto
+/// falta (PRO-02, PRO-04).
+///
+/// ```dart
+/// final family = ProtectionCoverage.of(needs: needs, policies: policies);
+/// final ana = ProtectionCoverage.of(
+///   needs: needs,
+///   policies: policies,
+///   personId: anaId,
+/// );
+/// ana.gap; // o que as apólices de vida da Ana ainda não cobrem
+/// ```
+final class ProtectionCoverage {
+  const ProtectionCoverage({
+    required this.education,
+    required this.lifestyle,
+    required this.succession,
+    required this.currentCover,
+  });
+
+  /// Soma as necessidades e as apólices de vida. Com [personId], só as dele;
+  /// sem, a família toda (inclusive apólices de vida sem segurado definido).
+  factory ProtectionCoverage.of({
+    required Iterable<ProtectionNeed> needs,
+    required Iterable<InsurancePolicy> policies,
+    String? personId,
+  }) {
+    bool isInScope(String? ownerId) => personId == null || ownerId == personId;
+    final scopedNeeds = needs.where((need) => isInScope(need.personId));
+    final lifePolicies = policies.where(
+      (policy) => policy.isLifeInsurance && isInScope(policy.insuredPersonId),
+    );
+    return ProtectionCoverage(
+      education: Money.sum(scopedNeeds.map((need) => need.education)),
+      lifestyle: Money.sum(scopedNeeds.map((need) => need.lifestyle)),
+      succession: Money.sum(scopedNeeds.map((need) => need.succession)),
+      currentCover: Money.sum(lifePolicies.map((policy) => policy.coverage)),
+    );
+  }
+
+  final Money education;
+  final Money lifestyle;
+  final Money succession;
+
+  /// Capital das apólices de vida.
+  final Money currentCover;
+
+  /// Cobertura necessária no total.
+  Money get needed => education + lifestyle + succession;
+
+  /// O que falta cobrir; nunca negativo.
+  Money get gap => currentCover >= needed ? Money.zero : needed - currentCover;
+
+  /// Nada foi configurado ainda: não há o que comparar.
+  bool get hasNoNeed => !needed.isPositive;
+
+  /// Quanto da necessidade já está coberto, de 0 a 1; 0 sem necessidade.
+  double get coveredRatio {
+    if (hasNoNeed) return 0;
+    final ratio = currentCover.cents / needed.cents;
+    return ratio > 1 ? 1 : ratio;
+  }
+}

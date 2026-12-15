@@ -15,7 +15,7 @@ import '../../../ui/skeleton_lines.dart';
 import '../patrimonio_providers.dart';
 import '../possession_presentation.dart';
 import 'debt_form.dart';
-import 'section_bubble.dart';
+import '../../../ui/section_bubble.dart';
 
 /// "Financiamentos e dívidas" (PAT-03): saldo devedor, parcela e
 /// vencimento de cada uma, e o aviso das que ainda estão sem saldo

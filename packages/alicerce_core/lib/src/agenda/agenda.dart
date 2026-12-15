@@ -1,6 +1,7 @@
 import '../contas/card_statement.dart';
 import '../contas/credit_card.dart';
 import '../patrimonio/debt.dart';
+import '../protecao/insurance_policy.dart';
 import '../shared/money.dart';
 import '../shared/month.dart';
 import '../shared/stored_date.dart';
@@ -8,7 +9,8 @@ import 'agenda_event.dart';
 import 'expected_transaction.dart';
 
 /// Os compromissos da família por data: vencimentos e fechamentos das
-/// faturas dos cartões, as parcelas das dívidas e os lançamentos previstos.
+/// faturas dos cartões, as parcelas das dívidas, as renovações de apólices e
+/// os lançamentos previstos.
 ///
 /// ```dart
 /// final agenda = Agenda(
@@ -26,6 +28,7 @@ final class Agenda {
     required this.expected,
     required DateTime today,
     this.debts = const [],
+    this.policies = const [],
   }) : today = dateOnly(today);
 
   final List<CreditCard> cards;
@@ -38,6 +41,10 @@ final class Agenda {
   /// Financiamentos e dívidas; só as que têm parcela e dia de vencimento
   /// ([Debt.isInAgenda]) aparecem.
   final List<Debt> debts;
+
+  /// Apólices; só as que têm data de renovação ([InsurancePolicy.isInAgenda])
+  /// aparecem.
+  final List<InsurancePolicy> policies;
 
   /// Os eventos de [from] a [to] (inclusive), por data e, no mesmo dia, as
   /// maiores saídas primeiro. Previstos e parcelas com data antes de hoje
@@ -54,6 +61,7 @@ final class Agenda {
     final events = <AgendaEvent>[
       ..._statementEvents(first, last).where((event) => isInRange(event.date)),
       ..._installmentEvents(first, last),
+      ..._renewalEvents(first, last),
       for (final transaction in expected)
         if (isInRange(transaction.date) &&
             !transaction.date.isBefore(today) &&
@@ -148,6 +156,21 @@ final class Agenda {
         if (date.isBefore(today)) continue;
         yield DebtInstallmentEvent(debt: debt, date: date);
       }
+    }
+  }
+
+  /// A renovação de cada apólice com data entre [first] e [last], de hoje em
+  /// diante: a data é a da próxima renovação, que a família atualiza quando
+  /// renova.
+  Iterable<PolicyRenewalEvent> _renewalEvents(
+    DateTime first,
+    DateTime last,
+  ) sync* {
+    for (final policy in policies) {
+      final date = policy.renewalDate;
+      if (date == null || date.isBefore(today)) continue;
+      if (date.isBefore(first) || date.isAfter(last)) continue;
+      yield PolicyRenewalEvent(policy: policy, date: date);
     }
   }
 

@@ -414,15 +414,15 @@ CREATE TABLE protection_needs (                   -- uma por titular
   created_at              TEXT NOT NULL,
   updated_at              TEXT NOT NULL,
   deleted_at              TEXT
-) STRICT;
+) STRICT AS ProtectionNeedRow;
 CREATE UNIQUE INDEX protection_needs_person_uq ON protection_needs (person_id) WHERE deleted_at IS NULL;
 
 CREATE TABLE insurance_policies (
   id             TEXT PRIMARY KEY,
   household_id   TEXT NOT NULL REFERENCES households(id),
-  person_id      TEXT REFERENCES people(id),
+  person_id      TEXT REFERENCES people(id),        -- segurado; nulo = a família toda
   insurer        TEXT NOT NULL,
-  type           TEXT NOT NULL,                     -- Vida, Saúde, Auto, Residencial...
+  type           TEXT NOT NULL,                     -- vida, saude, auto, residencial, viagem, outro
   coverage_cents INTEGER NOT NULL DEFAULT 0 CHECK (coverage_cents >= 0),
   premium_cents  INTEGER NOT NULL DEFAULT 0 CHECK (premium_cents >= 0),
   renewal_date   TEXT CHECK (renewal_date IS NULL OR renewal_date GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
@@ -430,7 +430,7 @@ CREATE TABLE insurance_policies (
   created_at     TEXT NOT NULL,
   updated_at     TEXT NOT NULL,
   deleted_at     TEXT
-) STRICT;
+) STRICT AS InsurancePolicyRow;
 
 -- ---------------------------------------------------------------------
 -- Histórico de alterações (local, não sincronizado)

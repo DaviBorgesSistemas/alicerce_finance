@@ -3,14 +3,15 @@ import '../contas/credit_card.dart';
 import '../contas/statement_cycle.dart';
 import '../lancamentos/payment_means.dart';
 import '../patrimonio/debt.dart';
+import '../protecao/insurance_policy.dart';
 import '../shared/money.dart';
 import 'expected_transaction.dart';
 
 /// Algo que acontece num dia da agenda: um vencimento, um fechamento de
-/// fatura, a parcela de uma dívida ou um lançamento previsto.
+/// fatura, a parcela de uma dívida, a renovação de uma apólice ou um
+/// lançamento previsto.
 ///
-/// Renovação de seguro e prazo de projeto entram aqui com as telas da
-/// Fase 3 que faltam.
+/// O prazo de projeto ainda não entra aqui.
 sealed class AgendaEvent {
   const AgendaEvent();
 
@@ -83,6 +84,26 @@ final class DebtInstallmentEvent extends AgendaEvent {
 
   @override
   bool get movesAccounts => true;
+
+  @override
+  bool get isDeadline => true;
+}
+
+/// O dia em que uma apólice renova. É só um aviso: o prêmio já é pago por
+/// onde a família paga hoje (lançamento ou recorrência).
+final class PolicyRenewalEvent extends AgendaEvent {
+  const PolicyRenewalEvent({required this.policy, required this.date});
+
+  final InsurancePolicy policy;
+
+  @override
+  final DateTime date;
+
+  @override
+  Money? get amount => null;
+
+  @override
+  bool get movesAccounts => false;
 
   @override
   bool get isDeadline => true;

@@ -15,7 +15,7 @@ import '../../familia/people_provider.dart';
 import '../patrimonio_providers.dart';
 import '../possession_presentation.dart';
 import 'possession_form.dart';
-import 'section_bubble.dart';
+import '../../../ui/section_bubble.dart';
 
 /// "Bens" (PAT-02): imóveis, veículos e outros bens, com o valor estimado.
 class PossessionsCard extends ConsumerWidget {

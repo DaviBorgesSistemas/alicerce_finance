@@ -34,6 +34,8 @@ export 'src/repositories/drift_credit_card_repository.dart'
     show DriftCreditCardRepository;
 export 'src/repositories/drift_household_repository.dart'
     show DriftHouseholdRepository;
+export 'src/repositories/drift_insurance_policy_repository.dart'
+    show DriftInsurancePolicyRepository;
 export 'src/repositories/drift_investment_repository.dart'
     show DriftInvestmentRepository;
 export 'src/repositories/drift_debt_repository.dart' show DriftDebtRepository;
@@ -47,6 +49,8 @@ export 'src/repositories/drift_retirement_repository.dart'
     show DriftRetirementRepository;
 export 'src/repositories/drift_person_repository.dart'
     show DriftPersonRepository;
+export 'src/repositories/drift_protection_need_repository.dart'
+    show DriftProtectionNeedRepository;
 export 'src/repositories/drift_report_repository.dart'
     show DriftReportRepository;
 export 'src/repositories/drift_statement_import_repository.dart'

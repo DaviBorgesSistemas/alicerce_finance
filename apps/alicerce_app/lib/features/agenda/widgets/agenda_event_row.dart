@@ -10,7 +10,8 @@ import '../../../ui/hex_color.dart';
 import '../../../ui/money_text.dart';
 import '../agenda_event_texts.dart';
 import '../agenda_providers.dart';
-import 'calendar_day_cell.dart' show debtColorOf;
+import '../../protecao/insurance_presentation.dart';
+import 'calendar_day_cell.dart' show debtColorOf, policyColorOf;
 
 /// Uma linha de lista da agenda: ícone, título, detalhe e valor. Clicar faz
 /// o que o evento pede (lançar o previsto, abrir a fatura).
@@ -126,6 +127,10 @@ class AgendaEventBubble extends StatelessWidget {
       DebtInstallmentEvent(:final debt) => (
         debtColorOf(debt, context.colors),
         debt.type == DebtType.financing ? LucideIcons.car : LucideIcons.receipt,
+      ),
+      PolicyRenewalEvent(:final policy) => (
+        policyColorOf(context.colors),
+        insuranceIconOf(policy.type),
       ),
       ExpectedTransactionEvent() => (null, null),
     };
