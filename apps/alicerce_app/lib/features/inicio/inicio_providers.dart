@@ -5,6 +5,7 @@ import '../../app/session/repositories.dart';
 import '../../app/state/when_all_loaded.dart';
 import '../categorias/categories_provider.dart';
 import '../contas/contas_providers.dart';
+import '../investimentos/investimentos_providers.dart';
 import '../lancamentos/lancamentos_providers.dart';
 import '../patrimonio/patrimonio_providers.dart';
 import '../plano/plano_providers.dart';
@@ -14,24 +15,32 @@ final homeMonthProvider = Provider<Month>(
   (ref) => Month.of(ref.watch(clockProvider)()),
 );
 
-/// A nota de saúde financeira pelo plano de hoje e pelos lançamentos sem
-/// categoria do mês.
+/// A nota de saúde financeira pelo plano de hoje, pelos lançamentos sem
+/// categoria do mês, pelo patrimônio, pela reserva de emergência e pelos
+/// projetos de curto prazo.
 final financialHealthProvider = Provider<AsyncValue<FinancialHealth>>((ref) {
   final plan = ref.watch(currentPlanProvider);
   final transactions = ref.watch(
     monthTransactionsProvider(ref.watch(homeMonthProvider)),
   );
   final netWorth = ref.watch(netWorthProvider);
-  return whenAllLoaded([plan, transactions, netWorth], () {
-    final uncategorized = transactions.requireValue.where(
-      (transaction) => transaction.isUncategorized,
-    );
-    return FinancialHealth.assess(
-      plan: plan.requireValue.summary,
-      uncategorizedThisMonth: uncategorized.length,
-      netWorth: netWorth.requireValue,
-    );
-  });
+  final emergencyReserve = ref.watch(emergencyReserveProgressProvider);
+  final shortTermProjects = ref.watch(shortTermProjectSummaryProvider);
+  return whenAllLoaded(
+    [plan, transactions, netWorth, emergencyReserve, shortTermProjects],
+    () {
+      final uncategorized = transactions.requireValue.where(
+        (transaction) => transaction.isUncategorized,
+      );
+      return FinancialHealth.assess(
+        plan: plan.requireValue.summary,
+        uncategorizedThisMonth: uncategorized.length,
+        netWorth: netWorth.requireValue,
+        emergencyReserve: emergencyReserve.requireValue,
+        shortTermProjects: shortTermProjects.requireValue,
+      );
+    },
+  );
 });
 
 /// Entradas e saídas do mês de hoje e do anterior, para comparar.

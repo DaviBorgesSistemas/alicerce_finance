@@ -1,13 +1,16 @@
 import 'package:alicerce_core/alicerce_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../app/navigation/destinations.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_sizes.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../ui/app_card.dart';
 import '../../../ui/format/formatters.dart';
+import '../../../ui/link_button.dart';
 import '../../../ui/load_error.dart';
 import '../../../ui/skeleton_lines.dart';
 import '../../plano/plano_providers.dart';
@@ -18,8 +21,10 @@ import 'goal_bar.dart';
 /// projetos de vida e independência financeira, cada um com quanto está
 /// alocado.
 ///
-/// A meta dos projetos vem da tela Futuro e a da independência, do
-/// simulador de aposentadoria; até lá os dois mostram só o valor alocado.
+/// A meta de cada prazo dos projetos é a soma do valor necessário dos
+/// projetos ativos da tela Futuro (INV-05); o alocado é o que está nos
+/// ativos da carteira com aquele objetivo. A independência mostra só o
+/// valor alocado, até o simulador de aposentadoria existir.
 class GoalsSection extends ConsumerWidget {
   const GoalsSection({super.key});
 
@@ -110,47 +115,70 @@ class _EmergencyReserveCard extends ConsumerWidget {
   }
 }
 
-class _ProjectsCard extends StatelessWidget {
+class _ProjectsCard extends ConsumerWidget {
   const _ProjectsCard({required this.portfolio});
 
   final InvestmentPortfolio portfolio;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.colors;
-    GoalProgress allocatedTo(InvestmentGoal goal) =>
-        GoalProgress(current: portfolio.allocatedTo(goal), target: Money.zero);
+    // Se os projetos não carregarem, os prazos aparecem só com o alocado.
+    final summaries = ref.watch(goalProjectSummariesProvider).value ?? const [];
+    ProjectHorizonSummary? summaryOf(ProjectHorizon horizon) =>
+        summaries.where((summary) => summary.horizon == horizon).firstOrNull;
+    final bars = [
+      for (final (goal, horizon) in _goalsByHorizon)
+        GoalBar(
+          label: horizon.label,
+          hint: horizon.description,
+          progress: GoalProgress(
+            current: portfolio.allocatedTo(goal),
+            target: summaryOf(horizon)?.target ?? Money.zero,
+          ),
+          color: colors.forest3,
+        ),
+    ];
+    final hasHorizonWithoutProjects = !_goalsByHorizon.every(
+      (entry) => (summaryOf(entry.$2)?.projectCount ?? 0) > 0,
+    );
     final total = Money.sum([
-      portfolio.allocatedTo(InvestmentGoal.shortTermProjects),
-      portfolio.allocatedTo(InvestmentGoal.mediumTermProjects),
-      portfolio.allocatedTo(InvestmentGoal.longTermProjects),
+      for (final (goal, _) in _goalsByHorizon) portfolio.allocatedTo(goal),
     ]);
     return _GoalCard(
       icon: LucideIcons.star,
       title: 'Projetos de vida',
       headline: '${Formatters.money(total)} alocado',
+      children: [...bars, if (hasHorizonWithoutProjects) const _ProjectsHint()],
+    );
+  }
+
+  /// O objetivo da carteira e o prazo dos projetos que dão a meta dele.
+  static const _goalsByHorizon = [
+    (InvestmentGoal.shortTermProjects, ProjectHorizon.shortTerm),
+    (InvestmentGoal.mediumTermProjects, ProjectHorizon.mediumTerm),
+    (InvestmentGoal.longTermProjects, ProjectHorizon.longTerm),
+  ];
+}
+
+/// Explica de onde vem a meta e leva à tela Futuro, onde os projetos são
+/// cadastrados.
+class _ProjectsHint extends StatelessWidget {
+  const _ProjectsHint();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 4,
       children: [
-        GoalBar(
-          label: 'Curto prazo',
-          hint: '1–2 anos',
-          progress: allocatedTo(InvestmentGoal.shortTermProjects),
-          color: colors.forest3,
-        ),
-        GoalBar(
-          label: 'Médio prazo',
-          hint: '3–4 anos',
-          progress: allocatedTo(InvestmentGoal.mediumTermProjects),
-          color: colors.forest3,
-        ),
-        GoalBar(
-          label: 'Longo prazo',
-          hint: '+5 anos',
-          progress: allocatedTo(InvestmentGoal.longTermProjects),
-          color: colors.forest3,
-        ),
         const _Note(
-          'A meta de cada prazo virá dos projetos da tela Futuro, que ainda '
-          'não está disponível.',
+          'Prazo sem meta? Cadastre projetos ativos na tela Futuro para '
+          'dar uma meta a ele.',
+        ),
+        LinkButton(
+          label: 'Ver projetos',
+          onPressed: () => GoRouter.of(context).go(Destination.futuro.path),
         ),
       ],
     );

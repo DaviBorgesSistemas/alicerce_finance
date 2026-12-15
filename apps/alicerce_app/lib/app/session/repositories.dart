@@ -118,6 +118,15 @@ final possessionRepositoryProvider = Provider<PossessionRepository>((ref) {
   );
 });
 
+final projectRepositoryProvider = Provider<ProjectRepository>((ref) {
+  final session = _unlockedSession(ref);
+  return DriftProjectRepository(
+    database: session.connection.database,
+    writer: session.connection.writer,
+    householdId: session.household.id,
+  );
+});
+
 final debtRepositoryProvider = Provider<DebtRepository>((ref) {
   final session = _unlockedSession(ref);
   return DriftDebtRepository(

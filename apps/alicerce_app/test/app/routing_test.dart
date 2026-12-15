@@ -2,6 +2,7 @@ import 'package:alicerce_app/app/alicerce_app.dart';
 import 'package:alicerce_app/app/session/session.dart';
 import 'package:alicerce_app/features/agenda/agenda_providers.dart';
 import 'package:alicerce_app/features/categorias/categories_provider.dart';
+import 'package:alicerce_app/features/futuro/futuro_providers.dart';
 import 'package:alicerce_app/features/inicio/inicio_providers.dart';
 import 'package:alicerce_app/features/investimentos/investimentos_providers.dart';
 import 'package:alicerce_app/features/lancamentos/lancamentos_providers.dart';
@@ -38,6 +39,17 @@ final _emptyHomeOverrides = [
           possessions: const [],
           debts: const [],
         ),
+        emergencyReserve: const GoalProgress(
+          current: Money.zero,
+          target: Money.zero,
+        ),
+        shortTermProjects: const ProjectHorizonSummary(
+          horizon: ProjectHorizon.shortTerm,
+          projectCount: 0,
+          target: Money.zero,
+          allocated: Money.zero,
+          monthlySaving: Money.zero,
+        ),
       ),
     ),
   ),
@@ -54,6 +66,7 @@ final _emptyHomeOverrides = [
   paymentMeansOptionsProvider.overrideWithValue(const AsyncData([])),
   recentTransactionsProvider.overrideWith((_) => Stream.value(const [])),
   categoriesProvider.overrideWith((_) => Stream.value(const [])),
+  projectsProvider.overrideWith((_) => Stream.value(const [])),
   upcomingEventsProvider.overrideWith((_, _) => const AsyncData([])),
 ];
 
@@ -114,7 +127,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Aposentadoria e projetos de vida'), findsWidgets);
-    expect(find.text('Futuro chega na Fase 3'), findsOneWidget);
+    expect(find.text('Nenhum projeto cadastrado ainda.'), findsOneWidget);
   });
 
   testWidgets('em janela estreita, o menu mostra só ícones', (tester) async {

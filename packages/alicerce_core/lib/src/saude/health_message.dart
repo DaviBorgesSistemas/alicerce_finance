@@ -89,3 +89,35 @@ final class IncomeGeneratingAssets extends HealthMessage {
   HealthMessageLevel get level =>
       share > goodShare ? HealthMessageLevel.good : HealthMessageLevel.warning;
 }
+
+/// Níveis das mensagens de "quanto já está guardado": cheio é bom; pela
+/// metade ou mais pede atenção; menos que isso é ruim.
+HealthMessageLevel _fundedLevel(double ratio) {
+  const attentionRatio = 0.5;
+  if (ratio >= 1) return HealthMessageLevel.good;
+  return ratio >= attentionRatio
+      ? HealthMessageLevel.warning
+      : HealthMessageLevel.bad;
+}
+
+/// [ratio] da meta da reserva de emergência está alocado (0,5 = 50%; passa
+/// de 1 se sobrou).
+final class EmergencyReserveFunded extends HealthMessage {
+  const EmergencyReserveFunded(this.ratio);
+
+  final double ratio;
+
+  @override
+  HealthMessageLevel get level => _fundedLevel(ratio);
+}
+
+/// [ratio] do valor necessário dos projetos de curto prazo (até 2 anos) já
+/// está guardado (0,5 = 50%; no máximo 1).
+final class ShortTermProjectsFunded extends HealthMessage {
+  const ShortTermProjectsFunded(this.ratio);
+
+  final double ratio;
+
+  @override
+  HealthMessageLevel get level => _fundedLevel(ratio);
+}

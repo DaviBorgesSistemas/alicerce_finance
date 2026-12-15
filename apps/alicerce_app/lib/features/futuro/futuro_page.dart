@@ -1,0 +1,34 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/theme/app_sizes.dart';
+import 'widgets/projects_content.dart';
+import 'widgets/projects_header.dart';
+
+/// Futuro: "estamos no caminho dos nossos planos?". Por enquanto traz a
+/// seção Projetos de vida; a simulação de aposentadoria chega no próximo
+/// item do roadmap.
+class FuturoPage extends StatelessWidget {
+  const FuturoPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(
+        AppSizes.pagePadding,
+        4,
+        AppSizes.pagePadding,
+        48,
+      ),
+      child: Align(
+        alignment: Alignment.topLeft,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: AppSizes.contentMaxWidth),
+          child: const Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [ProjectsHeader(), ProjectsContent()],
+          ),
+        ),
+      ),
+    );
+  }
+}

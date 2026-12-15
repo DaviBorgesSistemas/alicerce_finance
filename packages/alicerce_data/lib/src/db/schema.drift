@@ -301,7 +301,7 @@ CREATE TABLE projects (
   created_at      TEXT NOT NULL,
   updated_at      TEXT NOT NULL,
   deleted_at      TEXT
-) STRICT;
+) STRICT AS ProjectRow;
 CREATE INDEX projects_household_idx ON projects (household_id, target_date);
 
 CREATE TABLE retirement_plans (                   -- um por família

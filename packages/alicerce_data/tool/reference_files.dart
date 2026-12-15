@@ -60,6 +60,7 @@ const _rowClassNames = {
   'investments': 'InvestmentRow',
   'investment_balances': 'InvestmentBalanceRow',
   'assets': 'PossessionRow',
+  'projects': 'ProjectRow',
   'debts': 'DebtRow',
   'net_worth_snapshots': 'NetWorthSnapshotRow',
   'import_batches': 'ImportBatch',

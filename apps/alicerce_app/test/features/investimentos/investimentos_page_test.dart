@@ -8,6 +8,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../contas/fake_repositories.dart';
+import '../futuro/fake_project_repository.dart';
 import '../lancamentos/fake_lancamentos_repositories.dart';
 import '../plano/fake_budget_repository.dart';
 import '../plano/fake_household_repository.dart';
@@ -79,6 +80,7 @@ void main() {
     WidgetTester tester, {
     required FakeInvestmentRepository investments,
     FakeHouseholdRepository? household,
+    FakeProjectRepository? projects,
     Map<String, Money> spending = const {},
   }) async {
     tester.view.physicalSize = const Size(1440, 1400);
@@ -91,6 +93,9 @@ void main() {
           investmentRepositoryProvider.overrideWithValue(investments),
           householdRepositoryProvider.overrideWithValue(
             household ?? FakeHouseholdRepository(),
+          ),
+          projectRepositoryProvider.overrideWithValue(
+            projects ?? FakeProjectRepository(),
           ),
           accountRepositoryProvider.overrideWithValue(
             FakeAccountRepository([xp]),
@@ -137,6 +142,72 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Reserva de emergência'), findsWidgets);
+  });
+
+  group('projetos de vida', () {
+    Project project({
+      required DateTime targetDate,
+      required int targetCents,
+      bool isActive = true,
+    }) => Project(
+      id: 'projeto-${targetDate.year}',
+      name: 'Projeto ${targetDate.year}',
+      targetDate: targetDate,
+      priority: ProjectPriority.wish,
+      target: Money.fromCents(targetCents),
+      allocated: Money.fromCents(999999999),
+      isActive: isActive,
+    );
+
+    testWidgets('a meta de cada prazo é o valor necessário dos projetos '
+        'ativos, e o alocado vem da carteira', (tester) async {
+      await pumpPage(
+        tester,
+        investments: FakeInvestmentRepository([
+          investment(
+            'fundo',
+            'Fundo da viagem',
+            500000,
+            goal: InvestmentGoal.shortTermProjects,
+          ),
+        ]),
+        projects: FakeProjectRepository([
+          project(targetDate: DateTime(2027, 6, 1), targetCents: 1500000),
+          project(targetDate: DateTime(2027, 9, 1), targetCents: 500000),
+          // Inativo e já vencido ficam fora da meta.
+          project(
+            targetDate: DateTime(2027, 10, 1),
+            targetCents: 900000,
+            isActive: false,
+          ),
+          project(targetDate: DateTime(2026, 1, 1), targetCents: 900000),
+        ]),
+      );
+
+      // Curto prazo: R$ 5.000,00 alocados de R$ 20.000,00 necessários.
+      expect(find.textContaining('de R\$ 20.000,00'), findsOneWidget);
+      expect(find.text('25% alocado'), findsOneWidget);
+    });
+
+    testWidgets('prazo sem projetos mostra só o alocado e leva à tela '
+        'Futuro', (tester) async {
+      await pumpPage(tester, investments: FakeInvestmentRepository([tesouro]));
+
+      expect(find.textContaining('Prazo sem meta?'), findsOneWidget);
+      expect(find.text('Ver projetos'), findsOneWidget);
+    });
+
+    testWidgets('se os projetos não carregam, a seção continua mostrando o '
+        'alocado', (tester) async {
+      await pumpPage(
+        tester,
+        investments: FakeInvestmentRepository([tesouro]),
+        projects: FakeProjectRepository()..shouldFail = true,
+      );
+
+      expect(find.text('Projetos de vida'), findsOneWidget);
+      expect(find.text('Ver projetos'), findsOneWidget);
+    });
   });
 
   testWidgets('sem nada para alocar, o aviso some', (tester) async {

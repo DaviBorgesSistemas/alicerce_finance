@@ -16,6 +16,12 @@ enum HealthAction {
   /// Abre a tela Patrimônio, para cadastrar contas, investimentos e bens.
   registerAssets('Cadastrar bens'),
 
+  /// Abre a tela Investimentos, para alocar dinheiro na reserva.
+  allocate('Alocar'),
+
+  /// Abre a tela Futuro, para ver os projetos.
+  viewProjects('Ver projetos'),
+
   /// Abre Lançamentos no mês de hoje, só com os sem categoria.
   categorize('Categorizar');
 
@@ -52,8 +58,8 @@ extension HealthPillarTexts on HealthPillar {
       'Vai comparar o patrimônio projetado com o necessário para a '
           'aposentadoria. Chega na Fase 3, com o simulador do Futuro.',
     HealthPillar.reservesAndGoals =>
-      'Vai mostrar quanto da reserva de emergência e dos projetos de curto '
-          'prazo já está guardado. Chega na Fase 3, com os Investimentos.',
+      'Mostra quanto da reserva de emergência e dos projetos de curto prazo '
+          'já está guardado.',
   };
 }
 
@@ -125,6 +131,18 @@ final class HealthMessageText {
         after: ' (${Formatters.percent(shareOfAssets)} dos ativos).',
         action: HealthAction.viewDebts,
       ),
+    EmergencyReserveFunded(:final ratio) => HealthMessageText(
+      before: 'Vocês possuem ',
+      highlight: Formatters.percent(ratio),
+      after: ' da meta de reserva de emergência alocada.',
+      action: ratio < 1 ? HealthAction.allocate : null,
+    ),
+    ShortTermProjectsFunded(:final ratio) => HealthMessageText(
+      before: '',
+      highlight: Formatters.percent(ratio),
+      after: ' alocado para os projetos de curto prazo (até 2 anos).',
+      action: ratio < 1 ? HealthAction.viewProjects : null,
+    ),
     IncomeGeneratingAssets(:final share) => HealthMessageText(
       before: '',
       highlight: Formatters.percent(share),

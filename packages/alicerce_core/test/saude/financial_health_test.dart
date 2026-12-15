@@ -49,14 +49,36 @@ void main() {
     ],
   );
 
+  GoalProgress reserveOf({required int allocatedCents, int targetCents = 0}) =>
+      GoalProgress(
+        current: Money.fromCents(allocatedCents),
+        target: Money.fromCents(targetCents),
+      );
+
+  /// Resumo dos projetos de curto prazo; sem valores, é o prazo sem projetos.
+  ProjectHorizonSummary shortTermOf({
+    int targetCents = 0,
+    int allocatedCents = 0,
+  }) => ProjectHorizonSummary(
+    horizon: ProjectHorizon.shortTerm,
+    projectCount: targetCents > 0 ? 1 : 0,
+    target: Money.fromCents(targetCents),
+    allocated: Money.fromCents(allocatedCents),
+    monthlySaving: Money.zero,
+  );
+
   FinancialHealth assess(
     Map<String, BudgetValues> plan, {
     int uncategorizedThisMonth = 0,
     NetWorth? netWorth,
+    GoalProgress? emergencyReserve,
+    ProjectHorizonSummary? shortTermProjects,
   }) => FinancialHealth.assess(
     plan: PlanSummary.of(categories, plan),
     uncategorizedThisMonth: uncategorizedThisMonth,
     netWorth: netWorth ?? netWorthOf(),
+    emergencyReserve: emergencyReserve ?? reserveOf(allocatedCents: 0),
+    shortTermProjects: shortTermProjects ?? shortTermOf(),
   );
 
   ScoredPillar monthControlOf(FinancialHealth health) =>
@@ -233,8 +255,10 @@ void main() {
         emprestimo.id: values(200000, 200000),
       });
 
-      expect(health.overallScore, 82);
-      expect(health.scoredPillarCount, 1);
+      // Sem meta de reserva e sem projetos de curto prazo, não há o que
+      // cobrar: o pilar das reservas vale 100 e entra na média (82 e 100).
+      expect(health.overallScore, 91);
+      expect(health.scoredPillarCount, 2);
       expect(
         [for (final pillar in health.pillars) pillar.pillar],
         [
@@ -245,10 +269,8 @@ void main() {
         ],
       );
       expect(health.pillars[1], isA<PillarNeedsAssets>());
-      expect(
-        health.pillars.skip(2),
-        everyElement(isA<PillarNotYetAvailable>()),
-      );
+      expect(health.pillars[2], isA<PillarNotYetAvailable>());
+      expect(health.pillars[3], isA<ScoredPillar>());
     });
 
     test('média arredondada de mais de um pilar com nota', () {
@@ -259,6 +281,139 @@ void main() {
       ]);
 
       expect(health.overallScore, 64);
+    });
+  });
+
+  group('reservas e objetivos', () {
+    final planWithIncome = {
+      salario.id: values(1000000, 1000000),
+      mercado.id: values(700000, 700000),
+    };
+
+    ScoredPillar reservesOf(FinancialHealth health) =>
+        health.pillars[3] as ScoredPillar;
+
+    test('reserva pela metade e projetos de curto prazo cheios dão 70', () {
+      final health = assess(
+        planWithIncome,
+        emergencyReserve: reserveOf(
+          allocatedCents: 3000000,
+          targetCents: 6000000,
+        ),
+        shortTermProjects: shortTermOf(
+          targetCents: 2000000,
+          allocatedCents: 2000000,
+        ),
+      );
+
+      final pillar = reservesOf(health);
+      expect(pillar.score, 70);
+      expect(
+        pillar.messages.whereType<EmergencyReserveFunded>().single.ratio,
+        closeTo(0.5, 0.0001),
+      );
+      expect(
+        pillar.messages.whereType<ShortTermProjectsFunded>().single.ratio,
+        1,
+      );
+      expect(pillar.hasAlert, isTrue);
+    });
+
+    test('reserva cheia e sem projetos de curto prazo dão 100', () {
+      final health = assess(
+        planWithIncome,
+        emergencyReserve: reserveOf(
+          allocatedCents: 6000000,
+          targetCents: 6000000,
+        ),
+      );
+
+      final pillar = reservesOf(health);
+      expect(pillar.score, 100);
+      expect(pillar.messages.single, isA<EmergencyReserveFunded>());
+      expect(pillar.hasAlert, isFalse);
+    });
+
+    test('reserva vazia e projetos de curto prazo pela metade dão 20', () {
+      final health = assess(
+        planWithIncome,
+        emergencyReserve: reserveOf(allocatedCents: 0, targetCents: 6000000),
+        shortTermProjects: shortTermOf(
+          targetCents: 2000000,
+          allocatedCents: 1000000,
+        ),
+      );
+
+      expect(reservesOf(health).score, 20);
+    });
+
+    test('reserva acima da meta e projetos acima do necessário passam de 100 '
+        'só na mensagem, não na nota', () {
+      final health = assess(
+        planWithIncome,
+        emergencyReserve: reserveOf(
+          allocatedCents: 9000000,
+          targetCents: 6000000,
+        ),
+        shortTermProjects: shortTermOf(
+          targetCents: 1000000,
+          allocatedCents: 3000000,
+        ),
+      );
+
+      final pillar = reservesOf(health);
+      expect(pillar.score, 100);
+      expect(
+        pillar.messages.whereType<EmergencyReserveFunded>().single.ratio,
+        closeTo(1.5, 0.0001),
+      );
+      expect(
+        pillar.messages.whereType<ShortTermProjectsFunded>().single.ratio,
+        1,
+      );
+    });
+
+    test('sem meta de reserva, só os projetos de curto prazo pesam', () {
+      final health = assess(
+        planWithIncome,
+        shortTermProjects: shortTermOf(
+          targetCents: 2000000,
+          allocatedCents: 500000,
+        ),
+      );
+
+      // Reserva vale 1 (60) e projetos 25% de 40 (10).
+      final pillar = reservesOf(health);
+      expect(pillar.score, 70);
+      expect(pillar.messages.single, isA<ShortTermProjectsFunded>());
+    });
+
+    test('sem renda no plano, não dá nota, mas mantém a mensagem dos '
+        'projetos', () {
+      final health = assess(
+        {mercado.id: values(700000, 700000)},
+        emergencyReserve: reserveOf(
+          allocatedCents: 1000000,
+          targetCents: 6000000,
+        ),
+        shortTermProjects: shortTermOf(
+          targetCents: 2000000,
+          allocatedCents: 1000000,
+        ),
+      );
+
+      final pillar = health.pillars[3] as PillarNeedsPlanIncome;
+      expect(pillar.messages.single, isA<ShortTermProjectsFunded>());
+    });
+
+    test('nível das mensagens: cheio é bom, metade pede atenção, menos é '
+        'ruim', () {
+      expect(const EmergencyReserveFunded(1).level, HealthMessageLevel.good);
+      expect(
+        const EmergencyReserveFunded(0.5).level,
+        HealthMessageLevel.warning,
+      );
+      expect(const ShortTermProjectsFunded(0.49).level, HealthMessageLevel.bad);
     });
   });
 

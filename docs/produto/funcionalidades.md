@@ -55,7 +55,7 @@ Os IDs (`LAN-01`, `PLA-03`…) servem para citar o item no roadmap e nas tarefas
 | SAU-06 | Pilar Controle do mês | 70% pelo gasto ÷ renda do plano (100 até 80%, 0 a partir de 140%) e 30% pelo peso de dívidas e financiamentos nas despesas (100 até 10%, 0 a partir de 35%). Também avisa sobre lançamentos sem categoria no mês | P, R | Feito na Fase 2: sem renda no plano, fica sem nota e diz o que informar |
 | SAU-07 | Pilar Solidez patrimonial | 50% pela razão dívidas ÷ ativos (0 a 50%) e 50% pela fatia dos ativos que gera renda (investimentos ÷ ativos) | P, R | Feito na Fase 3: sem nenhum ativo cadastrado, o pilar fica sem nota e pede o cadastro |
 | SAU-08 | Pilar Rumo à independência | Patrimônio projetado na aposentadoria ÷ patrimônio necessário. Mostra o aporte mensal que falta | P, R | Protótipo |
-| SAU-09 | Pilar Reservas e objetivos | 60% pela reserva de emergência alocada ÷ meta e 40% pelo valor alocado ÷ necessário dos projetos de curto prazo (até 24 meses) | P, R | Protótipo |
+| SAU-09 | Pilar Reservas e objetivos | 60% pela reserva de emergência alocada ÷ meta e 40% pelo valor alocado ÷ necessário dos projetos de curto prazo (até 24 meses) | P, R | Feito na Fase 3: sem meta de reserva ou sem projetos de curto prazo, a parte vale 100% |
 | SAU-10 | Mensagem de projetos × poupança | "Vocês pouparão mais do que os projetos consumirão nos próximos 6 anos" | R | Lacuna |
 | SAU-11 | Ação "Falar com planejador" | Botão nas mensagens de alerta para contatar um consultor | R | Lacuna (depende do perfil "Planejador", previsto para o futuro) |
 | SAU-12 | Cartões rápidos | Entradas e saídas do mês, saldo nas contas, total investido | P | Feito na Fase 2, menos o total investido (Fase 3) |
@@ -134,11 +134,11 @@ Os IDs (`LAN-01`, `PLA-03`…) servem para citar o item no roadmap e nas tarefas
 | FUT-06 | Salvar / desfazer meta | Os ajustes ficam em rascunho até "Salvar meta" | P, R | Protótipo |
 | FUT-07 | Mostrar negativos | Chave "Negativos" no gráfico, provavelmente para exibir o patrimônio abaixo de zero após o esgotamento | R | Lacuna |
 | FUT-08 | Configurações do simulador | Engrenagem no gráfico, provavelmente idade atual, expectativa de vida e premissas | R | A confirmar (no protótipo, idade e expectativa vêm do perfil e de um padrão) |
-| FUT-09 | Projetos: cadastro | Nome, tipo (categoria de Projetos), prioridade (essencial, desejo, sonho), data prevista, ativo, valor necessário, valor já alocado | P, R | Protótipo |
-| FUT-10 | Projetos: visão Prioridade | Quadro com 3 colunas, total dos ativos e nº de ativos por coluna; cartão com data, "em N meses", barra alocado/meta | P, R | Protótipo |
-| FUT-11 | Projetos: visão Tabela | Projeto, prioridade, data, meta, alocado, quanto falta por mês, ativo | P, R | Protótipo |
-| FUT-12 | Projetos: visão Resumo | Curto (até 2 anos), médio (3–4) e longo prazo (5+): total, alocado, quanto guardar por mês | P, R | Protótipo |
-| FUT-13 | Ativar / desativar projeto | Chave no cartão e na tabela. Projetos inativos não entram nos totais | P, R | Protótipo |
+| FUT-09 | Projetos: cadastro | Nome, tipo (categoria de Projetos), prioridade (essencial, desejo, sonho), data prevista, ativo, valor necessário, valor já alocado | P, R | Feito na Fase 3 |
+| FUT-10 | Projetos: visão Prioridade | Quadro com 3 colunas, total dos ativos e nº de ativos por coluna; cartão com data, "em N meses", barra alocado/meta | P, R | Feito na Fase 3 |
+| FUT-11 | Projetos: visão Tabela | Projeto, prioridade, data, meta, alocado, quanto falta por mês, ativo | P, R | Feito na Fase 3 |
+| FUT-12 | Projetos: visão Resumo | Curto (até 2 anos), médio (3–4) e longo prazo (5+): total, alocado, quanto guardar por mês | P, R | Feito na Fase 3 |
+| FUT-13 | Ativar / desativar projeto | Chave no cartão e na tabela. Projetos inativos não entram nos totais | P, R | Feito na Fase 3 |
 | FUT-14 | Ativar / desativar coluna inteira | Chave no topo de cada prioridade (Essencial, Desejo, Sonho) | R | Lacuna |
 
 ## 8. Patrimônio (PAT)
@@ -160,7 +160,7 @@ Os IDs (`LAN-01`, `PLA-03`…) servem para citar o item no roadmap e nas tarefas
 | INV-02 | Progresso do mês | Investido no mês (categoria "Aplicação em investimentos") ÷ meta. Sem meta, sugere o aporte do simulador | P, R | Protótipo |
 | INV-03 | Aviso de saldo não alocado | "Ainda falta alocar R$ X do saldo de investimentos nos objetivos" | P, R | Protótipo |
 | INV-04 | Objetivo Reserva de emergência | Meta, valor alocado, barra vertical de liquidez diária | P, R | Protótipo |
-| INV-05 | Objetivo Projetos de vida | Barras de curto (1–2 anos), médio (3–4) e longo prazo (5+); nº de projetos ativos; valor alocado | P, R | Protótipo |
+| INV-05 | Objetivo Projetos de vida | Barras de curto (1–2 anos), médio (3–4) e longo prazo (5+); nº de projetos ativos; valor alocado | P, R | Feito na Fase 3: a meta de cada prazo é a soma dos projetos ativos |
 | INV-06 | Objetivo Independência financeira | Capital necessário do simulador e % alocado | P, R | Protótipo |
 | INV-07 | Distribuir meta | Dividir a meta mensal de investimento entre os objetivos, com "meta mensal" em cada cartão | R | Lacuna |
 | INV-08 | Carteira: tabela | Produto, classe, categoria, liquidez, instituição, saldo, % da carteira e objetivo (alterável na própria linha) | P, R | Protótipo |

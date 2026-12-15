@@ -12,6 +12,8 @@ import 'package:intl/date_symbol_data_local.dart';
 import '../contas/fake_repositories.dart';
 import '../lancamentos/fake_lancamentos_repositories.dart';
 import '../plano/fake_budget_repository.dart';
+import '../plano/fake_household_repository.dart';
+import '../futuro/fake_project_repository.dart';
 import '../investimentos/fake_investment_repository.dart';
 import '../patrimonio/fake_patrimonio_repositories.dart';
 
@@ -96,6 +98,8 @@ void main() {
     List<StatementTotals> statementTotals = const [],
     List<Possession> possessions = const [],
     List<Debt> debts = const [],
+    List<Project> projects = const [],
+    List<Investment> investments = const [],
     List<Account> accounts = const [],
   }) async {
     tester.view.physicalSize = const Size(1440, 1200);
@@ -117,6 +121,14 @@ void main() {
           builder: (_, _) => const Scaffold(body: Text('Tela Patrimônio')),
         ),
         GoRoute(
+          path: '/investimentos',
+          builder: (_, _) => const Scaffold(body: Text('Tela Investimentos')),
+        ),
+        GoRoute(
+          path: '/futuro',
+          builder: (_, _) => const Scaffold(body: Text('Tela Futuro')),
+        ),
+        GoRoute(
           path: '/plano',
           builder: (_, _) => const Scaffold(body: Text('Tela Plano')),
         ),
@@ -127,7 +139,10 @@ void main() {
       overrides: [
         budgetRepositoryProvider.overrideWithValue(budgets),
         investmentRepositoryProvider.overrideWithValue(
-          FakeInvestmentRepository(),
+          FakeInvestmentRepository(investments),
+        ),
+        householdRepositoryProvider.overrideWithValue(
+          FakeHouseholdRepository(),
         ),
         categoryRepositoryProvider.overrideWithValue(
           FakeCategoryRepository([salario, mercado]),
@@ -142,6 +157,9 @@ void main() {
           FakePossessionRepository(possessions),
         ),
         debtRepositoryProvider.overrideWithValue(FakeDebtRepository(debts)),
+        projectRepositoryProvider.overrideWithValue(
+          FakeProjectRepository(projects),
+        ),
         netWorthSnapshotRepositoryProvider.overrideWithValue(
           FakeNetWorthSnapshotRepository(),
         ),
@@ -166,7 +184,7 @@ void main() {
     return container;
   }
 
-  testWidgets('mostra a nota, a faixa e diz que só um pilar conta por ora', (
+  testWidgets('mostra a nota, a faixa e diz quais pilares contam por ora', (
     tester,
   ) async {
     await pumpPage(tester, budgets: healthyPlan, accounts: [emptyAccount]);
@@ -175,8 +193,8 @@ void main() {
     expect(find.text('Excelente'), findsWidgets);
     expect(
       find.text(
-        'Por enquanto, a nota considera só Controle do mês. Os outros '
-        'pilares chegam na Fase 3.',
+        'Por enquanto, a nota considera só Controle do mês, Reservas e '
+        'objetivos. Os outros pilares chegam na Fase 3.',
       ),
       findsOneWidget,
     );
@@ -262,6 +280,105 @@ void main() {
     expect(find.text('Ainda sem nota'), findsOneWidget);
   });
 
+  group('reservas e objetivos', () {
+    // O plano gasta R$ 7.000,00 por mês no essencial; a reserva ideal de
+    // 6 meses é R$ 42.000,00.
+    Investment reserveInvestment(int cents) => Investment(
+      id: 'reserva',
+      accountId: nubank.id,
+      product: 'Tesouro Selic',
+      assetClass: AssetClass.cdb,
+      category: AssetCategory.fixedIncome,
+      liquidity: Liquidity.daily,
+      goal: InvestmentGoal.emergencyReserve,
+      balance: Money.fromCents(cents),
+      balanceUpdatedAt: DateTime(2026, 12, 1),
+    );
+    Project shortTermProject({
+      required int targetCents,
+      int allocatedCents = 0,
+    }) => Project(
+      id: 'viagem',
+      name: 'Viagem',
+      targetDate: DateTime(2027, 6, 1),
+      priority: ProjectPriority.wish,
+      target: Money.fromCents(targetCents),
+      allocated: Money.fromCents(allocatedCents),
+      isActive: true,
+    );
+
+    testWidgets('mostra quanto da reserva e dos projetos de curto prazo está '
+        'guardado, com as ações', (tester) async {
+      await pumpPage(
+        tester,
+        budgets: healthyPlan,
+        investments: [reserveInvestment(2100000)],
+        projects: [
+          shortTermProject(targetCents: 2000000, allocatedCents: 500000),
+        ],
+      );
+
+      await tester.tap(find.text('Reservas e objetivos').first);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+          'Vocês possuem 50% da meta de reserva de emergência alocada.',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.text('25% alocado para os projetos de curto prazo (até 2 anos).'),
+        findsOneWidget,
+      );
+      // Nota: 0,5 x 60 + 0,25 x 40 = 40.
+      expect(find.textContaining('40/100'), findsOneWidget);
+      await tester.tap(find.text('Ver projetos'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Tela Futuro'), findsOneWidget);
+    });
+
+    testWidgets('reserva abaixo da meta leva aos Investimentos', (
+      tester,
+    ) async {
+      await pumpPage(
+        tester,
+        budgets: healthyPlan,
+        investments: [reserveInvestment(2100000)],
+      );
+
+      await tester.tap(find.text('Reservas e objetivos').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Alocar'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Tela Investimentos'), findsOneWidget);
+    });
+
+    testWidgets('reserva cheia e sem projetos: nota máxima e sem ações', (
+      tester,
+    ) async {
+      await pumpPage(
+        tester,
+        budgets: healthyPlan,
+        investments: [reserveInvestment(4200000)],
+      );
+
+      await tester.tap(find.text('Reservas e objetivos').first);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+          'Vocês possuem 100% da meta de reserva de emergência alocada.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('projetos de curto prazo'), findsNothing);
+      expect(find.text('Alocar'), findsNothing);
+    });
+  });
+
   group('solidez patrimonial', () {
     final carFinancing = Debt(
       id: 'carro',
@@ -343,7 +460,8 @@ void main() {
       expect(
         find.text(
           'Por enquanto, a nota considera só Controle do mês, Solidez '
-          'patrimonial. Os outros pilares chegam na Fase 3.',
+          'patrimonial, Reservas e objetivos. Os outros pilares chegam na '
+          'Fase 3.',
         ),
         findsOneWidget,
       );

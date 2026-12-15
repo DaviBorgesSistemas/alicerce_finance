@@ -1,3 +1,5 @@
+import '../futuro/project_summary.dart';
+import '../investimentos/goal_progress.dart';
 import '../patrimonio/net_worth.dart';
 import '../plano/plan_summary.dart';
 import '../shared/money.dart';
@@ -17,7 +19,6 @@ enum HealthPillar {
   independence,
 
   /// Reserva de emergência e projetos de curto prazo já guardados (SAU-09).
-  /// Fase 3.
   reservesAndGoals,
 }
 
@@ -60,8 +61,8 @@ final class PillarNeedsAssets extends PillarAssessment {
   const PillarNeedsAssets(super.pillar);
 }
 
-/// Pilar que depende de telas que o app ainda não tem (aposentadoria,
-/// projetos). Fica fora da nota geral.
+/// Pilar que depende de uma tela que o app ainda não tem (a aposentadoria).
+/// Fica fora da nota geral.
 final class PillarNotYetAvailable extends PillarAssessment {
   const PillarNotYetAvailable(super.pillar);
 }
@@ -74,17 +75,21 @@ final class PillarNotYetAvailable extends PillarAssessment {
 final class FinancialHealth {
   const FinancialHealth(this.pillars);
 
-  /// Avalia pelo plano de hoje, pelos lançamentos sem categoria do mês e
-  /// pelo patrimônio.
+  /// Avalia pelo plano de hoje, pelos lançamentos sem categoria do mês, pelo
+  /// patrimônio, pela reserva de emergência ([emergencyReserve]: o alocado
+  /// nela contra a reserva ideal do plano) e pelos projetos de curto prazo
+  /// ([shortTermProjects]: só ativos e não vencidos).
   factory FinancialHealth.assess({
     required PlanSummary plan,
     required int uncategorizedThisMonth,
     required NetWorth netWorth,
+    required GoalProgress emergencyReserve,
+    required ProjectHorizonSummary shortTermProjects,
   }) => FinancialHealth([
     _assessMonthControl(plan, uncategorizedThisMonth),
     _assessWealthSolidity(netWorth),
     const PillarNotYetAvailable(HealthPillar.independence),
-    const PillarNotYetAvailable(HealthPillar.reservesAndGoals),
+    _assessReservesAndGoals(plan, emergencyReserve, shortTermProjects),
   ]);
 
   /// Classificações padrão que são dívida (SAU-06).
@@ -105,6 +110,11 @@ final class FinancialHealth {
   static const _worstDebtShareOfAssets = 0.5;
   static const _debtOverAssetsWeight = 0.5;
   static const _investedAssetsWeight = 0.5;
+
+  /// SAU-09: 60% da nota vem da reserva de emergência, 40% dos projetos de
+  /// curto prazo.
+  static const _reserveWeight = 0.6;
+  static const _shortTermProjectsWeight = 0.4;
 
   /// Um por pilar, na ordem de [HealthPillar].
   final List<PillarAssessment> pillars;
@@ -190,6 +200,48 @@ final class FinancialHealth {
         else
           const NoDebts(),
         IncomeGeneratingAssets(investedShare),
+      ],
+    );
+  }
+
+  /// SAU-09: a reserva alocada contra a meta (60%) e o alocado nos projetos
+  /// de curto prazo contra o necessário (40%), cada parte limitada a 100%.
+  ///
+  /// Sem meta de reserva ou sem projetos de curto prazo, a parte vale
+  /// cheia: não há o que cobrar (regra do protótipo). Sem renda no plano,
+  /// o pilar segue a convenção dos outros e pede a renda; a mensagem dos
+  /// projetos não depende dela e continua valendo.
+  static PillarAssessment _assessReservesAndGoals(
+    PlanSummary plan,
+    GoalProgress emergencyReserve,
+    ProjectHorizonSummary shortTermProjects,
+  ) {
+    final hasShortTermProjects = shortTermProjects.target.isPositive;
+    final shortTermRatio = hasShortTermProjects
+        ? shortTermProjects.allocatedRatio.clamp(0.0, 1.0)
+        : 1.0;
+    final shortTermMessages = [
+      if (hasShortTermProjects) ShortTermProjectsFunded(shortTermRatio),
+    ];
+    if (!plan.averageIncome.isPositive) {
+      return PillarNeedsPlanIncome(
+        HealthPillar.reservesAndGoals,
+        messages: shortTermMessages,
+      );
+    }
+
+    final reserveRatio = emergencyReserve.ratio ?? 1.0;
+    final reserveScore = reserveRatio.clamp(0.0, 1.0);
+    return ScoredPillar(
+      HealthPillar.reservesAndGoals,
+      score:
+          ((reserveScore * _reserveWeight +
+                      shortTermRatio * _shortTermProjectsWeight) *
+                  100)
+              .round(),
+      messages: [
+        if (emergencyReserve.hasTarget) EmergencyReserveFunded(reserveRatio),
+        ...shortTermMessages,
       ],
     );
   }

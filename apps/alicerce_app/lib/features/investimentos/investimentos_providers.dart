@@ -94,3 +94,32 @@ final emergencyReserveProgressProvider = Provider<AsyncValue<GoalProgress>>((
     ),
   );
 });
+
+/// Projetos de vida (tela Futuro), atualizados a cada gravação.
+final goalProjectsProvider = StreamProvider<List<Project>>(
+  (ref) => ref.watch(projectRepositoryProvider).watchAll(),
+);
+
+/// Os projetos que contam, totalizados por prazo: curto, médio e longo
+/// (INV-05). O valor necessário de cada prazo é a meta do objetivo da
+/// carteira de mesmo nome.
+final goalProjectSummariesProvider =
+    Provider<AsyncValue<List<ProjectHorizonSummary>>>((ref) {
+      final today = ref.watch(clockProvider)();
+      return ref
+          .watch(goalProjectsProvider)
+          .whenData((projects) => summarizeProjectsByHorizon(projects, today));
+    });
+
+/// O total dos projetos de curto prazo (até 2 anos), que entra na nota de
+/// saúde financeira (SAU-09).
+final shortTermProjectSummaryProvider =
+    Provider<AsyncValue<ProjectHorizonSummary>>(
+      (ref) => ref
+          .watch(goalProjectSummariesProvider)
+          .whenData(
+            (summaries) => summaries.firstWhere(
+              (summary) => summary.horizon == ProjectHorizon.shortTerm,
+            ),
+          ),
+    );

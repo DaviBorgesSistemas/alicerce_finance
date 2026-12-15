@@ -31,6 +31,10 @@ final class InicioActions {
       case HealthAction.viewDebts:
       case HealthAction.registerAssets:
         goTo(Destination.patrimonio);
+      case HealthAction.allocate:
+        goTo(Destination.investimentos);
+      case HealthAction.viewProjects:
+        goTo(Destination.futuro);
       case HealthAction.categorize:
         _ref.read(lancamentosControllerProvider.notifier)
           ..showMonth(_ref.read(homeMonthProvider))
