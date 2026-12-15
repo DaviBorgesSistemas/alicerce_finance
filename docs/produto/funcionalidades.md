@@ -47,18 +47,18 @@ Os IDs (`LAN-01`, `PLA-03`…) servem para citar o item no roadmap e nas tarefas
 
 | ID | Funcionalidade | Detalhes | Fontes | Situação |
 |---|---|---|---|---|
-| SAU-01 | Nota geral 0–100 | Velocímetro semicircular com 5 faixas. Nota = média dos 4 pilares | P, R | Protótipo |
-| SAU-02 | Faixas da nota | 0–24 *Na contramão!* · 25–44 *Desvio de rota!* · 45–64 *Zona de atenção* · 65–84 *No caminho certo* · 85–100 *A todo vapor!* | P, R | Protótipo |
-| SAU-03 | Abas dos 4 pilares | Organização financeira, Meu patrimônio, Liberdade financeira, Gestão de ativos. Um ponto vermelho marca o pilar com alerta | P, R | Protótipo |
-| SAU-04 | Nota por pilar | Anel "N de 100" com o rótulo da faixa | P, R | Protótipo |
-| SAU-05 | Mensagens com ação | Cada pilar lista mensagens (bom / atenção / ruim) com um link de ação ("Ajustar plano", "Categorizar", "Ver futuro"…) | P, R | Protótipo |
-| SAU-06 | Pilar Organização | 70% pelo gasto ÷ renda do plano (100 até 80%, 0 a partir de 140%) e 30% pelo peso de dívidas e financiamentos nas despesas (100 até 10%, 0 a partir de 35%). Também avisa sobre lançamentos sem categoria no mês | P, R | Protótipo |
-| SAU-07 | Pilar Patrimônio | 50% pela razão dívidas ÷ ativos (0 a 50%) e 50% pela fatia dos ativos que gera renda (investimentos ÷ ativos) | P, R | Protótipo |
-| SAU-08 | Pilar Liberdade | Patrimônio projetado na aposentadoria ÷ patrimônio necessário. Mostra o aporte mensal que falta | P, R | Protótipo |
-| SAU-09 | Pilar Gestão de ativos | 60% pela reserva de emergência alocada ÷ meta e 40% pelo valor alocado ÷ necessário dos projetos de curto prazo (até 24 meses) | P, R | Protótipo |
+| SAU-01 | Nota geral 0–100 | Velocímetro semicircular com 5 faixas. Nota = média dos 4 pilares | P, R | Feito na Fase 2: média só dos pilares que já têm nota (decidido em 14/12/2026); até a Fase 3, só Controle do mês, com aviso na tela |
+| SAU-02 | Faixas da nota | 0–24 *Crítico* · 25–44 *Em risco* · 45–64 *Atenção* · 65–84 *Saudável* · 85–100 *Excelente* (nomes próprios do Alicerce; os do app de referência não são usados) | P, R | Feito na Fase 2 |
+| SAU-03 | Abas dos 4 pilares | Controle do mês, Solidez patrimonial, Rumo à independência, Reservas e objetivos (nomes próprios do Alicerce). Um ponto vermelho marca o pilar com alerta | P, R | Feito na Fase 2: os três últimos dizem o que vão medir e que chegam na Fase 3 |
+| SAU-04 | Nota por pilar | Anel "N de 100" com o rótulo da faixa | P, R | Feito na Fase 2 |
+| SAU-05 | Mensagens com ação | Cada pilar lista mensagens (bom / atenção / ruim) com um link de ação ("Ajustar plano", "Categorizar", "Ver futuro"…) | P, R | Feito na Fase 2 ("Ajustar plano" e "Categorizar"; as demais vêm com as telas da Fase 3) |
+| SAU-06 | Pilar Controle do mês | 70% pelo gasto ÷ renda do plano (100 até 80%, 0 a partir de 140%) e 30% pelo peso de dívidas e financiamentos nas despesas (100 até 10%, 0 a partir de 35%). Também avisa sobre lançamentos sem categoria no mês | P, R | Feito na Fase 2: sem renda no plano, fica sem nota e diz o que informar |
+| SAU-07 | Pilar Solidez patrimonial | 50% pela razão dívidas ÷ ativos (0 a 50%) e 50% pela fatia dos ativos que gera renda (investimentos ÷ ativos) | P, R | Protótipo |
+| SAU-08 | Pilar Rumo à independência | Patrimônio projetado na aposentadoria ÷ patrimônio necessário. Mostra o aporte mensal que falta | P, R | Protótipo |
+| SAU-09 | Pilar Reservas e objetivos | 60% pela reserva de emergência alocada ÷ meta e 40% pelo valor alocado ÷ necessário dos projetos de curto prazo (até 24 meses) | P, R | Protótipo |
 | SAU-10 | Mensagem de projetos × poupança | "Vocês pouparão mais do que os projetos consumirão nos próximos 6 anos" | R | Lacuna |
 | SAU-11 | Ação "Falar com planejador" | Botão nas mensagens de alerta para contatar um consultor | R | Lacuna (depende do perfil "Planejador", previsto para o futuro) |
-| SAU-12 | Cartões rápidos | Entradas e saídas do mês, saldo nas contas, total investido | P | Protótipo |
+| SAU-12 | Cartões rápidos | Entradas e saídas do mês, saldo nas contas, total investido | P | Feito na Fase 2, menos o total investido (Fase 3) |
 
 ## 4. Lançamentos (LAN)
 

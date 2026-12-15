@@ -18,6 +18,7 @@ abstract final class Formatters {
     locale: 'pt_BR',
     decimalDigits: 2,
   );
+  static final _percent = NumberFormat.percentPattern('pt_BR');
   static final _monthYear = DateFormat("MMMM 'de' y", 'pt_BR');
   static final _monthName = DateFormat('MMMM', 'pt_BR');
   static final _shortDate = DateFormat('dd/MM/yyyy', 'pt_BR');
@@ -45,6 +46,10 @@ abstract final class Formatters {
       cents: text.substring(comma + 1),
     );
   }
+
+  /// Fração como porcentagem inteira: `0.725` → `73%`.
+  static String percent(double ratio) =>
+      _percent.format(ratio).replaceAll('\u00A0', '');
 
   /// `dezembro de 2026`.
   static String month(Month month) => _monthYear.format(month.firstDay);

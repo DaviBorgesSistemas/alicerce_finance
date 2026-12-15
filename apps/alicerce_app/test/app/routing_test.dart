@@ -1,5 +1,9 @@
 import 'package:alicerce_app/app/alicerce_app.dart';
 import 'package:alicerce_app/app/session/session.dart';
+import 'package:alicerce_app/features/categorias/categories_provider.dart';
+import 'package:alicerce_app/features/inicio/inicio_providers.dart';
+import 'package:alicerce_app/features/lancamentos/lancamentos_providers.dart';
+import 'package:alicerce_core/alicerce_core.dart';
 import 'package:alicerce_data/alicerce_data.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
@@ -17,6 +21,30 @@ class _FixedSession extends SessionController {
   SessionState build() => fixed;
 }
 
+/// A tela Início com dados prontos: os streams do banco em memória não
+/// emitem dentro do relógio falso dos testes de widget.
+final _emptyHomeOverrides = [
+  financialHealthProvider.overrideWithValue(
+    AsyncData(
+      FinancialHealth.assess(
+        plan: PlanSummary.of(const [], const {}),
+        uncategorizedThisMonth: 0,
+      ),
+    ),
+  ),
+  homeMonthSummariesProvider.overrideWithValue(
+    const AsyncData((
+      current: MonthSummary.empty,
+      previous: MonthSummary.empty,
+    )),
+  ),
+  accountsBalanceProvider.overrideWithValue(const AsyncData(Money.zero)),
+  homeGoalsProvider.overrideWithValue(const AsyncData([])),
+  paymentMeansOptionsProvider.overrideWithValue(const AsyncData([])),
+  recentTransactionsProvider.overrideWith((_) => Stream.value(const [])),
+  categoriesProvider.overrideWith((_) => Stream.value(const [])),
+];
+
 void main() {
   setUpAll(() => initializeDateFormatting('pt_BR'));
 
@@ -27,7 +55,10 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [sessionProvider.overrideWith(() => _FixedSession(session))],
+        overrides: [
+          sessionProvider.overrideWith(() => _FixedSession(session)),
+          ..._emptyHomeOverrides,
+        ],
         child: const AlicerceApp(),
       ),
     );
@@ -65,7 +96,7 @@ void main() {
     await pumpApp(tester, session);
 
     expect(find.textContaining('Família Borges!'), findsOneWidget);
-    expect(find.text('Início chega na Fase 2'), findsOneWidget);
+    expect(find.text('Saúde financeira'), findsOneWidget);
 
     await tester.tap(find.text('Futuro'));
     await tester.pumpAndSettle();
@@ -85,6 +116,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          ..._emptyHomeOverrides,
           sessionProvider.overrideWith(
             () => _FixedSession(
               Unlocked(

@@ -114,6 +114,15 @@ final class FakeTransactionRepository implements TransactionRepository {
   }
 
   @override
+  Stream<List<Transaction>> watchRecent({int limit = 5}) async* {
+    if (shouldFail) throw StateError('disco indisponível');
+    yield _mostRecent(limit);
+    await for (final _ in _changes.stream) {
+      yield _mostRecent(limit);
+    }
+  }
+
+  @override
   Future<List<String>> create(TransactionDraft draft) async {
     if (!draft.isValid) throw ArgumentError(draft.problems().values.join());
     final ids = <String>[];
@@ -227,6 +236,10 @@ final class FakeTransactionRepository implements TransactionRepository {
     for (final transaction in _transactions)
       if (month.contains(transaction.date)) transaction,
   ];
+
+  List<Transaction> _mostRecent(int limit) => ([
+    ..._transactions,
+  ]..sort((a, b) => b.date.compareTo(a.date))).take(limit).toList();
 
   void _emit() => _changes.add(null);
 }

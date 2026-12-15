@@ -1,0 +1,118 @@
+import 'package:alicerce_core/alicerce_core.dart';
+import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import '../../app/theme/app_colors.dart';
+import '../../ui/format/formatters.dart';
+
+/// O que fazer a partir de uma mensagem da nota (a ação ao lado do problema).
+enum HealthAction {
+  /// Abre a tela Plano.
+  openPlan('Ajustar plano'),
+
+  /// Abre Lançamentos no mês de hoje, só com os sem categoria.
+  categorize('Categorizar');
+
+  const HealthAction(this.label);
+
+  final String label;
+}
+
+/// Nome, ícone e o que cada pilar mede (nomes próprios do Alicerce).
+extension HealthPillarTexts on HealthPillar {
+  String get label => switch (this) {
+    HealthPillar.monthControl => 'Controle do mês',
+    HealthPillar.wealthSolidity => 'Solidez patrimonial',
+    HealthPillar.independence => 'Rumo à independência',
+    HealthPillar.reservesAndGoals => 'Reservas e objetivos',
+  };
+
+  IconData get icon => switch (this) {
+    HealthPillar.monthControl => LucideIcons.arrowLeftRight,
+    HealthPillar.wealthSolidity => LucideIcons.landmark,
+    HealthPillar.independence => LucideIcons.umbrella,
+    HealthPillar.reservesAndGoals => LucideIcons.piggyBank,
+  };
+
+  /// Para os pilares que ainda não têm nota: o que vão medir e quando
+  /// chegam.
+  String get upcomingDescription => switch (this) {
+    HealthPillar.monthControl =>
+      'Compara os gastos do plano com a renda e o peso das dívidas.',
+    HealthPillar.wealthSolidity =>
+      'Vai comparar dívidas e bens e mostrar quanto do patrimônio gera '
+          'renda. Chega na Fase 3, com a tela Patrimônio.',
+    HealthPillar.independence =>
+      'Vai comparar o patrimônio projetado com o necessário para a '
+          'aposentadoria. Chega na Fase 3, com o simulador do Futuro.',
+    HealthPillar.reservesAndGoals =>
+      'Vai mostrar quanto da reserva de emergência e dos projetos de curto '
+          'prazo já está guardado. Chega na Fase 3, com os Investimentos.',
+  };
+}
+
+/// Nome e cor de cada faixa da nota (SAU-02, nomes próprios do Alicerce).
+extension HealthZoneTexts on HealthZone {
+  String get label => switch (this) {
+    HealthZone.critical => 'Crítico',
+    HealthZone.atRisk => 'Em risco',
+    HealthZone.attention => 'Atenção',
+    HealthZone.healthy => 'Saudável',
+    HealthZone.excellent => 'Excelente',
+  };
+
+  Color colorIn(AppColors colors) => switch (this) {
+    HealthZone.critical => colors.negative,
+    HealthZone.atRisk => colors.orange,
+    HealthZone.attention => colors.amber,
+    HealthZone.healthy => colors.positive,
+    HealthZone.excellent => colors.blue,
+  };
+}
+
+/// A frase de uma mensagem, com o número em destaque, e a ação que resolve.
+final class HealthMessageText {
+  const HealthMessageText({
+    required this.before,
+    required this.highlight,
+    required this.after,
+    this.action,
+  });
+
+  factory HealthMessageText.of(HealthMessage message) => switch (message) {
+    SpendingWithinIncome(:final spendingRatio) => HealthMessageText(
+      before: 'Muito bom! Os gastos do plano ficam em ',
+      highlight: Formatters.percent(spendingRatio),
+      after: ' da renda.',
+    ),
+    SpendingAboveIncome(:final excessRatio) => HealthMessageText(
+      before: 'Cuidado: o plano gasta ',
+      highlight: Formatters.percent(excessRatio),
+      after:
+          ' a mais do que vocês ganham. Revise as médias e as metas de '
+          'gasto.',
+      action: HealthAction.openPlan,
+    ),
+    HighDebtShare(:final share) => HealthMessageText(
+      before: 'Dívidas e financiamentos ocupam ',
+      highlight: Formatters.percent(share),
+      after: ' dos gastos do plano. O ideal é ficar abaixo de 10%.',
+      action: HealthAction.openPlan,
+    ),
+    UncategorizedTransactions(:final count) => HealthMessageText(
+      before: '',
+      highlight: Formatters.count(count, 'lançamento', 'lançamentos'),
+      after: count == 1
+          ? ' deste mês está sem categoria e fica fora das metas.'
+          : ' deste mês estão sem categoria e ficam fora das metas.',
+      action: HealthAction.categorize,
+    ),
+  };
+
+  final String before;
+  final String highlight;
+  final String after;
+  final HealthAction? action;
+
+  String get plainText => '$before$highlight$after';
+}

@@ -374,6 +374,38 @@ void main() {
     expect(await listed(), isEmpty);
   });
 
+  group('watchRecent', () {
+    test('traz os mais recentes de qualquer mês, até o limite', () async {
+      await transactions.create(
+        purchase(merchant: 'Padaria', date: DateTime(2026, 10, 3)),
+      );
+      await transactions.create(
+        purchase(merchant: 'Farmácia', date: DateTime(2026, 11, 20)),
+      );
+      await transactions.create(
+        purchase(merchant: 'Mercado', date: DateTime(2026, 12, 2)),
+      );
+
+      final recent = await transactions.watchRecent(limit: 2).first;
+
+      expect(
+        [for (final transaction in recent) transaction.merchant],
+        ['Mercado', 'Farmácia'],
+      );
+    });
+
+    test('excluir um lançamento tira ele da lista', () async {
+      final [id] = await transactions.create(purchase(merchant: 'Padaria'));
+      final updates = expectLater(
+        transactions.watchRecent().map((recent) => recent.length),
+        emitsInOrder([1, 0]),
+      );
+
+      await transactions.delete([id]);
+      await updates;
+    });
+  });
+
   group('search', () {
     test('acha lançamentos de qualquer mês, do mais recente para o mais '
         'antigo', () async {

@@ -81,7 +81,7 @@ Proibido aqui: Flutter, drift e `dart:io`.
 | `budget_history.dart` | `BudgetHistory`: todas as versões; diz o que vale em cada mês e soma o ano ([ADR 0012](../adr/0012-plano-versionado-e-metas.md)) |
 | `plan_summary.dart` | KPIs do plano (renda e gastos médios, saldo), os totais pelas metas, a economia ao cumprir as metas e a soma por classificação |
 | `income_expense_bars.dart` | Dados do gráfico renda × gastos: renda e blocos de gasto por classificação, pelas médias ou pelas metas |
-| `category_goal.dart` | As linhas de metas do período: gasto, quanto resta ou passou, média riscada, ordenação |
+| `category_goal.dart` | As linhas de metas do período: gasto, quanto resta ou passou, média riscada, ordenação; `mostAdvancedGoals`, as metas mais perto de estourar (tela Início) |
 | `plan_period.dart` | Mensal ou anual: meses do período e conversão de valores |
 | `emergency_reserve.dart` | `EmergencyReserve`: reserva ideal = meses × custo essencial (médias de obrigatórias, financiamentos, dívidas e dízimo) e o limite de 1 a 36 meses (PLA-05) |
 | `average_recalculation.dart` | `AverageRecalculation`: médias novas pelo gasto dos 3 meses fechados, sem mexer nas metas (PLA-03) |
@@ -107,6 +107,13 @@ Aqui ficam só os **contratos**; quem lê os arquivos está no `alicerce_data`.
 | `backup_failure.dart` | Falhas de backup com mensagem para o usuário |
 | `transactions_csv.dart` | Exportação de lançamentos em CSV para o Excel em português |
 | `prototype_backup.dart` | Converte o backup do **protótipo** (reais, `localStorage`) para o formato do Alicerce |
+
+### `saude/` · nota de saúde financeira
+| Arquivo | O que é |
+|---|---|
+| `financial_health.dart` | `FinancialHealth`: os quatro pilares (`HealthPillar`), a nota de cada um (`ScoredPillar`, `PillarNeedsPlanIncome`, `PillarNotYetAvailable`) e a nota geral, média só dos pilares com nota. Hoje só Controle do mês é calculado (SAU-06) |
+| `health_message.dart` | As mensagens de cada pilar, só com os dados (gasto ÷ renda, peso das dívidas, sem categoria); a tela escreve a frase |
+| `health_zone.dart` | As cinco faixas da nota (0–24, 25–44, 45–64, 65–84, 85–100) |
 
 ### Os demais
 - `familia/`: `Person` (titular ou dependente), cadastro da família e as interfaces `PersonRepository` e `HouseholdRepository` (preferências da família, por ora os meses da reserva de emergência).
@@ -171,12 +178,13 @@ lib/
 | `router/app_router.dart` | Rotas (go_router); as telas ainda não feitas aparecem como "chega na Fase N" |
 | `navigation/destinations.dart` | Os itens do menu lateral |
 | `shell/` | Menu lateral, barra superior, marca e atalhos de teclado (`app_shortcuts.dart`) |
+| `state/when_all_loaded.dart` | `whenAllLoaded`: junta várias fontes assíncronas (erro, carregando ou pronto) |
 | `commands/` | `AppCommands`: o que cada ação e atalho faz (novo lançamento, importar, exportar…) |
 | `theme/` | Cores, fontes (Manrope e Sora), tamanhos: os **tokens do protótipo** |
 | `window/app_window.dart` | Tamanho e posição da janela, guardados em `%APPDATA%\Alicerce\janela.json` |
 
 ### `ui/` · componentes reutilizáveis
-`app_card`, `kpi_tile`, `side_panel` (painel lateral dos formulários), `money_field` (campo que trabalha em centavos e, no plano, aceita contas como `20*21`), `money_text`, `date_field`, `category_picker`, `limit_meter` (medidor do limite), `goal_progress_bar` (barra do gasto com marcador da meta), `chart_axis` (marcas redondas do eixo dos gráficos), `empty_state`, `skeleton_lines` (carregando), `notice_banner`, `callout` (faixa de destaque com ícone, como a da reserva de emergência), `undo_snack_bar` ("Desfazer"), `format/formatters.dart` (`R$ 1.234,56`, datas e meses em português) e outros.
+`app_card`, `kpi_tile`, `side_panel` (painel lateral dos formulários), `money_field` (campo que trabalha em centavos e, no plano, aceita contas como `20*21`), `money_text`, `date_field`, `category_picker`, `limit_meter` (medidor do limite), `goal_progress_bar` (barra do gasto com marcador da meta), `chart_axis` (marcas redondas do eixo dos gráficos), `empty_state`, `skeleton_lines` (carregando), `notice_banner`, `score_gauge` (velocímetro da nota), `score_ring` (anel "N de 100"), `month_comparison` ("R$ X a mais que novembro"), `link_button` ("Ver contas ›"), `callout` (faixa de destaque com ícone, como a da reserva de emergência), `undo_snack_bar` ("Desfazer"), `format/formatters.dart` (`R$ 1.234,56`, datas e meses em português) e outros.
 
 ### `features/` · as telas
 | Pasta | Tela ou função | Estado |
@@ -190,14 +198,15 @@ lib/
 | `backup/` | Menu da família: exportar e importar backup, exportar CSV, importar do protótipo | pronta |
 | `busca/` | Busca global (Ctrl+K), atalhos e ajuda de atalhos | pronta |
 | `categorias/` | Só o provedor de categorias (a tela de gestão é da Fase 4) | parcial |
-| `em_breve/` | A página "Início chega na Fase 2" das telas que ainda não existem | provisória |
+| `inicio/` | **Início**: nota de saúde financeira com os pilares e alertas, cartões do mês, últimos lançamentos, metas do mês (e o lugar dos vencimentos, que vêm com a Agenda) | pronta |
+| `em_breve/` | A página "Futuro chega na Fase 3" das telas que ainda não existem | provisória |
 
 **Padrão de cada tela:** `<tela>_page.dart` (a página), `<tela>_providers.dart` ou `_controller.dart` (o estado, com Riverpod) e `widgets/` (as partes). O widget é "burro": recebe dados prontos e chama callbacks; cálculo e acesso a dados ficam fora dele.
 
 ## 6. O que cada tela do menu faz hoje
 | Item | Situação | Fase |
 |---|---|---|
-| Início | Provisória | 2 |
+| **Início** | **Pronta** (pilares da Fase 3 e próximos vencimentos ainda sem dados) | 2 |
 | **Lançamentos** | **Pronta** | 1 |
 | **Plano** | **Pronta** (médias, metas, recálculo, gráfico, economia e reserva de emergência) | 2 |
 | Futuro, Patrimônio, Investimentos, Proteção | Provisórias | 3 |

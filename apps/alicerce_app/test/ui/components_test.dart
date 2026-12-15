@@ -1,6 +1,9 @@
 import 'package:alicerce_app/app/theme/app_theme.dart';
 import 'package:alicerce_app/ui/app_card.dart';
 import 'package:alicerce_app/ui/callout.dart';
+import 'package:alicerce_app/ui/link_button.dart';
+import 'package:alicerce_app/ui/score_gauge.dart';
+import 'package:alicerce_app/ui/score_ring.dart';
 import 'package:alicerce_app/ui/category_picker.dart';
 import 'package:alicerce_app/ui/format/formatters.dart';
 import 'package:alicerce_app/ui/goal_progress_bar.dart';
@@ -33,6 +36,11 @@ void main() {
       final parts = Formatters.moneyParts(Money.fromCents(-123456));
 
       expect((parts.sign, parts.reais, parts.cents), ('-', '1.234', '56'));
+    });
+
+    test('porcentagem inteira', () {
+      expect(Formatters.percent(0.725), '73%');
+      expect(Formatters.percent(1.15), '115%');
     });
 
     test('meses e datas em português', () {
@@ -270,6 +278,64 @@ void main() {
     await tester.tap(find.byTooltip('Alterar meses'));
 
     expect(find.text(r'A reserva ideal é de R$ 12.000,00'), findsOneWidget);
+    expect(tapped, isTrue);
+  });
+
+  testWidgets('ScoreGauge mostra a nota e a faixa, e as diz por extenso', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      inApp(
+        const ScoreGauge(
+          score: 82,
+          caption: 'Saúde financeira',
+          zoneLabel: 'Saudável',
+          zoneColor: Colors.green,
+        ),
+      ),
+    );
+
+    expect(find.text('82'), findsOneWidget);
+    expect(find.text('Saudável'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('Saúde financeira: nota 82 de 100, Saudável'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('ScoreGauge sem nota mostra um traço', (tester) async {
+    await tester.pumpWidget(
+      inApp(
+        const ScoreGauge(
+          score: null,
+          caption: 'Saúde financeira',
+          zoneLabel: 'Sem nota',
+          zoneColor: Colors.grey,
+        ),
+      ),
+    );
+
+    expect(find.text('—'), findsOneWidget);
+    expect(find.bySemanticsLabel('Saúde financeira: Sem nota'), findsOneWidget);
+  });
+
+  testWidgets('ScoreRing mostra "N de 100"', (tester) async {
+    await tester.pumpWidget(
+      inApp(const ScoreRing(score: 65, color: Colors.green)),
+    );
+
+    expect(find.text('65'), findsOneWidget);
+    expect(find.bySemanticsLabel('Nota 65 de 100'), findsOneWidget);
+  });
+
+  testWidgets('LinkButton chama a ação ao clicar', (tester) async {
+    var tapped = false;
+    await tester.pumpWidget(
+      inApp(LinkButton(label: 'Ver contas', onPressed: () => tapped = true)),
+    );
+
+    await tester.tap(find.text('Ver contas'));
+
     expect(tapped, isTrue);
   });
 }

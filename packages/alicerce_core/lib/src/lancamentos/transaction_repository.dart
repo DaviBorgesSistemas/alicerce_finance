@@ -12,6 +12,11 @@ abstract interface class TransactionRepository {
   /// a cada mudança.
   Stream<List<Transaction>> watchMonth(Month month);
 
+  /// Os [limit] lançamentos não excluídos mais recentes, de qualquer mês,
+  /// do mais novo para o mais antigo. Emite de novo a cada mudança.
+  /// Usada pela tela Início ("Últimos lançamentos").
+  Stream<List<Transaction>> watchRecent({int limit = 5});
+
   /// Os [limit] lançamentos mais recentes, de **qualquer mês**, que contêm o
   /// [text] no estabelecimento, na descrição, nas observações ou nas tags,
   /// sem diferenciar maiúsculas nem acentos. Texto vazio não acha nada.

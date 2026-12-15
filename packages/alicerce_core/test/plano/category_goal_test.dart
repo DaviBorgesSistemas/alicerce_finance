@@ -155,4 +155,51 @@ void main() {
       ]);
     });
   });
+
+  group('mostAdvancedGoals', () {
+    CategoryGoal goalOf(
+      Category category, {
+      required int goal,
+      required int spent,
+    }) => CategoryGoal(
+      category: category,
+      average: Money.fromCents(goal),
+      goal: Money.fromCents(goal),
+      spent: Money.fromCents(spent),
+    );
+
+    test(
+      'ordena pela fração gasta da meta, a mais perto de estourar antes',
+      () {
+        final goals = mostAdvancedGoals([
+          goalOf(mercado, goal: 120000, spent: 45990),
+          goalOf(alimentacao, goal: 40000, spent: 51000),
+        ]);
+
+        expect(
+          [for (final goal in goals) goal.category.name],
+          ['Alimentação', 'Mercado'],
+        );
+      },
+    );
+
+    test('deixa fora investimento, meta zerada e categoria sem gasto', () {
+      final goals = mostAdvancedGoals([
+        goalOf(tesouro, goal: 100000, spent: 100000),
+        goalOf(mercado, goal: 0, spent: 45990),
+        goalOf(alimentacao, goal: 40000, spent: 0),
+      ]);
+
+      expect(goals, isEmpty);
+    });
+
+    test('para no limite pedido', () {
+      final goals = mostAdvancedGoals([
+        goalOf(mercado, goal: 120000, spent: 45990),
+        goalOf(alimentacao, goal: 40000, spent: 51000),
+      ], limit: 1);
+
+      expect(goals.single.category, alimentacao);
+    });
+  });
 }

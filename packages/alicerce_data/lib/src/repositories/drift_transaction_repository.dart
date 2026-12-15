@@ -55,41 +55,20 @@ final class DriftTransactionRepository implements TransactionRepository {
   /// Uma consulta só, que já traz as tags de cada lançamento e usa o índice
   /// `transactions_household_date_idx`.
   @override
-  Stream<List<Transaction>> watchMonth(Month month) {
-    final query = _database.customSelect(
-      'SELECT t.*, ('
-      '  SELECT group_concat(tag.name, char(31))'
-      '  FROM transaction_tags link JOIN tags tag ON tag.id = link.tag_id'
-      '  WHERE link.transaction_id = t.id'
-      '    AND link.deleted_at IS NULL AND tag.deleted_at IS NULL'
-      ') AS joined_tags, '
-      '$_isStatementPaymentSql AS is_statement_payment '
-      'FROM transactions t '
-      'WHERE t.household_id = ?1 AND t.deleted_at IS NULL '
-      '  AND t.date BETWEEN ?2 AND ?3 '
-      'ORDER BY t.date, t.id',
-      variables: [
-        Variable(_householdId),
-        Variable(toStoredDate(month.firstDay)),
-        Variable(toStoredDate(month.lastDay)),
-      ],
-      readsFrom: {
-        _database.transactions,
-        _database.transactionTags,
-        _database.tags,
-      },
-    );
-    return query.watch().map(
-      (rows) => [
-        for (final row in rows)
-          toTransaction(
-            _database.transactions.map(row.data),
-            joinedTags: row.read<String?>('joined_tags'),
-            isStatementPayment: row.read<bool>('is_statement_payment'),
-          ),
-      ],
-    );
-  }
+  Stream<List<Transaction>> watchMonth(Month month) => _selectWithTags(
+    'AND t.date BETWEEN ?2 AND ?3 ORDER BY t.date, t.id',
+    extraVariables: [
+      Variable(toStoredDate(month.firstDay)),
+      Variable(toStoredDate(month.lastDay)),
+    ],
+  ).watch().map(_toTransactions);
+
+  /// Mesmo índice, lido de trás para a frente e parado no [limit].
+  @override
+  Stream<List<Transaction>> watchRecent({int limit = 5}) => _selectWithTags(
+    'ORDER BY t.date DESC, t.id DESC LIMIT ?2',
+    extraVariables: [Variable(limit)],
+  ).watch().map(_toTransactions);
 
   /// O SQLite não ignora acentos ("cafe" não acha "Café"), então o texto é
   /// comparado no Dart. Para não montar um [Transaction] de cada linha da
@@ -100,41 +79,50 @@ final class DriftTransactionRepository implements TransactionRepository {
     final searchKey = normalizeForSearch(text);
     if (searchKey.isEmpty) return const [];
 
-    final rows = await _database
-        .customSelect(
-          'SELECT t.*, ('
-          '  SELECT group_concat(tag.name, char(31))'
-          '  FROM transaction_tags link JOIN tags tag ON tag.id = link.tag_id'
-          '  WHERE link.transaction_id = t.id'
-          '    AND link.deleted_at IS NULL AND tag.deleted_at IS NULL'
-          ') AS joined_tags, '
-          '$_isStatementPaymentSql AS is_statement_payment '
-          'FROM transactions t '
-          'WHERE t.household_id = ?1 AND t.deleted_at IS NULL '
-          'ORDER BY t.date DESC, t.id DESC',
-          variables: [Variable(_householdId)],
-          readsFrom: {
-            _database.transactions,
-            _database.transactionTags,
-            _database.tags,
-          },
-        )
-        .get();
-
+    final rows = await _selectWithTags('ORDER BY t.date DESC, t.id DESC').get();
     final found = <Transaction>[];
     for (final row in rows) {
       if (!_rowContains(row, searchKey)) continue;
-      found.add(
-        toTransaction(
-          _database.transactions.map(row.data),
-          joinedTags: row.read<String?>('joined_tags'),
-          isStatementPayment: row.read<bool>('is_statement_payment'),
-        ),
-      );
+      found.add(_toTransaction(row));
       if (found.length == limit) break;
     }
     return found;
   }
+
+  /// Lançamentos não excluídos da família, com as tags juntas e a marca de
+  /// pagamento de fatura. [filterAndOrder] continua o `WHERE` (começando
+  /// por `AND`) ou já traz o `ORDER BY`; suas variáveis começam em `?2`.
+  Selectable<QueryRow> _selectWithTags(
+    String filterAndOrder, {
+    List<Variable> extraVariables = const [],
+  }) => _database.customSelect(
+    'SELECT t.*, ('
+    '  SELECT group_concat(tag.name, char(31))'
+    '  FROM transaction_tags link JOIN tags tag ON tag.id = link.tag_id'
+    '  WHERE link.transaction_id = t.id'
+    '    AND link.deleted_at IS NULL AND tag.deleted_at IS NULL'
+    ') AS joined_tags, '
+    '$_isStatementPaymentSql AS is_statement_payment '
+    'FROM transactions t '
+    'WHERE t.household_id = ?1 AND t.deleted_at IS NULL '
+    '$filterAndOrder',
+    variables: [Variable(_householdId), ...extraVariables],
+    readsFrom: {
+      _database.transactions,
+      _database.transactionTags,
+      _database.tags,
+    },
+  );
+
+  List<Transaction> _toTransactions(List<QueryRow> rows) => [
+    for (final row in rows) _toTransaction(row),
+  ];
+
+  Transaction _toTransaction(QueryRow row) => toTransaction(
+    _database.transactions.map(row.data),
+    joinedTags: row.read<String?>('joined_tags'),
+    isStatementPayment: row.read<bool>('is_statement_payment'),
+  );
 
   static bool _rowContains(QueryRow row, String searchKey) {
     final searchable = [

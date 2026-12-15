@@ -79,6 +79,28 @@ List<CategoryGoal> buildCategoryGoals({
   return goals..sort(_comparatorFor(sort));
 }
 
+/// As metas de gasto mais perto de estourar (ou já estouradas), para o
+/// resumo da tela Início: só categorias de gasto com meta e com gasto no
+/// período, da maior fração gasto ÷ meta para a menor, até [limit].
+List<CategoryGoal> mostAdvancedGoals(
+  Iterable<CategoryGoal> goals, {
+  int limit = 5,
+}) {
+  final started = [
+    for (final goal in goals)
+      if (goal.category.group.kind == CategoryGroupKind.expense &&
+          goal.goal.isPositive &&
+          goal.spent.isPositive)
+        goal,
+  ];
+  // Compara spent/goal sem divisão: a.spent × b.goal contra b.spent × a.goal.
+  started.sort(
+    (a, b) =>
+        (b.spent.cents * a.goal.cents).compareTo(a.spent.cents * b.goal.cents),
+  );
+  return started.take(limit).toList();
+}
+
 bool _isSpendingGroup(CategoryGroup group) =>
     group.kind == CategoryGroupKind.expense ||
     group.kind == CategoryGroupKind.investment;

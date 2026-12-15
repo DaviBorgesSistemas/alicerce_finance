@@ -2,10 +2,10 @@ import 'package:alicerce_core/alicerce_core.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_sizes.dart';
 import '../../../ui/format/formatters.dart';
 import '../../../ui/kpi_tile.dart';
+import '../../../ui/month_comparison.dart';
 import '../../../ui/money_text.dart';
 
 /// Indicadores do mês: entradas e saídas (comparadas com o mês anterior) e
@@ -35,7 +35,7 @@ class MonthKpis extends StatelessWidget {
         value: _amountOrDash(summary?.income, MoneyTone.signed),
         caption: summary == null || previous == null
             ? null
-            : _Comparison(
+            : MonthComparison(
                 current: summary.income,
                 previous: previous.income,
                 previousMonthName: previousMonthName,
@@ -51,7 +51,7 @@ class MonthKpis extends StatelessWidget {
         ),
         caption: summary == null || previous == null
             ? null
-            : _Comparison(
+            : MonthComparison(
                 current: summary.expense,
                 previous: previous.expense,
                 previousMonthName: previousMonthName,
@@ -79,49 +79,4 @@ class MonthKpis extends StatelessWidget {
 
   static Widget _amountOrDash(Money? value, MoneyTone tone) =>
       value == null ? const Text('—') : MoneyText(value, size: 26, tone: tone);
-}
-
-/// "R$ 120,00 a mais que novembro", com seta e cor: verde quando a mudança
-/// é boa (mais entrada, menos saída), vermelho quando é ruim.
-class _Comparison extends StatelessWidget {
-  const _Comparison({
-    required this.current,
-    required this.previous,
-    required this.previousMonthName,
-    required this.isIncreaseGood,
-  });
-
-  final Money current;
-  final Money previous;
-  final String previousMonthName;
-  final bool isIncreaseGood;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    final difference = current - previous;
-    if (difference.isZero) return Text('Igual a $previousMonthName');
-
-    final isIncrease = difference.isPositive;
-    final isGood = isIncrease == isIncreaseGood;
-    final color = isGood ? colors.positive : colors.negative;
-    return Row(
-      spacing: 4,
-      children: [
-        Icon(
-          isIncrease ? LucideIcons.trendingUp : LucideIcons.trendingDown,
-          size: 15,
-          color: color,
-        ),
-        Flexible(
-          child: Text(
-            '${Formatters.money(difference.abs())} '
-            '${isIncrease ? 'a mais' : 'a menos'} que $previousMonthName',
-            style: TextStyle(color: color),
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-      ],
-    );
-  }
 }

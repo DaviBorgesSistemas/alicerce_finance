@@ -2,6 +2,7 @@ import 'package:alicerce_core/alicerce_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/session/repositories.dart';
+import '../../app/state/when_all_loaded.dart';
 import '../categorias/categories_provider.dart';
 import 'plano_controller.dart';
 
@@ -30,7 +31,7 @@ final currentPlanProvider = Provider<AsyncValue<CurrentPlan>>((ref) {
   );
   final history = ref.watch(budgetHistoryProvider);
   final categories = ref.watch(categoriesProvider);
-  return _whenAllLoaded([history, categories], () {
+  return whenAllLoaded([history, categories], () {
     final values = history.requireValue.allValuesIn(currentMonth);
     return CurrentPlan(
       categories: categories.requireValue,
@@ -49,7 +50,7 @@ final emergencyMonthsProvider = StreamProvider<int>(
 final emergencyReserveProvider = Provider<AsyncValue<EmergencyReserve>>((ref) {
   final plan = ref.watch(currentPlanProvider);
   final months = ref.watch(emergencyMonthsProvider);
-  return _whenAllLoaded(
+  return whenAllLoaded(
     [plan, months],
     () => EmergencyReserve.of(
       plan.requireValue.summary,
@@ -67,7 +68,7 @@ final categoryGoalsProvider = Provider<AsyncValue<List<CategoryGoal>>>((ref) {
   final spending = ref.watch(
     spendingProvider((from: months.first, to: months.last)),
   );
-  return _whenAllLoaded(
+  return whenAllLoaded(
     [history, categories, spending],
     () => buildCategoryGoals(
       categories: categories.requireValue,
@@ -103,24 +104,4 @@ final class CurrentPlan {
           (!category.isArchived || !valuesOf(category.id).isZero))
         category,
   ];
-}
-
-/// Erro em qualquer fonte vira erro; alguma ainda sem dado, carregando;
-/// todas prontas, o resultado de [build].
-///
-/// O erro é lido por `hasError`, e não por `AsyncError`: enquanto o
-/// Riverpod tenta de novo sozinho, a fonte fica "carregando com erro".
-AsyncValue<R> _whenAllLoaded<R>(
-  List<AsyncValue<Object>> sources,
-  R Function() build,
-) {
-  for (final source in sources) {
-    if (source.hasError) {
-      return AsyncValue.error(source.error!, source.stackTrace!);
-    }
-  }
-  if (sources.any((source) => !source.hasValue)) {
-    return const AsyncValue.loading();
-  }
-  return AsyncValue.data(build());
 }
