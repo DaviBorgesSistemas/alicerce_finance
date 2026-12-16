@@ -1,5 +1,6 @@
 import 'project.dart';
 import 'project_draft.dart';
+import 'project_priority.dart';
 
 /// Projetos de vida da família. As gravações lançam [ArgumentError] se o
 /// rascunho tiver problemas e [StateError] se o projeto não existir.
@@ -15,6 +16,13 @@ abstract interface class ProjectRepository {
 
   /// Liga ou desliga o projeto sem mexer no resto (a chave do cartão).
   Future<void> setActive(String id, {required bool isActive});
+
+  /// Liga ou desliga todos os projetos de uma prioridade de uma vez (a chave
+  /// do alto de cada coluna). Só grava os que mudam de estado.
+  Future<void> setPriorityActive(
+    ProjectPriority priority, {
+    required bool isActive,
+  });
 
   /// Exclusão lógica.
   Future<void> delete(String id);

@@ -321,6 +321,33 @@ void main() {
     expect(find.text('· 1 ativo'), findsNWidgets(2));
   });
 
+  testWidgets(
+    'a chave da coluna liga e desliga todos os projetos da prioridade',
+    (tester) async {
+      final projects = FakeProjectRepository([carChange, europeTrip]);
+      await pumpPage(tester, projects: projects);
+
+      await tester.tap(
+        find.byTooltip('Desativar todos os projetos de prioridade desejo'),
+      );
+      await tester.pumpAndSettle();
+
+      List<Project> wishProjects() => projects.projects
+          .where((project) => project.priority == ProjectPriority.wish)
+          .toList();
+
+      expect(wishProjects(), isNotEmpty);
+      expect(wishProjects().every((project) => !project.isActive), isTrue);
+
+      await tester.tap(
+        find.byTooltip('Ativar todos os projetos de prioridade desejo'),
+      );
+      await tester.pumpAndSettle();
+
+      expect(wishProjects().every((project) => project.isActive), isTrue);
+    },
+  );
+
   testWidgets('a visão escolhida continua ao sair e voltar para a tela', (
     tester,
   ) async {

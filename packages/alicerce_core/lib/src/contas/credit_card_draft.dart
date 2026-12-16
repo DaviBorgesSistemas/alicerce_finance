@@ -1,5 +1,6 @@
 import '../shared/hex_color.dart';
 import '../shared/money.dart';
+import 'credit_card_variant.dart';
 import 'statement_cycle.dart';
 
 /// O que a família preenche ao cadastrar ou editar um cartão.
@@ -16,6 +17,7 @@ final class CreditCardDraft {
     this.limit = Money.zero,
     this.ownerPersonId,
     this.paymentAccountId,
+    this.variant,
   }) : name = name.trim(),
        lastFourDigits = lastFourDigits.trim();
 
@@ -27,6 +29,7 @@ final class CreditCardDraft {
   final Money limit;
   final String? ownerPersonId;
   final String? paymentAccountId;
+  final CreditCardVariant? variant;
 
   /// Problemas que impedem salvar, por campo, prontos para a tela.
   /// Vazio = pode salvar.

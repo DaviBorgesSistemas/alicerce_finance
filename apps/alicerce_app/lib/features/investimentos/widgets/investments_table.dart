@@ -9,12 +9,17 @@ import '../../../app/theme/app_typography.dart';
 import '../../../ui/bank_badge.dart';
 import '../../../ui/format/formatters.dart';
 import '../../../ui/money_text.dart';
+import '../../../ui/empty_state.dart';
+import '../portfolio_view_controller.dart';
 import 'investment_form.dart';
 import 'movement_form.dart';
+import 'portfolio_toolbar.dart';
 
 /// A carteira em tabela (INV-08): produto, classe, categoria, liquidez,
 /// instituição, saldo, parte da carteira e objetivo, que se troca na própria
-/// linha. Em janelas estreitas a tabela rola para o lado.
+/// linha. Em cima, busca e filtros; o título de cada coluna ordena; a caixa de
+/// cada linha seleciona e a faixa de seleção soma o que foi marcado (INV-11).
+/// Em janelas estreitas a tabela rola para o lado.
 class InvestmentsTable extends ConsumerWidget {
   const InvestmentsTable({
     super.key,
@@ -26,24 +31,75 @@ class InvestmentsTable extends ConsumerWidget {
   final List<Account> accounts;
 
   static const _columnWidths = <int, TableColumnWidth>{
-    0: FixedColumnWidth(190),
-    1: FixedColumnWidth(110),
-    2: FixedColumnWidth(120),
-    3: FixedColumnWidth(110),
-    4: FixedColumnWidth(150),
-    5: FixedColumnWidth(120),
-    6: FixedColumnWidth(90),
-    7: FixedColumnWidth(220),
-    8: FixedColumnWidth(250),
+    0: FixedColumnWidth(44),
+    1: FixedColumnWidth(190),
+    2: FixedColumnWidth(110),
+    3: FixedColumnWidth(120),
+    4: FixedColumnWidth(110),
+    5: FixedColumnWidth(150),
+    6: FixedColumnWidth(120),
+    7: FixedColumnWidth(90),
+    8: FixedColumnWidth(220),
+    9: FixedColumnWidth(250),
   };
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colors = context.colors;
+    final query = ref.watch(portfolioQueryProvider);
     final accountsById = {for (final account in accounts) account.id: account};
+    final visible = query.apply(
+      portfolio.investments,
+      institutionNameOf: (accountId) =>
+          accountsById[accountId]?.institution ?? '',
+    );
+    final selectedIds = ref.watch(selectedInvestmentIdsProvider);
+    final selected = [
+      for (final investment in visible)
+        if (selectedIds.contains(investment.id)) investment,
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const PortfolioToolbar(),
+        if (selected.isNotEmpty)
+          _SelectionBar(selected: selected, portfolioTotal: portfolio.total),
+        if (visible.isEmpty)
+          _NoResult(query: query)
+        else
+          _scrollableTable(
+            context,
+            ref,
+            query,
+            visible,
+            selected,
+            accountsById,
+          ),
+      ],
+    );
+  }
+
+  Widget _scrollableTable(
+    BuildContext context,
+    WidgetRef ref,
+    PortfolioQuery query,
+    List<Investment> visible,
+    List<Investment> selected,
+    Map<String, Account> accountsById,
+  ) {
+    final colors = context.colors;
     final header = AppTypography.small(
       weight: FontWeight.w700,
     ).copyWith(color: colors.muted);
+    final selectedIds = {for (final investment in selected) investment.id};
+    final allSelected = selected.length == visible.length;
+    final selection = ref.read(selectedInvestmentIdsProvider.notifier);
+    Widget sortHeader(String label, PortfolioSortColumn column) => _SortHeader(
+      label: label,
+      style: header,
+      query: query,
+      column: column,
+      alignEnd: column == PortfolioSortColumn.balance,
+    );
     return Scrollbar(
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
@@ -55,19 +111,34 @@ class InvestmentsTable extends ConsumerWidget {
             children: [
               TableRow(
                 children: [
-                  _Cell('Produto', style: header),
-                  _Cell('Classe', style: header),
-                  _Cell('Categoria', style: header),
-                  _Cell('Liquidez', style: header),
-                  _Cell('Instituição', style: header),
-                  _Cell('Saldo', style: header, alignEnd: true),
+                  Checkbox(
+                    value: allSelected,
+                    semanticLabel: 'Selecionar todos os ativos exibidos',
+                    onChanged: (isChecked) => isChecked == true
+                        ? selection.selectAll(
+                            visible.map((investment) => investment.id),
+                          )
+                        : selection.clear(),
+                  ),
+                  sortHeader('Produto', PortfolioSortColumn.product),
+                  sortHeader('Classe', PortfolioSortColumn.assetClass),
+                  sortHeader('Categoria', PortfolioSortColumn.category),
+                  sortHeader('Liquidez', PortfolioSortColumn.liquidity),
+                  sortHeader('Instituição', PortfolioSortColumn.institution),
+                  sortHeader('Saldo', PortfolioSortColumn.balance),
                   _Cell('% da carteira', style: header, alignEnd: true),
                   _Cell('Objetivo', style: header),
                   const SizedBox.shrink(),
                 ],
               ),
-              for (final investment in portfolio.byBalance)
-                _row(context, ref, investment, accountsById),
+              for (final investment in visible)
+                _row(
+                  context,
+                  ref,
+                  investment,
+                  accountsById,
+                  isSelected: selectedIds.contains(investment.id),
+                ),
             ],
           ),
         ),
@@ -79,8 +150,9 @@ class InvestmentsTable extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
     Investment investment,
-    Map<String, Account> accountsById,
-  ) {
+    Map<String, Account> accountsById, {
+    required bool isSelected,
+  }) {
     final colors = context.colors;
     final body = AppTypography.small().copyWith(color: colors.ink2);
     final account = accountsById[investment.accountId];
@@ -93,6 +165,13 @@ class InvestmentsTable extends ConsumerWidget {
         border: Border(top: BorderSide(color: colors.line)),
       ),
       children: [
+        Checkbox(
+          value: isSelected,
+          semanticLabel: 'Selecionar ${investment.product}',
+          onChanged: (_) => ref
+              .read(selectedInvestmentIdsProvider.notifier)
+              .toggle(investment.id),
+        ),
         _Cell(
           investment.product,
           style: AppTypography.small(
@@ -218,4 +297,126 @@ class _GoalSelect extends ConsumerWidget {
       },
     );
   }
+}
+
+/// O título de uma coluna que ordena a tabela ao ser clicado, com a seta do
+/// sentido atual.
+class _SortHeader extends ConsumerWidget {
+  const _SortHeader({
+    required this.label,
+    required this.style,
+    required this.query,
+    required this.column,
+    required this.alignEnd,
+  });
+
+  final String label;
+  final TextStyle style;
+  final PortfolioQuery query;
+  final PortfolioSortColumn column;
+  final bool alignEnd;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isSorting = query.sortColumn == column;
+    return Tooltip(
+      message: 'Ordenar por $label',
+      child: InkWell(
+        onTap: () => ref.read(portfolioQueryProvider.notifier).sortBy(column),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
+          child: Row(
+            mainAxisAlignment: alignEnd
+                ? MainAxisAlignment.end
+                : MainAxisAlignment.start,
+            spacing: 4,
+            children: [
+              Flexible(
+                child: Text(
+                  label,
+                  style: style,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              if (isSorting)
+                Icon(
+                  query.isAscending
+                      ? LucideIcons.arrowUp
+                      : LucideIcons.arrowDown,
+                  size: 14,
+                  color: style.color,
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "2 selecionados · R$ 17.000,00 · 85% da carteira", com "Limpar seleção".
+class _SelectionBar extends ConsumerWidget {
+  const _SelectionBar({required this.selected, required this.portfolioTotal});
+
+  final List<Investment> selected;
+  final Money portfolioTotal;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final colors = context.colors;
+    final sum = Money.sum(selected.map((investment) => investment.balance));
+    final share = portfolioTotal.isPositive
+        ? sum.cents / portfolioTotal.cents
+        : 0.0;
+    final summary =
+        '${Formatters.count(selected.length, 'selecionado', 'selecionados')} · '
+        '${Formatters.money(sum)} · '
+        '${Formatters.percent(share)} da carteira';
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      decoration: BoxDecoration(
+        color: colors.limeSoft,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Semantics(
+              liveRegion: true,
+              child: Text(
+                summary,
+                style: AppTypography.small(
+                  weight: FontWeight.w700,
+                ).copyWith(color: colors.forest),
+              ),
+            ),
+          ),
+          TextButton(
+            onPressed: ref.read(selectedInvestmentIdsProvider.notifier).clear,
+            child: const Text('Limpar seleção'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A busca ou os filtros não acharam nada.
+class _NoResult extends ConsumerWidget {
+  const _NoResult({required this.query});
+
+  final PortfolioQuery query;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => EmptyState(
+    icon: LucideIcons.searchX,
+    message: 'Nenhum ativo combina com a busca e os filtros.',
+    action: query.hasFilter
+        ? OutlinedButton(
+            onPressed: ref.read(portfolioQueryProvider.notifier).clearFilters,
+            child: const Text('Limpar filtros'),
+          )
+        : null,
+  );
 }

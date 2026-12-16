@@ -22,7 +22,8 @@ class RetirementChartPainter extends CustomPainter {
   final List<Offset> principal;
   final List<Offset> ideal;
 
-  /// Altura do valor zero: as áreas vão até ela.
+  /// Altura do valor zero: as áreas vão até ela (valores negativos ficam
+  /// abaixo dela).
   final double baselineY;
   final List<double> gridYs;
 
@@ -60,7 +61,9 @@ class RetirementChartPainter extends CustomPainter {
           ..strokeJoin = StrokeJoin.round,
       );
     final retirementX = this.retirementX;
-    if (retirementX != null) _paintRetirementLine(canvas, retirementX);
+    if (retirementX != null) {
+      _paintRetirementLine(canvas, retirementX, size.height);
+    }
   }
 
   Path _lineThrough(List<Offset> positions) {
@@ -76,14 +79,14 @@ class RetirementChartPainter extends CustomPainter {
     ..lineTo(positions.first.dx, baselineY)
     ..close();
 
-  void _paintRetirementLine(Canvas canvas, double x) {
+  void _paintRetirementLine(Canvas canvas, double x, double height) {
     final paint = Paint()
       ..color = markerColor
       ..strokeWidth = 1.2;
-    for (var y = 0.0; y < baselineY; y += _dashLength + _dashGap) {
+    for (var y = 0.0; y < height; y += _dashLength + _dashGap) {
       canvas.drawLine(
         Offset(x, y),
-        Offset(x, (y + _dashLength).clamp(0, baselineY)),
+        Offset(x, (y + _dashLength).clamp(0, height)),
         paint,
       );
     }
@@ -94,6 +97,7 @@ class RetirementChartPainter extends CustomPainter {
       old.projected != projected ||
       old.principal != principal ||
       old.ideal != ideal ||
+      old.baselineY != baselineY ||
       old.retirementX != retirementX ||
       old.projectedColor != projectedColor;
 }

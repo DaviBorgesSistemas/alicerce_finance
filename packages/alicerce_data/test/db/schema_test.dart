@@ -33,7 +33,7 @@ void main() {
       await database.customSelect('SELECT 1').get(); // dispara o onCreate
 
       final expected = describeStructure(fromSchemaSql);
-      expect(expected, hasLength(28));
+      expect(expected, hasLength(29));
       expect(describeStructure(fromDrift), expected);
     },
   );

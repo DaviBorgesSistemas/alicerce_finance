@@ -1,6 +1,7 @@
 import 'package:alicerce_app/app/session/repositories.dart';
 import 'package:alicerce_app/app/theme/app_theme.dart';
 import 'package:alicerce_app/features/plano/plano_page.dart';
+import 'package:alicerce_app/features/plano/widgets/goals_card.dart';
 import 'package:alicerce_core/alicerce_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,6 +17,10 @@ import 'fake_subcategory_budget_repository.dart';
 
 /// Metas por subcategoria na tela Plano (PLA-14, ADR 0013). Hoje: 14/12/2026.
 void main() {
+  /// Os nomes das categorias também aparecem na tabela meta × gasto × restante.
+  Finder inGoalsCard(Finder finder) =>
+      find.descendant(of: find.byType(GoalsCard), matching: finder);
+
   setUpAll(() => initializeDateFormatting('pt_BR'));
 
   const obrigatorias = CategoryGroup(
@@ -122,7 +127,7 @@ void main() {
   );
 
   Future<void> openCategoryForm(WidgetTester tester) async {
-    await tester.tap(find.text('Casa'));
+    await tester.tap(inGoalsCard(find.text('Casa')));
     await tester.pumpAndSettle();
   }
 
@@ -158,7 +163,7 @@ void main() {
       subcategoryBudgets: subcategoryRepository(budgets),
     );
 
-    await tester.tap(find.text('Mercado'));
+    await tester.tap(inGoalsCard(find.text('Mercado')));
     await tester.pumpAndSettle();
 
     expect(find.text('Detalhar por subcategoria'), findsNothing);

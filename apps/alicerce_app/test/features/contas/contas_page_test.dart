@@ -319,6 +319,70 @@ void main() {
     expect(cards.cards, isEmpty);
   });
 
+  testWidgets('a variante do cartão aparece abaixo do nome', (tester) async {
+    final gold = CreditCard(
+      id: nubankPlatinum.id,
+      name: nubankPlatinum.name,
+      lastFourDigits: nubankPlatinum.lastFourDigits,
+      limit: nubankPlatinum.limit,
+      billingDays: nubankPlatinum.billingDays,
+      colorHex: nubankPlatinum.colorHex,
+      ownerPersonId: davi.id,
+      paymentAccountId: nubankDavi.id,
+      variant: CreditCardVariant.gold,
+    );
+    await pumpPage(
+      tester,
+      accounts: FakeAccountRepository([nubankDavi]),
+      cards: FakeCreditCardRepository([gold]),
+    );
+
+    expect(find.text('Cartão Gold'), findsOneWidget);
+  });
+
+  testWidgets('cartão sem variante não mostra a linha da variante', (
+    tester,
+  ) async {
+    await pumpPage(
+      tester,
+      accounts: FakeAccountRepository([nubankDavi]),
+      cards: FakeCreditCardRepository([nubankPlatinum]),
+    );
+
+    expect(find.textContaining('Cartão Gold'), findsNothing);
+    expect(find.textContaining('Cartão Platinum'), findsNothing);
+  });
+
+  testWidgets('escolhe a variante ao cadastrar o cartão', (tester) async {
+    final cards = FakeCreditCardRepository();
+    await pumpPage(tester, accounts: FakeAccountRepository(), cards: cards);
+
+    await tester.tap(find.byTooltip('Novo cartão'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Nome do cartão'),
+      'Inter',
+    );
+    await tester.enterText(find.widgetWithText(TextFormField, 'Final'), '1234');
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Dia do fechamento'),
+      '3',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Dia do vencimento'),
+      '10',
+    );
+    await tester.ensureVisible(find.text('Variante do cartão'));
+    await tester.tap(find.text('Variante do cartão'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Company').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Salvar cartão'));
+    await tester.pumpAndSettle();
+
+    expect(cards.cards.single.variant, CreditCardVariant.company);
+  });
+
   testWidgets('excluir conta oferece desfazer', (tester) async {
     final accounts = FakeAccountRepository([nubankDavi]);
     await pumpPage(tester, accounts: accounts);

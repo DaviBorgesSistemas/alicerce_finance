@@ -18,11 +18,16 @@ class RetirementChart extends StatelessWidget {
     super.key,
     required this.points,
     required this.retireAge,
+    this.showNegatives = false,
   });
 
   /// Pelo menos dois, da menor idade para a maior.
   final List<RetirementPoint> points;
   final int retireAge;
+
+  /// Mostra o patrimônio abaixo de zero depois do esgotamento (FUT-07); sem
+  /// isso, ele para em zero.
+  final bool showNegatives;
 
   static const plotHeight = 260.0;
   static const _axisWidth = 72.0;
@@ -34,12 +39,14 @@ class RetirementChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final ticks = axisTicks(_highestValue);
+    final ticks = axisTicks(_highestValue, lowest: _lowestValue);
     final top = ticks.last.cents;
+    final bottom = ticks.first.cents;
     // O topo do gráfico fica um pouco abaixo do alto da caixa para o rótulo
     // da aposentadoria não cobrir a curva.
     const drawHeight = plotHeight - _topPadding;
-    double yOf(Money value) => plotHeight - value.cents / top * drawHeight;
+    double yOf(Money value) =>
+        plotHeight - (value.cents - bottom) / (top - bottom) * drawHeight;
     final labelStyle = AppTypography.number(
       size: 11,
     ).copyWith(color: colors.muted);
@@ -80,6 +87,9 @@ class RetirementChart extends StatelessWidget {
                     for (final point in points)
                       Offset(xOf(point.age), yOf(value(point))),
                   ];
+                  final projectedOf = _projectedOf;
+                  final principalOf = _principalOf;
+                  final idealOf = _idealOf;
                   final retirement = _pointAt(retireAge);
                   return Column(
                     children: [
@@ -91,9 +101,9 @@ class RetirementChart extends StatelessWidget {
                             Positioned.fill(
                               child: CustomPaint(
                                 painter: RetirementChartPainter(
-                                  projected: curve((p) => p.projected),
-                                  principal: curve((p) => p.principal),
-                                  ideal: curve((p) => p.ideal),
+                                  projected: curve(projectedOf),
+                                  principal: curve(principalOf),
+                                  ideal: curve(idealOf),
                                   baselineY: yOf(Money.zero),
                                   gridYs: [for (final tick in ticks) yOf(tick)],
                                   retirementX: retirement == null
@@ -123,7 +133,7 @@ class RetirementChart extends StatelessWidget {
                               _RetirementMarker(
                                 point: retirement,
                                 x: xOf(retirement.age),
-                                y: yOf(retirement.projected),
+                                y: yOf(projectedOf(retirement)),
                                 plotWidth: width,
                                 radius: _markerRadius,
                               ),
@@ -159,15 +169,30 @@ class RetirementChart extends StatelessWidget {
     );
   }
 
-  /// Pelo menos R$ 0,01, para o eixo nunca ter altura zero.
-  Money get _highestValue => Money.fromCents(
-    math.max(
-      1,
-      points
-          .expand((p) => [p.projected.cents, p.principal.cents, p.ideal.cents])
-          .reduce(math.max),
-    ),
+  Money _projectedOf(RetirementPoint point) =>
+      showNegatives ? point.projectedSigned : point.projected;
+
+  Money _principalOf(RetirementPoint point) =>
+      showNegatives ? point.principalSigned : point.principal;
+
+  Money _idealOf(RetirementPoint point) =>
+      showNegatives ? point.idealSigned : point.ideal;
+
+  Iterable<int> get _shownCents => points.expand(
+    (point) => [
+      _projectedOf(point).cents,
+      _principalOf(point).cents,
+      _idealOf(point).cents,
+    ],
   );
+
+  /// Pelo menos R$ 0,01, para o eixo nunca ter altura zero.
+  Money get _highestValue =>
+      Money.fromCents(math.max(1, _shownCents.reduce(math.max)));
+
+  /// O menor valor mostrado; zero quando não há negativos a mostrar.
+  Money get _lowestValue =>
+      Money.fromCents(math.min(0, _shownCents.reduce(math.min)));
 
   RetirementPoint? _pointAt(int age) {
     for (final point in points) {
@@ -187,11 +212,11 @@ class RetirementChart extends StatelessWidget {
     }
   }
 
-  static String _tooltipOf(RetirementPoint point) =>
+  String _tooltipOf(RetirementPoint point) =>
       'Aos ${point.age} anos\n'
-      'Patrimônio projetado: ${Formatters.money(point.projected)}\n'
-      'Principal investido: ${Formatters.money(point.principal)}\n'
-      'Aposentadoria ideal: ${Formatters.money(point.ideal)}';
+      'Patrimônio projetado: ${Formatters.money(_projectedOf(point))}\n'
+      'Principal investido: ${Formatters.money(_principalOf(point))}\n'
+      'Aposentadoria ideal: ${Formatters.money(_idealOf(point))}';
 }
 
 /// Faixa vertical invisível de uma idade: a dica abre em qualquer altura do

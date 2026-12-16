@@ -5,7 +5,7 @@ part 'app_database.g.dart';
 /// Versão atual do esquema. Suba a cada mudança no esquema e escreva a
 /// migração correspondente em [AppDatabase.migration]
 /// (docs/arquitetura/04-banco-de-dados.md, seção 4.7).
-const currentSchemaVersion = 4;
+const currentSchemaVersion = 6;
 
 /// O banco do Alicerce. As tabelas vêm de `schema.drift`, gerado a partir de
 /// `docs/banco/schema.sql` (ver `tool/reference_files.dart`).
@@ -25,6 +25,8 @@ class AppDatabase extends _$AppDatabase {
       if (from < 2) await _addPaymentMethodAndPerson(migrator);
       if (from < 3) await _addDebtDueDayAndNetWorthSnapshots(migrator);
       if (from < 4) await _addSubcategoryBudgetsAndGroupColors(migrator);
+      if (from < 5) await _addMonthlyGoalShares(migrator);
+      if (from < 6) await migrator.addColumn(cards, cards.variant);
     },
   );
 
@@ -48,6 +50,13 @@ class AppDatabase extends _$AppDatabase {
     await migrator.createTable(subcategoryBudgetEntries);
     await migrator.createIndex(subcategoryBudgetEntriesUq);
     await _replaceLegacyDefaultGroupColors();
+  }
+
+  /// Versão 5 (INV-07): a divisão da meta de investimento mensal entre os
+  /// objetivos da carteira.
+  Future<void> _addMonthlyGoalShares(Migrator migrator) async {
+    await migrator.createTable(monthlyGoalShares);
+    await migrator.createIndex(monthlyGoalSharesUq);
   }
 
   /// Troca a cor só de quem ainda tem a cor padrão antiga: a tela de

@@ -56,6 +56,32 @@ final class ProtectionCoverage {
   /// O que falta cobrir; nunca negativo.
   Money get gap => currentCover >= needed ? Money.zero : needed - currentCover;
 
+  /// Quanto da cobertura atual cai em cada bloco (PRO-06).
+  ///
+  /// As apólices não dizem a que bloco servem; por isso o capital preenche os
+  /// blocos em ordem de prioridade: primeiro educação (os dependentes não
+  /// podem ficar sem), depois padrão de vida e por último sucessão. O que
+  /// sobra de um bloco passa para o seguinte.
+  ///
+  /// ```dart
+  /// // Necessário: 100 mil de educação e 200 mil de padrão de vida;
+  /// // apólices de 150 mil: educação 100 mil, padrão de vida 50 mil.
+  /// ```
+  ({Money education, Money lifestyle, Money succession}) get coveredByBlock {
+    var remaining = currentCover;
+    Money takeUpTo(Money blockNeed) {
+      final covered = remaining >= blockNeed ? blockNeed : remaining;
+      remaining -= covered;
+      return covered;
+    }
+
+    return (
+      education: takeUpTo(education),
+      lifestyle: takeUpTo(lifestyle),
+      succession: takeUpTo(succession),
+    );
+  }
+
   /// Nada foi configurado ainda: não há o que comparar.
   bool get hasNoNeed => !needed.isPositive;
 

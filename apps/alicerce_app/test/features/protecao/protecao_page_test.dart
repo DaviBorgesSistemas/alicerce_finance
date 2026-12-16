@@ -160,6 +160,24 @@ void main() {
     );
   });
 
+  testWidgets('cada bloco mostra quanto da cobertura atual cai nele', (
+    tester,
+  ) async {
+    await pumpPage(
+      tester,
+      needs: FakeProtectionNeedRepository([anaNeed]),
+      policies: FakeInsurancePolicyRepository([anaLifePolicy]),
+    );
+
+    // R$ 80.000 de apólice preenchem a educação (R$ 100.000) em 80%; o padrão
+    // de vida e a sucessão ficam sem cobertura.
+    expect(
+      find.bySemanticsLabel(r'Coberto R$ 80.000,00 (80%)'),
+      findsOneWidget,
+    );
+    expect(find.bySemanticsLabel(r'Coberto R$ 0,00 (0%)'), findsNWidgets(2));
+  });
+
   testWidgets('apólice que não é de vida não entra na cobertura atual', (
     tester,
   ) async {

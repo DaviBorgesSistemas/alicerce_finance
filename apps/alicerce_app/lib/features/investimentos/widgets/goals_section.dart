@@ -110,6 +110,7 @@ class _EmergencyReserveCard extends ConsumerWidget {
             value: Formatters.money(progress.current),
           ),
         ],
+        const _MonthlyShareLine(goal: InvestmentGoal.emergencyReserve),
       ],
     );
   }
@@ -149,7 +150,15 @@ class _ProjectsCard extends ConsumerWidget {
       icon: LucideIcons.star,
       title: 'Projetos de vida',
       headline: '${Formatters.money(total)} alocado',
-      children: [...bars, if (hasHorizonWithoutProjects) const _ProjectsHint()],
+      children: [
+        ...bars,
+        for (final (goal, horizon) in _goalsByHorizon)
+          _MonthlyShareLine(
+            goal: goal,
+            label: 'Meta mensal · ${horizon.label.toLowerCase()}',
+          ),
+        if (hasHorizonWithoutProjects) const _ProjectsHint(),
+      ],
     );
   }
 
@@ -200,6 +209,7 @@ class _IndependenceCard extends StatelessWidget {
       title: 'Independência financeira',
       headline: '${Formatters.money(allocated)} alocado',
       children: const [
+        _MonthlyShareLine(goal: InvestmentGoal.financialIndependence),
         _Note(
           'O capital necessário virá do simulador de aposentadoria, na tela '
           'Futuro, que ainda não está disponível.',
@@ -309,4 +319,20 @@ class _Note extends StatelessWidget {
     text,
     style: AppTypography.small().copyWith(color: context.colors.muted),
   );
+}
+
+/// "Meta mensal: R$ X" de um objetivo, quando a família já distribuiu a meta
+/// de investimento mensal (INV-07). Sem parte para o objetivo, não aparece.
+class _MonthlyShareLine extends ConsumerWidget {
+  const _MonthlyShareLine({required this.goal, this.label = 'Meta mensal'});
+
+  final InvestmentGoal goal;
+  final String label;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final share = ref.watch(monthlyGoalSplitProvider).value?.shareOf(goal);
+    if (share == null || !share.isPositive) return const SizedBox.shrink();
+    return _Line(label: label, value: '${Formatters.money(share)}/mês');
+  }
 }

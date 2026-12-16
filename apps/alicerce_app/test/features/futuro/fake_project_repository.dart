@@ -63,6 +63,18 @@ final class FakeProjectRepository implements ProjectRepository {
   }
 
   @override
+  Future<void> setPriorityActive(
+    ProjectPriority priority, {
+    required bool isActive,
+  }) async {
+    for (final project in [..._items]) {
+      if (project.priority == priority) {
+        await setActive(project.id, isActive: isActive);
+      }
+    }
+  }
+
+  @override
   Future<void> delete(String id) async {
     final index = _items.indexWhere((item) => item.id == id);
     _deleted[id] = _items.removeAt(index);

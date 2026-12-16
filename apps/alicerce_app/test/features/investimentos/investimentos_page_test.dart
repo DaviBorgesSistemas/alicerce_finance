@@ -13,6 +13,7 @@ import '../lancamentos/fake_lancamentos_repositories.dart';
 import '../plano/fake_budget_repository.dart';
 import '../plano/fake_household_repository.dart';
 import 'fake_investment_repository.dart';
+import 'fake_monthly_goal_split_repository.dart';
 
 void main() {
   setUpAll(() => initializeDateFormatting('pt_BR'));
@@ -81,6 +82,7 @@ void main() {
     required FakeInvestmentRepository investments,
     FakeHouseholdRepository? household,
     FakeProjectRepository? projects,
+    FakeMonthlyGoalSplitRepository? goalSplit,
     Map<String, Money> spending = const {},
   }) async {
     tester.view.physicalSize = const Size(1440, 1400);
@@ -91,6 +93,9 @@ void main() {
       ProviderScope(
         overrides: [
           investmentRepositoryProvider.overrideWithValue(investments),
+          monthlyGoalSplitRepositoryProvider.overrideWithValue(
+            goalSplit ?? FakeMonthlyGoalSplitRepository(),
+          ),
           householdRepositoryProvider.overrideWithValue(
             household ?? FakeHouseholdRepository(),
           ),
@@ -277,6 +282,117 @@ void main() {
     ]);
   });
 
+  group('distribuir a meta mensal (INV-07)', () {
+    final monthlyGoal = const Money.fromCents(150000);
+
+    Future<void> pumpWithGoal(
+      WidgetTester tester,
+      FakeMonthlyGoalSplitRepository goalSplit,
+    ) => pumpPage(
+      tester,
+      investments: FakeInvestmentRepository([tesouro]),
+      household: FakeHouseholdRepository(monthlyInvestmentGoal: monthlyGoal),
+      goalSplit: goalSplit,
+    );
+
+    Future<void> openPanel(WidgetTester tester) async {
+      await tester.tap(find.text('Distribuir meta'));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> typeShare(
+      WidgetTester tester,
+      String goalLabel,
+      String amount,
+    ) =>
+        tester.enterText(find.widgetWithText(TextFormField, goalLabel), amount);
+
+    testWidgets('sem meta mensal, não oferece a distribuição', (tester) async {
+      await pumpPage(tester, investments: FakeInvestmentRepository([tesouro]));
+
+      expect(find.text('Distribuir meta'), findsNothing);
+    });
+
+    testWidgets('divide a meta, mostra o que sobra e grava', (tester) async {
+      final goalSplit = FakeMonthlyGoalSplitRepository(
+        monthlyGoal: monthlyGoal,
+      );
+      await pumpWithGoal(tester, goalSplit);
+
+      await openPanel(tester);
+      await typeShare(tester, 'Reserva de emergência', '500,00');
+      await typeShare(tester, 'Independência financeira', '700,00');
+      await tester.pumpAndSettle();
+
+      expect(find.text('Sem destino: R\$ 300,00'), findsOneWidget);
+
+      await tester.tap(find.text('Salvar divisão'));
+      await tester.pumpAndSettle();
+
+      expect(goalSplit.shares, {
+        InvestmentGoal.emergencyReserve: const Money.fromCents(50000),
+        InvestmentGoal.financialIndependence: const Money.fromCents(70000),
+      });
+      expect(find.text('R\$ 500,00/mês'), findsOneWidget);
+      expect(find.text('R\$ 700,00/mês'), findsOneWidget);
+    });
+
+    testWidgets('soma maior que a meta avisa e não grava', (tester) async {
+      final goalSplit = FakeMonthlyGoalSplitRepository(
+        monthlyGoal: monthlyGoal,
+      );
+      await pumpWithGoal(tester, goalSplit);
+
+      await openPanel(tester);
+      await typeShare(tester, 'Reserva de emergência', '1000,00');
+      await typeShare(tester, 'Independência financeira', '600,00');
+      await tester.pumpAndSettle();
+
+      expect(find.text('Passa da meta em R\$ 100,00'), findsOneWidget);
+
+      await tester.tap(find.text('Salvar divisão'));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('passa da meta mensal'), findsOneWidget);
+      expect(goalSplit.shares, isEmpty);
+    });
+
+    testWidgets('falha ao gravar diz o que houve e mantém o painel aberto', (
+      tester,
+    ) async {
+      final goalSplit = FakeMonthlyGoalSplitRepository(monthlyGoal: monthlyGoal)
+        ..shouldFailOnSave = true;
+      await pumpWithGoal(tester, goalSplit);
+
+      await openPanel(tester);
+      await typeShare(tester, 'Reserva de emergência', '100,00');
+      await tester.tap(find.text('Salvar divisão'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Não foi possível salvar a divisão. Tente de novo.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a divisão já feita aparece preenchida ao reabrir', (
+      tester,
+    ) async {
+      final goalSplit = FakeMonthlyGoalSplitRepository(
+        monthlyGoal: monthlyGoal,
+        initial: {
+          InvestmentGoal.shortTermProjects: const Money.fromCents(25000),
+        },
+      );
+      await pumpWithGoal(tester, goalSplit);
+
+      await openPanel(tester);
+
+      expect(find.text('250,00'), findsOneWidget);
+      expect(find.text('Sem destino: R\$ 1.250,00'), findsOneWidget);
+    });
+  });
+
   testWidgets('trocar o objetivo na linha grava na hora', (tester) async {
     final investments = FakeInvestmentRepository([cdb]);
     await pumpPage(tester, investments: investments);
@@ -386,6 +502,7 @@ void main() {
     final investments = FakeInvestmentRepository([cdb]);
     await pumpPage(tester, investments: investments);
 
+    await tester.ensureVisible(find.byTooltip('Editar CDB 110% CDI'));
     await tester.tap(find.byTooltip('Editar CDB 110% CDI'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Excluir'));
@@ -397,6 +514,141 @@ void main() {
     await tester.tap(find.text('Desfazer'));
     await tester.pumpAndSettle();
     expect(investments.investments, hasLength(1));
+  });
+
+  group('carteira: busca, filtros, ordem e seleção (INV-11)', () {
+    final fund = investment(
+      'fundo',
+      'Fundo Multimercado',
+      500000,
+      assetClass: AssetClass.fund,
+    );
+
+    Future<void> pumpPortfolio(WidgetTester tester) => pumpPage(
+      tester,
+      investments: FakeInvestmentRepository([tesouro, cdb, fund]),
+    );
+
+    List<String> productsInOrder(WidgetTester tester) {
+      final names = [
+        'Tesouro Selic 2031',
+        'CDB 110% CDI',
+        'Fundo Multimercado',
+      ];
+      final found = [
+        for (final name in names)
+          if (find.text(name).evaluate().isNotEmpty) name,
+      ];
+      found.sort(
+        (a, b) => tester
+            .getTopLeft(find.text(a))
+            .dy
+            .compareTo(tester.getTopLeft(find.text(b)).dy),
+      );
+      return found;
+    }
+
+    testWidgets(
+      'a busca esconde o que não combina e Limpar filtros traz de volta',
+      (tester) async {
+        await pumpPortfolio(tester);
+
+        await tester.enterText(find.byType(TextField).first, 'tesouro');
+        await tester.pumpAndSettle();
+
+        expect(productsInOrder(tester), ['Tesouro Selic 2031']);
+
+        await tester.tap(find.text('Limpar filtros'));
+        await tester.pumpAndSettle();
+
+        expect(productsInOrder(tester), hasLength(3));
+      },
+    );
+
+    testWidgets('busca sem resultado diz o que houve e oferece limpar', (
+      tester,
+    ) async {
+      await pumpPortfolio(tester);
+
+      await tester.enterText(find.byType(TextField).first, 'bitcoin');
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Nenhum ativo combina com a busca e os filtros.'),
+        findsOneWidget,
+      );
+      expect(find.text('Limpar filtros'), findsWidgets);
+    });
+
+    testWidgets('o título da coluna ordena e o segundo clique inverte', (
+      tester,
+    ) async {
+      await pumpPortfolio(tester);
+      // Padrão: maior saldo primeiro.
+      expect(productsInOrder(tester), [
+        'Tesouro Selic 2031',
+        'CDB 110% CDI',
+        'Fundo Multimercado',
+      ]);
+
+      await tester.tap(find.byTooltip('Ordenar por Produto'));
+      await tester.pumpAndSettle();
+      expect(productsInOrder(tester), [
+        'CDB 110% CDI',
+        'Fundo Multimercado',
+        'Tesouro Selic 2031',
+      ]);
+
+      await tester.tap(find.byTooltip('Ordenar por Produto'));
+      await tester.pumpAndSettle();
+      expect(productsInOrder(tester), [
+        'Tesouro Selic 2031',
+        'Fundo Multimercado',
+        'CDB 110% CDI',
+      ]);
+    });
+
+    testWidgets(
+      'marcar ativos mostra quantos são, quanto somam e a parte da carteira',
+      (tester) async {
+        await pumpPortfolio(tester);
+
+        await tester.tap(find.bySemanticsLabel('Selecionar CDB 110% CDI'));
+        await tester.tap(
+          find.bySemanticsLabel('Selecionar Fundo Multimercado'),
+        );
+        await tester.pumpAndSettle();
+
+        // R$ 10.000 + R$ 5.000 de R$ 45.000.
+        expect(
+          find.text('2 selecionados · R\$ 15.000,00 · 33% da carteira'),
+          findsOneWidget,
+        );
+
+        await tester.tap(find.text('Limpar seleção'));
+        await tester.pumpAndSettle();
+
+        expect(find.textContaining('selecionados'), findsNothing);
+      },
+    );
+
+    testWidgets('a caixa do cabeçalho seleciona só o que está à vista', (
+      tester,
+    ) async {
+      await pumpPortfolio(tester);
+
+      await tester.enterText(find.byType(TextField).first, 'fundo');
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.bySemanticsLabel('Selecionar todos os ativos exibidos'),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('1 selecionado · R\$ 5.000,00 · 11% da carteira'),
+        findsOneWidget,
+      );
+    });
   });
 
   testWidgets('falha ao carregar mostra o erro com como tentar de novo', (

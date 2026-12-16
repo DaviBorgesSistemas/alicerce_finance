@@ -1,6 +1,8 @@
 import 'package:alicerce_app/app/session/repositories.dart';
 import 'package:alicerce_app/app/theme/app_theme.dart';
 import 'package:alicerce_app/features/plano/plano_page.dart';
+import 'package:alicerce_app/ui/app_card.dart';
+import 'package:alicerce_app/features/plano/widgets/goals_card.dart';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -19,6 +21,10 @@ import 'fake_subcategory_budget_repository.dart';
 import '../investimentos/fake_investment_repository.dart';
 
 void main() {
+  /// Os nomes das categorias também aparecem na tabela meta × gasto × restante.
+  Finder inGoalsCard(Finder finder) =>
+      find.descendant(of: find.byType(GoalsCard), matching: finder);
+
   setUpAll(() => initializeDateFormatting('pt_BR'));
 
   const renda = CategoryGroup(
@@ -208,6 +214,82 @@ void main() {
     expect(find.textContaining('Meta: R\$ 14.400,00'), findsOneWidget);
   });
 
+  testWidgets(
+    'a tabela meta × gasto × restante soma as categorias da classificação',
+    (tester) async {
+      final budgets = FakeBudgetRepository(
+        entries: [entry(mercado, 150000, 120000), entry(casa, 80000, 50000)],
+        spending: {
+          mercado.id: const Money.fromCents(100000),
+          casa.id: const Money.fromCents(60000),
+        },
+      );
+      await pumpPage(tester, budgets: budgets);
+
+      final table = find.ancestor(
+        of: find.text('Meta × gasto × restante · dezembro de 2026'),
+        matching: find.byType(AppCard),
+      );
+      expect(table, findsOneWidget);
+      // Meta R$ 1.700,00, gasto R$ 1.600,00: restam R$ 100,00 na classificação.
+      expect(
+        find.descendant(
+          of: table,
+          matching: find.bySemanticsLabel(RegExp(r'Restam R\$ 100,00')),
+        ),
+        findsOneWidget,
+      );
+      // A Casa passou da meta (R$ 600,00 de R$ 500,00).
+      expect(
+        find.descendant(
+          of: table,
+          matching: find.bySemanticsLabel(
+            RegExp(r'Passou da meta em R\$ 100,00'),
+          ),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: table,
+          matching: find.text('Despesas obrigatórias'),
+        ),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets('recolher a classificação esconde as categorias dela', (
+    tester,
+  ) async {
+    final budgets = FakeBudgetRepository(
+      entries: [entry(mercado, 150000, 120000)],
+      spending: {mercado.id: const Money.fromCents(100000)},
+    );
+    await pumpPage(tester, budgets: budgets);
+    final table = find.ancestor(
+      of: find.text('Meta × gasto × restante · dezembro de 2026'),
+      matching: find.byType(AppCard),
+    );
+    expect(
+      find.descendant(of: table, matching: find.text('Mercado')),
+      findsOneWidget,
+    );
+
+    final groupName = find.descendant(
+      of: table,
+      matching: find.text('Despesas obrigatórias'),
+    );
+    await tester.ensureVisible(groupName);
+    await tester.tap(groupName);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.descendant(of: table, matching: find.text('Mercado')),
+      findsNothing,
+    );
+  });
+
   testWidgets('editar a meta pelo nome aceita conta e grava no mês atual', (
     tester,
   ) async {
@@ -216,7 +298,7 @@ void main() {
     );
     await pumpPage(tester, budgets: budgets);
 
-    await tester.tap(find.text('Mercado'));
+    await tester.tap(inGoalsCard(find.text('Mercado')));
     await tester.pumpAndSettle();
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Meta mensal'),

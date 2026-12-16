@@ -89,6 +89,7 @@ void main() {
     GoalProgress? emergencyReserve,
     ProjectHorizonSummary? shortTermProjects,
     RetirementProjection? retirement,
+    ProjectsVersusSavings? projectsVersusSavings,
   }) => FinancialHealth.assess(
     plan: PlanSummary.of(categories, plan),
     uncategorizedThisMonth: uncategorizedThisMonth,
@@ -96,6 +97,7 @@ void main() {
     emergencyReserve: emergencyReserve ?? reserveOf(allocatedCents: 0),
     shortTermProjects: shortTermProjects ?? shortTermOf(),
     retirement: retirement,
+    projectsVersusSavings: projectsVersusSavings,
   );
 
   ScoredPillar monthControlOf(FinancialHealth health) =>
@@ -567,6 +569,77 @@ void main() {
 
       final pillar = health.pillars[3] as PillarNeedsPlanIncome;
       expect(pillar.messages.single, isA<ShortTermProjectsFunded>());
+    });
+
+    test('a mensagem de poupança × projetos não muda a nota do pilar', () {
+      final plan = {
+        salario.id: values(1000000, 1000000),
+        mercado.id: values(700000, 700000),
+      };
+      const covers = ProjectsVersusSavings(
+        projectCount: 1,
+        neededByProjects: Money.fromCents(100000),
+        projectedSavings: Money.fromCents(500000),
+      );
+
+      final without = assess(plan).pillars[3] as ScoredPillar;
+      final with_ =
+          assess(plan, projectsVersusSavings: covers).pillars[3]
+              as ScoredPillar;
+
+      expect(with_.score, without.score);
+      expect(with_.messages.last, isA<SavingsCoverProjects>());
+    });
+
+    test(
+      'poupança que não cobre os projetos vira aviso, e sem poupança, alerta',
+      () {
+        const short = ProjectsVersusSavings(
+          projectCount: 1,
+          neededByProjects: Money.fromCents(900000),
+          projectedSavings: Money.fromCents(500000),
+        );
+        const none = ProjectsVersusSavings(
+          projectCount: 1,
+          neededByProjects: Money.fromCents(900000),
+          projectedSavings: Money.zero,
+        );
+        final plan = {
+          salario.id: values(1000000, 1000000),
+          mercado.id: values(700000, 700000),
+        };
+
+        final warning =
+            (assess(plan, projectsVersusSavings: short).pillars[3]
+                    as ScoredPillar)
+                .messages
+                .last;
+        final bad =
+            (assess(plan, projectsVersusSavings: none).pillars[3]
+                    as ScoredPillar)
+                .messages
+                .last;
+
+        expect(warning, isA<SavingsShortOfProjects>());
+        expect(warning.level, HealthMessageLevel.warning);
+        expect(bad.level, HealthMessageLevel.bad);
+      },
+    );
+
+    test('sem projetos para comparar, a mensagem não aparece', () {
+      const nothing = ProjectsVersusSavings(
+        projectCount: 0,
+        neededByProjects: Money.zero,
+        projectedSavings: Money.fromCents(500000),
+      );
+      final pillar =
+          assess({
+                salario.id: values(1000000, 1000000),
+                mercado.id: values(700000, 700000),
+              }, projectsVersusSavings: nothing).pillars[3]
+              as ScoredPillar;
+
+      expect(pillar.messages.whereType<SavingsCoverProjects>(), isEmpty);
     });
 
     test('nível das mensagens: cheio é bom, metade pede atenção, menos é '

@@ -1,6 +1,7 @@
 import 'package:alicerce_app/app/session/repositories.dart';
 import 'package:alicerce_app/app/theme/app_theme.dart';
 import 'package:alicerce_app/features/lancamentos/lancamentos_page.dart';
+import 'package:alicerce_app/ui/app_card.dart';
 import 'package:alicerce_core/alicerce_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,6 +10,7 @@ import 'package:intl/date_symbol_data_local.dart';
 
 import '../categorias/fake_category_catalog.dart';
 import '../contas/fake_repositories.dart';
+import '../plano/fake_budget_repository.dart';
 import 'fake_lancamentos_repositories.dart';
 
 void main() {
@@ -114,6 +116,7 @@ void main() {
     List<Account>? accounts,
     List<Subcategory> subcategories = const [],
     bool shouldFail = false,
+    FakeBudgetRepository? budgets,
   }) async {
     tester.view.physicalSize = const Size(1440, 1000);
     tester.view.devicePixelRatio = 1;
@@ -146,6 +149,8 @@ void main() {
             ),
           ),
           transactionRepositoryProvider.overrideWithValue(repository),
+          if (budgets != null)
+            budgetRepositoryProvider.overrideWithValue(budgets),
           categorizationRuleRepositoryProvider.overrideWithValue(rules),
           clockProvider.overrideWithValue(() => today),
         ],
@@ -646,5 +651,55 @@ void main() {
 
       expect(find.textContaining('Previstos para'), findsNothing);
     });
+  });
+
+  testWidgets('o resumo por classificação mostra meta, gasto e o que resta', (
+    tester,
+  ) async {
+    await pumpPage(
+      tester,
+      transactions: [supermercado],
+      budgets: FakeBudgetRepository(
+        entries: [
+          BudgetEntry(
+            categoryId: mercado.id,
+            effectiveMonth: Month(2026, 1),
+            values: const BudgetValues(
+              average: Money.fromCents(100000),
+              goal: Money.fromCents(100000),
+            ),
+          ),
+        ],
+        spending: {mercado.id: const Money.fromCents(45990)},
+      ),
+    );
+
+    final card = find.ancestor(
+      of: find.text('Resumo por classificação · dezembro de 2026'),
+      matching: find.byType(AppCard),
+    );
+    await tester.ensureVisible(card);
+    expect(card, findsOneWidget);
+    // R$ 1.000,00 de meta − R$ 459,90 gastos = R$ 540,10.
+    expect(
+      find.descendant(
+        of: card,
+        matching: find.bySemanticsLabel(RegExp(r'Restam R\$ 540,10')),
+      ),
+      findsOneWidget,
+    );
+    // As categorias ficam recolhidas até a classificação ser aberta.
+    expect(
+      find.descendant(of: card, matching: find.text('Mercado')),
+      findsNothing,
+    );
+  });
+
+  testWidgets('sem metas nem gastos no mês, o resumo não aparece', (
+    tester,
+  ) async {
+    await pumpPage(tester, budgets: FakeBudgetRepository());
+
+    expect(find.textContaining('Resumo por classificação'), findsNothing);
   });
 }

@@ -9,6 +9,7 @@ import '../contas/contas_providers.dart';
 import 'lancamentos_controller.dart';
 import 'lancamentos_providers.dart';
 import 'widgets/expected_transactions_card.dart';
+import 'widgets/month_goal_summary_card.dart';
 import 'widgets/month_kpis.dart';
 import 'widgets/transaction_table_layout.dart';
 import 'widgets/transactions_card.dart';
@@ -63,6 +64,12 @@ class LancamentosPage extends ConsumerWidget {
                       layout: TransactionTableLayout.forWidth(contentWidth),
                     ),
                     const SliverToBoxAdapter(child: ExpectedTransactionsCard()),
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: 18),
+                        child: MonthGoalSummaryCard(month: month),
+                      ),
+                    ),
                   ],
                 ),
               ),

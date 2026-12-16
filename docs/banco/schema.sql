@@ -135,7 +135,10 @@ CREATE TABLE cards (
   archived_at        TEXT,
   created_at         TEXT NOT NULL,
   updated_at         TEXT NOT NULL,
-  deleted_at         TEXT
+  deleted_at         TEXT,
+  -- Versão 6 do esquema (CON-07). No fim da tabela, onde o ALTER TABLE da
+  -- migração a coloca, para o banco migrado ficar igual ao criado do zero.
+  variant            TEXT CHECK (variant IS NULL OR variant IN ('platinum', 'gold', 'branded', 'company'))
 ) STRICT;
 CREATE INDEX cards_household_idx ON cards (household_id);
 
@@ -300,6 +303,21 @@ CREATE TABLE subcategory_budget_entries (
 ) STRICT;
 CREATE UNIQUE INDEX subcategory_budget_entries_uq
   ON subcategory_budget_entries (household_id, subcategory_id, effective_month) WHERE deleted_at IS NULL;
+
+-- Versão 5 (INV-07): quanto da meta de investimento mensal (households.
+-- monthly_invest_goal_cents) vai para cada objetivo da carteira. Uma linha por
+-- objetivo; o app confere que a soma não passa da meta mensal ao gravar.
+CREATE TABLE monthly_goal_shares (
+  id           TEXT PRIMARY KEY,
+  household_id TEXT NOT NULL REFERENCES households(id),
+  goal         TEXT NOT NULL CHECK (goal IN ('reserva', 'curto', 'medio', 'longo', 'independencia')),
+  amount_cents INTEGER NOT NULL DEFAULT 0 CHECK (amount_cents >= 0),
+  created_at   TEXT NOT NULL,
+  updated_at   TEXT NOT NULL,
+  deleted_at   TEXT
+) STRICT;
+CREATE UNIQUE INDEX monthly_goal_shares_uq
+  ON monthly_goal_shares (household_id, goal) WHERE deleted_at IS NULL;
 
 -- ---------------------------------------------------------------------
 -- Futuro: projetos e aposentadoria

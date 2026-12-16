@@ -168,6 +168,46 @@ void main() {
       expect(coverage.coveredRatio, 1);
     });
 
+    test(
+      'a cobertura atual preenche educação, padrão de vida e sucessão, nessa ordem',
+      () {
+        final coverage = ProtectionCoverage.of(
+          needs: needs,
+          policies: policies,
+        );
+
+        final byBlock = coverage.coveredByBlock;
+
+        // R$ 280 mil de apólices: educação (100 mil) cheia, o resto no padrão
+        // de vida (600 mil), e nada sobra para a sucessão.
+        expect(byBlock.education, const Money.fromCents(10000000));
+        expect(byBlock.lifestyle, const Money.fromCents(18000000));
+        expect(byBlock.succession, Money.zero);
+      },
+    );
+
+    test(
+      'cobertura que passa da necessidade cobre os três blocos por inteiro',
+      () {
+        final coverage = ProtectionCoverage.of(
+          needs: needs,
+          policies: [
+            policy(
+              type: InsuranceType.life,
+              coverageCents: 90000000,
+              insuredPersonId: ana,
+            ),
+          ],
+        );
+
+        final byBlock = coverage.coveredByBlock;
+
+        expect(byBlock.education, coverage.education);
+        expect(byBlock.lifestyle, coverage.lifestyle);
+        expect(byBlock.succession, coverage.succession);
+      },
+    );
+
     test('sem necessidade configurada, não há percentual', () {
       final coverage = ProtectionCoverage.of(
         needs: const [],

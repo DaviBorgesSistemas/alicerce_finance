@@ -6,6 +6,7 @@ import '../plano/plan_summary.dart';
 import '../shared/money.dart';
 import 'health_message.dart';
 import 'health_zone.dart';
+import 'projects_versus_savings.dart';
 
 /// Os quatro pilares da nota de saúde financeira (SAU-03), na ordem da tela.
 enum HealthPillar {
@@ -91,6 +92,8 @@ final class FinancialHealth {
   /// nela contra a reserva ideal do plano) e pelos projetos de curto prazo
   /// ([shortTermProjects]: só ativos e não vencidos) e pela simulação da
   /// aposentadoria salva ([retirement]; `null` = sem data de nascimento).
+  /// [projectsVersusSavings] só acrescenta uma mensagem ao pilar Reservas e
+  /// objetivos (SAU-10), sem mudar a nota; `null` = sem a mensagem.
   factory FinancialHealth.assess({
     required PlanSummary plan,
     required int uncategorizedThisMonth,
@@ -98,11 +101,17 @@ final class FinancialHealth {
     required GoalProgress emergencyReserve,
     required ProjectHorizonSummary shortTermProjects,
     required RetirementProjection? retirement,
+    ProjectsVersusSavings? projectsVersusSavings,
   }) => FinancialHealth([
     _assessMonthControl(plan, uncategorizedThisMonth),
     _assessWealthSolidity(netWorth),
     _assessIndependence(retirement),
-    _assessReservesAndGoals(plan, emergencyReserve, shortTermProjects),
+    _assessReservesAndGoals(
+      plan,
+      emergencyReserve,
+      shortTermProjects,
+      projectsVersusSavings,
+    ),
   ]);
 
   /// Classificações padrão que são dívida (SAU-06).
@@ -261,6 +270,7 @@ final class FinancialHealth {
     PlanSummary plan,
     GoalProgress emergencyReserve,
     ProjectHorizonSummary shortTermProjects,
+    ProjectsVersusSavings? projectsVersusSavings,
   ) {
     final hasShortTermProjects = shortTermProjects.target.isPositive;
     final shortTermRatio = hasShortTermProjects
@@ -277,6 +287,7 @@ final class FinancialHealth {
     }
 
     final reserveRatio = emergencyReserve.ratio ?? 1.0;
+    final savingsMessage = _savingsMessageOf(projectsVersusSavings);
     final reserveScore = reserveRatio.clamp(0.0, 1.0);
     return ScoredPillar(
       HealthPillar.reservesAndGoals,
@@ -288,8 +299,23 @@ final class FinancialHealth {
       messages: [
         if (emergencyReserve.hasTarget) EmergencyReserveFunded(reserveRatio),
         ...shortTermMessages,
+        ?savingsMessage,
       ],
     );
+  }
+
+  /// SAU-10: só informa; a nota do pilar não muda.
+  static HealthMessage? _savingsMessageOf(ProjectsVersusSavings? check) {
+    if (check == null || !check.hasSomethingToCompare) return null;
+    return check.isCovered
+        ? SavingsCoverProjects(
+            projectedSavings: check.projectedSavings,
+            neededByProjects: check.neededByProjects,
+          )
+        : SavingsShortOfProjects(
+            projectedSavings: check.projectedSavings,
+            neededByProjects: check.neededByProjects,
+          );
   }
 
   static double _debtShareOf(PlanSummary plan) {

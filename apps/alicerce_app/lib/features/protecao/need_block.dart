@@ -36,4 +36,14 @@ enum NeedBlock {
     lifestyle => coverage.lifestyle,
     succession => coverage.succession,
   };
+
+  /// Quanto da cobertura atual cai neste bloco (PRO-06).
+  Money coveredIn(ProtectionCoverage coverage) {
+    final covered = coverage.coveredByBlock;
+    return switch (this) {
+      education => covered.education,
+      lifestyle => covered.lifestyle,
+      succession => covered.succession,
+    };
+  }
 }

@@ -147,3 +147,36 @@ final class ShortTermProjectsFunded extends HealthMessage {
   @override
   HealthMessageLevel get level => _fundedLevel(ratio);
 }
+
+/// A poupança do plano nos próximos 6 anos ([projectedSavings]) cobre o que
+/// os projetos do prazo ainda precisam ([neededByProjects]) (SAU-10).
+final class SavingsCoverProjects extends HealthMessage {
+  const SavingsCoverProjects({
+    required this.projectedSavings,
+    required this.neededByProjects,
+  });
+
+  final Money projectedSavings;
+  final Money neededByProjects;
+
+  @override
+  HealthMessageLevel get level => HealthMessageLevel.good;
+}
+
+/// A poupança do plano nos próximos 6 anos não cobre o que os projetos do
+/// prazo ainda precisam (SAU-10). Sem poupança nenhuma é ruim; com alguma,
+/// pede atenção.
+final class SavingsShortOfProjects extends HealthMessage {
+  const SavingsShortOfProjects({
+    required this.projectedSavings,
+    required this.neededByProjects,
+  });
+
+  final Money projectedSavings;
+  final Money neededByProjects;
+
+  @override
+  HealthMessageLevel get level => projectedSavings.isPositive
+      ? HealthMessageLevel.warning
+      : HealthMessageLevel.bad;
+}

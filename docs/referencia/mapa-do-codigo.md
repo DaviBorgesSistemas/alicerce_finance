@@ -142,7 +142,7 @@ Aqui ficam só os **contratos**; quem lê os arquivos está no `alicerce_data`.
 `app_database.g.dart` é código gerado pelo drift e não vai para o git (`dart run build_runner build`).
 
 ### `repositories/` · as implementações
-Um `Drift…Repository` para cada interface do core: lançamentos, contas, cartões, faturas, categorias (leitura e cadastro), regras de categorização, plano (`budget_entries` e `subcategory_budget_entries`), pessoas, família (`households`), backup e importação. Os arquivos de apoio:
+Um `Drift…Repository` para cada interface do core: lançamentos, contas, cartões, faturas, categorias (leitura e cadastro), regras de categorização, plano (`budget_entries` e `subcategory_budget_entries`), pessoas, família (`households`), divisão da meta de investimento mensal (`monthly_goal_shares`), backup e importação. Os arquivos de apoio:
 | Arquivo | O que é |
 |---|---|
 | `household_rows.dart` | O que todo repositório repete: filtrar por família e por não excluídos, excluir e desfazer |

@@ -54,6 +54,7 @@ class _CreditCardFormState extends ConsumerState<_CreditCardForm> {
   );
   late String? _ownerPersonId = _initial.ownerPersonId;
   late String? _paymentAccountId = _initial.paymentAccountId;
+  late CreditCardVariant? _variant = _initial.variant;
   late String _colorHex = _initial.colorHex;
   late Money? _limit = _initial.limit;
   Map<CreditCardField, String> _problems = const {};
@@ -95,6 +96,7 @@ class _CreditCardFormState extends ConsumerState<_CreditCardForm> {
     colorHex: _colorHex,
     ownerPersonId: _ownerPersonId,
     paymentAccountId: _paymentAccountId,
+    variant: _variant,
   );
 
   Future<void> _submit() async {
@@ -215,6 +217,11 @@ class _CreditCardFormState extends ConsumerState<_CreditCardForm> {
               ),
             ],
           ),
+          _VariantField(
+            variant: _variant,
+            enabled: !_isSaving,
+            onChanged: (variant) => setState(() => _variant = variant),
+          ),
           _PaymentAccountField(
             accounts: widget.accounts,
             paymentAccountId: _paymentAccountId,
@@ -308,6 +315,37 @@ class _PaymentAccountField extends StatelessWidget {
         for (final account in accounts)
           DropdownMenuItem(value: account.id, child: Text(account.displayName)),
         const DropdownMenuItem(child: Text('Escolher depois')),
+      ],
+      onChanged: enabled ? onChanged : null,
+    );
+  }
+}
+
+/// Platinum, Gold, Bandeirado, Company ou nenhuma (CON-07).
+class _VariantField extends StatelessWidget {
+  const _VariantField({
+    required this.variant,
+    required this.enabled,
+    required this.onChanged,
+  });
+
+  final CreditCardVariant? variant;
+  final bool enabled;
+  final ValueChanged<CreditCardVariant?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return DropdownButtonFormField<CreditCardVariant?>(
+      isExpanded: true,
+      initialValue: variant,
+      decoration: const InputDecoration(
+        labelText: 'Variante do cartão',
+        helperText: 'Aparece abaixo do nome do cartão.',
+      ),
+      items: [
+        const DropdownMenuItem(child: Text('Sem variante')),
+        for (final option in CreditCardVariant.values)
+          DropdownMenuItem(value: option, child: Text(option.label)),
       ],
       onChanged: enabled ? onChanged : null,
     );

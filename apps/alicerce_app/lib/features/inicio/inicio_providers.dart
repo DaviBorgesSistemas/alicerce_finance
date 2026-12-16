@@ -5,6 +5,7 @@ import '../../app/session/repositories.dart';
 import '../../app/state/when_all_loaded.dart';
 import '../categorias/categories_provider.dart';
 import '../contas/contas_providers.dart';
+import '../futuro/futuro_providers.dart';
 import '../futuro/retirement_providers.dart';
 import '../investimentos/investimentos_providers.dart';
 import '../lancamentos/lancamentos_providers.dart';
@@ -28,6 +29,8 @@ final financialHealthProvider = Provider<AsyncValue<FinancialHealth>>((ref) {
   final emergencyReserve = ref.watch(emergencyReserveProgressProvider);
   final shortTermProjects = ref.watch(shortTermProjectSummaryProvider);
   final retirement = ref.watch(savedRetirementProjectionProvider);
+  final projects = ref.watch(projectsProvider);
+  final today = ref.watch(clockProvider)();
   return whenAllLoaded(
     [
       plan,
@@ -36,6 +39,7 @@ final financialHealthProvider = Provider<AsyncValue<FinancialHealth>>((ref) {
       emergencyReserve,
       shortTermProjects,
       retirement,
+      if (!projects.hasError) projects,
     ],
     () {
       final uncategorized = transactions.requireValue.where(
@@ -48,6 +52,14 @@ final financialHealthProvider = Provider<AsyncValue<FinancialHealth>>((ref) {
         emergencyReserve: emergencyReserve.requireValue,
         shortTermProjects: shortTermProjects.requireValue,
         retirement: retirement.requireValue,
+        // Se os projetos não carregarem, a nota vale sem a mensagem SAU-10.
+        projectsVersusSavings: projects.value == null
+            ? null
+            : ProjectsVersusSavings.of(
+                projects: projects.requireValue,
+                today: today,
+                monthlySavings: plan.requireValue.summary.balance,
+              ),
       );
     },
   );

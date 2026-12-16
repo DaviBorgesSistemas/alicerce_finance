@@ -14,6 +14,7 @@ import '../../../ui/link_button.dart';
 import '../../../ui/money_text.dart';
 import '../../../ui/progress_bar.dart';
 import '../investimentos_providers.dart';
+import 'goal_split_form.dart';
 import 'monthly_goal_form.dart';
 
 /// O alto da tela: total investido, meta de investimento mensal e quanto
@@ -27,6 +28,7 @@ class InvestmentHeadline extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final total = ref.watch(portfolioProvider).value?.total;
     final goal = ref.watch(monthlyInvestmentGoalProvider).value;
+    final split = ref.watch(monthlyGoalSplitProvider).value;
     final tiles = [
       KpiTile(
         label: 'Investimentos totais',
@@ -41,12 +43,29 @@ class InvestmentHeadline extends ConsumerWidget {
             : MoneyText(goal, size: 25),
         caption: goal == null
             ? null
-            : Align(
-                alignment: Alignment.centerLeft,
-                child: LinkButton(
-                  label: goal.isZero ? 'Definir meta' : 'Alterar meta',
-                  onPressed: () => showMonthlyGoalForm(context, current: goal),
-                ),
+            : Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  LinkButton(
+                    label: goal.isZero ? 'Definir meta' : 'Alterar meta',
+                    onPressed: () =>
+                        showMonthlyGoalForm(context, current: goal),
+                  ),
+                  if (split != null && !goal.isZero)
+                    LinkButton(
+                      label: 'Distribuir meta',
+                      onPressed: () =>
+                          showGoalSplitForm(context, current: split),
+                    ),
+                  if (split != null && split.isOverAssigned)
+                    Text(
+                      'A divisão passa da meta em '
+                      '${Formatters.money(-split.unassigned)}.',
+                      style: AppTypography.small().copyWith(
+                        color: context.colors.negative,
+                      ),
+                    ),
+                ],
               ),
       ),
     ];

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/theme/app_sizes.dart';
 import 'plano_providers.dart';
 import 'widgets/emergency_reserve_callout.dart';
+import 'widgets/goal_table_card.dart';
 import 'widgets/goals_card.dart';
 import 'widgets/group_budgets_card.dart';
 import 'widgets/income_expense_card.dart';
@@ -63,6 +64,7 @@ class PlanoPage extends ConsumerWidget {
                               IncomeExpenseCard(),
                               EmergencyReserveCallout(),
                               GroupBudgetsCard(),
+                              GoalTableCard(),
                             ],
                           ),
                         ),
@@ -74,6 +76,7 @@ class PlanoPage extends ConsumerWidget {
                     EmergencyReserveCallout(),
                     GroupBudgetsCard(),
                     GoalsCard(),
+                    GoalTableCard(),
                   ],
                 ],
               ),

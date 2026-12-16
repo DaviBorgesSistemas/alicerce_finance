@@ -1,5 +1,6 @@
 import '../shared/money.dart';
 import 'credit_card_draft.dart';
+import 'credit_card_variant.dart';
 import 'statement_cycle.dart';
 
 /// Cartão de crédito. As compras entram na fatura pelo dia de fechamento
@@ -14,6 +15,7 @@ final class CreditCard {
     required this.colorHex,
     this.ownerPersonId,
     this.paymentAccountId,
+    this.variant,
   });
 
   final String id;
@@ -35,6 +37,9 @@ final class CreditCard {
   /// Conta que paga a fatura; `null` = ainda não definida.
   final String? paymentAccountId;
 
+  /// Platinum, Gold…; `null` = sem variante.
+  final CreditCardVariant? variant;
+
   /// Os dados editáveis, para abrir o formulário de edição.
   CreditCardDraft toDraft() => CreditCardDraft(
     name: name,
@@ -45,5 +50,6 @@ final class CreditCard {
     colorHex: colorHex,
     ownerPersonId: ownerPersonId,
     paymentAccountId: paymentAccountId,
+    variant: variant,
   );
 }

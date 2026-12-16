@@ -108,6 +108,51 @@ final categoryGoalsProvider = Provider<AsyncValue<List<CategoryGoal>>>((ref) {
   );
 });
 
+/// As metas do mês (ou ano) exibido na tela Plano, somadas por
+/// classificação (PLA-16).
+final goalGroupSummariesProvider = Provider<AsyncValue<List<GroupGoalSummary>>>(
+  (ref) {
+    final goals = ref.watch(categoryGoalsProvider);
+    final categories = ref.watch(categoriesProvider);
+    return whenAllLoaded(
+      [goals, categories],
+      () => summarizeGoalsByGroup(
+        goals.requireValue,
+        groupOrder: _groupsInOrderOfAppearance(categories.requireValue),
+      ),
+    );
+  },
+);
+
+/// As metas de [month] somadas por classificação, para a tela Lançamentos
+/// (LAN-22). Mês passado usa o plano que valia nele (ADR 0012).
+final monthGoalGroupSummariesProvider =
+    Provider.family<AsyncValue<List<GroupGoalSummary>>, Month>((ref, month) {
+      final history = ref.watch(budgetHistoryProvider);
+      final categories = ref.watch(categoriesProvider);
+      final spending = ref.watch(spendingProvider((from: month, to: month)));
+      return whenAllLoaded([history, categories, spending], () {
+        final goals = buildCategoryGoals(
+          categories: categories.requireValue,
+          history: history.requireValue,
+          spending: spending.requireValue,
+          month: month,
+          period: PlanPeriod.monthly,
+          sort: GoalSort.spent,
+        );
+        return summarizeGoalsByGroup(
+          goals,
+          groupOrder: _groupsInOrderOfAppearance(categories.requireValue),
+        );
+      });
+    });
+
+List<CategoryGroup> _groupsInOrderOfAppearance(List<Category> categories) => [
+  ...{
+    for (final category in categories) category.group.id: category.group,
+  }.values,
+];
+
 /// O plano de hoje com o que as telas precisam para editá-lo.
 final class CurrentPlan {
   const CurrentPlan({

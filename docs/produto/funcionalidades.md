@@ -56,7 +56,7 @@ Os IDs (`LAN-01`, `PLA-03`…) servem para citar o item no roadmap e nas tarefas
 | SAU-07 | Pilar Solidez patrimonial | 50% pela razão dívidas ÷ ativos (0 a 50%) e 50% pela fatia dos ativos que gera renda (investimentos ÷ ativos) | P, R | Feito na Fase 3: sem nenhum ativo cadastrado, o pilar fica sem nota e pede o cadastro |
 | SAU-08 | Pilar Rumo à independência | Patrimônio projetado na aposentadoria ÷ patrimônio necessário. Mostra o aporte mensal que falta | P, R | Feito na Fase 3: sem data de nascimento ou sem renda desejada, o pilar fica sem nota e pede o dado |
 | SAU-09 | Pilar Reservas e objetivos | 60% pela reserva de emergência alocada ÷ meta e 40% pelo valor alocado ÷ necessário dos projetos de curto prazo (até 24 meses) | P, R | Feito na Fase 3: sem meta de reserva ou sem projetos de curto prazo, a parte vale 100% |
-| SAU-10 | Mensagem de projetos × poupança | "Vocês pouparão mais do que os projetos consumirão nos próximos 6 anos" | R | Lacuna |
+| SAU-10 | Mensagem de projetos × poupança | "Vocês pouparão mais do que os projetos consumirão nos próximos 6 anos" | R | Feito na Fase 4: mensagem no pilar Reservas e objetivos, sem mudar a nota. Poupança = sobra mensal do plano de hoje (renda − gastos, pelas médias) × 72 meses, contra o que **ainda falta guardar** (necessário − alocado) nos projetos ativos que vencem em até 6 anos; sem projetos no prazo, a mensagem não aparece |
 | SAU-11 | Ação "Falar com planejador" | Botão nas mensagens de alerta para contatar um consultor | R | Não faremos (decidido em 16/12/2026: sem o perfil "Planejador" não há para quem encaminhar) |
 | SAU-12 | Cartões rápidos | Entradas e saídas do mês, saldo nas contas, total investido | P | Feito na Fase 2, menos o total investido (Fase 3) |
 
@@ -86,8 +86,8 @@ Os IDs (`LAN-01`, `PLA-03`…) servem para citar o item no roadmap e nas tarefas
 | LAN-27 | Regras de categorização | Tela (Categorias › Regras de categorização) para criar, editar e excluir regras "contém", "começa com" e "é igual a"; a importação as aplica, valendo a mais específica | Alicerce | Feito na Fase 4 |
 | LAN-19 | Engrenagem na barra de Lançamentos | Ícone de configurações ao lado de distribuição e filtro | R | Não faremos (decidido em 16/12/2026: nunca se soube o que a engrenagem faz no app de referência) |
 | LAN-20 | Subcategoria no lançamento | Cada lançamento tem classificação → categoria → subcategoria (listas encadeadas na planilha) | X | Pronto (Fase 4): campo opcional no formulário, só quando a categoria tem subcategorias |
-| LAN-21 | Forma de pagamento | A planilha registra a forma (ex.: "pix"), além da conta ou cartão | X | Lacuna |
-| LAN-22 | Resumo por classificação no mês | Soma das saídas por classificação e "seguindo metas" (meta − gasto) | X | Lacuna (parcialmente coberto pelo Plano) |
+| LAN-21 | Forma de pagamento | A planilha registra a forma (ex.: "pix"), além da conta ou cartão | X | Feito: campo opcional `payment_method` no lançamento, com lista fechada ([ADR 0010](../adr/0010-modelo-de-lancamentos.md)) |
+| LAN-22 | Resumo por classificação no mês | Soma das saídas por classificação e "seguindo metas" (meta − gasto) | X | Feito na Fase 4: cartão "Resumo por classificação" no fim de Lançamentos, com meta, gasto e quanto resta (meta − gasto) de cada classificação do mês; as categorias abrem ao clicar |
 
 ## 5. Categorias e classificações (CAT)
 
@@ -122,7 +122,7 @@ Os IDs (`LAN-01`, `PLA-03`…) servem para citar o item no roadmap e nas tarefas
 | PLA-13 | Adicionar meta | Escolhe uma categoria e informa média e meta | P, R | Protótipo |
 | PLA-14 | Metas no nível de subcategoria | Valor por subcategoria, somado na categoria e na classificação (ex.: Casa = água + energia + condomínio…) | X | Pronto (Fase 4, [ADR 0013](../adr/0013-categorias-editaveis-e-metas-por-subcategoria.md)): "Detalhar por subcategoria" no painel da meta; a categoria passa a valer a soma |
 | PLA-15 | Valor calculado na meta | Campo aceita conta, ex.: `20*21` (marmita × dias úteis), `270*4` (consulta × semanas) | X | Feito na Fase 2: grava só o resultado ([ADR 0012](../adr/0012-plano-versionado-e-metas.md)) |
-| PLA-16 | Análise meta × gasto × restante | Tabela por categoria do mês | X | Lacuna (o protótipo mostra o equivalente em barras) |
+| PLA-16 | Análise meta × gasto × restante | Tabela por categoria do mês | X | Feito na Fase 4: cartão "Meta × gasto × restante" na tela Plano, por classificação e categoria, do mês ou do ano que as metas mostram; passou da meta fica negativo, com ícone e texto |
 
 ## 7. Futuro: aposentadoria e projetos (FUT)
 
@@ -134,14 +134,14 @@ Os IDs (`LAN-01`, `PLA-03`…) servem para citar o item no roadmap e nas tarefas
 | FUT-04 | Intervalo do gráfico | 2 anos, 5 anos, 10 anos, Máximo | P, R | Feito na Fase 3 |
 | FUT-05 | Mensagem do simulador | "Vocês precisam investir R$ X/mês para chegar à aposentadoria ideal com R$ Y acumulados" | P, R | Feito na Fase 3 |
 | FUT-06 | Salvar / desfazer meta | Os ajustes ficam em rascunho até "Salvar meta" | P, R | Feito na Fase 3 |
-| FUT-07 | Mostrar negativos | Chave "Negativos" no gráfico, provavelmente para exibir o patrimônio abaixo de zero após o esgotamento | R | Lacuna |
+| FUT-07 | Mostrar negativos | Chave "Negativos" no gráfico, provavelmente para exibir o patrimônio abaixo de zero após o esgotamento | R | Feito na Fase 4: chave "Negativos" no gráfico; o eixo desce abaixo de zero e o resumo em texto diz em que idade o patrimônio acaba |
 | FUT-08 | Configurações do simulador | Engrenagem no gráfico, provavelmente idade atual, expectativa de vida e premissas | R | Feito na Fase 3: pessoa de referência, data de nascimento e expectativa de vida |
 | FUT-09 | Projetos: cadastro | Nome, tipo (categoria de Projetos), prioridade (essencial, desejo, sonho), data prevista, ativo, valor necessário, valor já alocado | P, R | Feito na Fase 3 |
 | FUT-10 | Projetos: visão Prioridade | Quadro com 3 colunas, total dos ativos e nº de ativos por coluna; cartão com data, "em N meses", barra alocado/meta | P, R | Feito na Fase 3 |
 | FUT-11 | Projetos: visão Tabela | Projeto, prioridade, data, meta, alocado, quanto falta por mês, ativo | P, R | Feito na Fase 3 |
 | FUT-12 | Projetos: visão Resumo | Curto (até 2 anos), médio (3–4) e longo prazo (5+): total, alocado, quanto guardar por mês | P, R | Feito na Fase 3 |
 | FUT-13 | Ativar / desativar projeto | Chave no cartão e na tabela. Projetos inativos não entram nos totais | P, R | Feito na Fase 3 |
-| FUT-14 | Ativar / desativar coluna inteira | Chave no topo de cada prioridade (Essencial, Desejo, Sonho) | R | Lacuna |
+| FUT-14 | Ativar / desativar coluna inteira | Chave no topo de cada prioridade (Essencial, Desejo, Sonho) | R | Feito na Fase 4: chave no alto de cada coluna da visão Prioridade; fica ligada enquanto algum projeto estiver ativo |
 
 ## 8. Patrimônio (PAT)
 
@@ -164,11 +164,11 @@ Os IDs (`LAN-01`, `PLA-03`…) servem para citar o item no roadmap e nas tarefas
 | INV-04 | Objetivo Reserva de emergência | Meta, valor alocado, barra vertical de liquidez diária | P, R | Protótipo |
 | INV-05 | Objetivo Projetos de vida | Barras de curto (1–2 anos), médio (3–4) e longo prazo (5+); nº de projetos ativos; valor alocado | P, R | Feito na Fase 3: a meta de cada prazo é a soma dos projetos ativos |
 | INV-06 | Objetivo Independência financeira | Capital necessário do simulador e % alocado | P, R | Protótipo |
-| INV-07 | Distribuir meta | Dividir a meta mensal de investimento entre os objetivos, com "meta mensal" em cada cartão | R | Lacuna |
+| INV-07 | Distribuir meta | Dividir a meta mensal de investimento entre os objetivos, com "meta mensal" em cada cartão | R | Feito na Fase 4: "Distribuir meta" ao lado da meta mensal; a soma por objetivo não pode passar da meta; cada cartão de objetivo mostra "Meta mensal" (esquema v5, tabela `monthly_goal_shares`) |
 | INV-08 | Carteira: tabela | Produto, classe, categoria, liquidez, instituição, saldo, % da carteira e objetivo (alterável na própria linha) | P, R | Protótipo |
 | INV-09 | Carteira: resumo | Roscas por categoria, por classe e por objetivo | P, R | Protótipo |
 | INV-10 | Cadastro de ativo | Produto; classe (CDB, LCI/LCA, título público, fundo, ações, FII, ETF, previdência, cripto, poupança, outro); categoria (renda fixa, variável, multimercado, internacional, previdência, outros); liquidez (diária, D+1, D+30, no vencimento); instituição; saldo; objetivo. Salvar atualiza a data da conta | P | Protótipo |
-| INV-11 | Carteira: seleção, filtro e ordenação | Caixas de seleção, filtro e ordenação por coluna | R | Lacuna |
+| INV-11 | Carteira: seleção, filtro e ordenação | Caixas de seleção, filtro e ordenação por coluna | R | Feito na Fase 4: busca por produto ou instituição, filtros por classe e objetivo, título de coluna que ordena e caixas de seleção com a soma do que foi marcado |
 | INV-12 | Vínculo com a instituição | Ícone de link na coluna Instituição | R | Não faremos (decidido em 16/12/2026: nunca se soube o que o vínculo faz no app de referência) |
 
 ## 10. Proteção (PRO)
@@ -180,7 +180,7 @@ Os IDs (`LAN-01`, `PLA-03`…) servem para citar o item no roadmap e nas tarefas
 | PRO-03 | Sugestão de sucessão | ~15% da parte do patrimônio de cada titular (ITCMD, inventário, honorários) | P | Feito na Fase 3: 15% do patrimônio (ativos) dividido entre os titulares, já preenchido no campo enquanto não há valor salvo |
 | PRO-04 | Cobertura atual e descoberto | Soma do capital das apólices de Vida, % coberto e valor descoberto | P, R | Feito na Fase 3: só apólices de vida contam; na aba do titular, as dele; na da família, todas |
 | PRO-05 | Apólices | Seguradora, tipo (vida, saúde, auto, residencial, viagem, outro), segurado, renovação, capital segurado, prêmio mensal, total de prêmios | P, R | Feito na Fase 3: tipo em lista fechada; o segurado é um titular ou "Toda a família"; a renovação aparece na Agenda |
-| PRO-06 | Cobertura atual por bloco | "Cobertura atual" em cada bloco (educação, padrão de vida, sucessão) | R | Lacuna |
+| PRO-06 | Cobertura atual por bloco | "Cobertura atual" em cada bloco (educação, padrão de vida, sucessão) | R | Feito na Fase 4: cada bloco mostra "Coberto R$ X (Y%)". As apólices não dizem a que bloco servem, então a cobertura atual preenche educação, padrão de vida e sucessão, nessa ordem |
 
 ## 11. Contas e cartões (CON)
 
@@ -192,7 +192,7 @@ Os IDs (`LAN-01`, `PLA-03`…) servem para citar o item no roadmap e nas tarefas
 | CON-04 | Resumo dos cartões | Total utilizado de limite total e limite disponível | P, R | Protótipo |
 | CON-05 | Cartão | Nome, final (4 dígitos), titular, limite, dia de fechamento, dia de vencimento, cor | P, R | Protótipo |
 | CON-06 | Uso do cartão | Lançamentos do mês atual no cartão; % do limite; barra verde, amarela (> 50%) ou vermelha (> 80%) | P, R | Protótipo; no Alicerce a regra usa o que falta pagar de todas as faturas (inclusive parcelas futuras) |
-| CON-07 | Variante do cartão | Platinum, Gold, Bandeirado, Company, exibida abaixo do cartão | R | Lacuna |
+| CON-07 | Variante do cartão | Platinum, Gold, Bandeirado, Company, exibida abaixo do cartão | R | Feito na Fase 4: campo opcional "Variante do cartão" e a linha "Cartão Gold" na lista (esquema v6, coluna `cards.variant`) |
 | CON-08 | Fatura do cartão | Lançamentos entre dois fechamentos e pagamento da fatura como neutra | Docs de arquitetura | Feito no Alicerce (Fase 1): painel da fatura por mês, situação e pagamento neutro |
 
 ## 12. Dados e backup (DAD)
@@ -228,25 +228,4 @@ Opcionais, para avaliar depois.
 
 ## Resumo das lacunas
 
-O que existe no app de referência ou na planilha e ainda não está no protótipo:
-
-| ID | Lacuna | Fonte |
-|---|---|---|
-| CAT-08, LAN-20, PLA-14 | **Subcategorias** como cadastro próprio, usadas em lançamentos e metas (decidido: opcional no lançamento, [ADR 0010](../adr/0010-modelo-de-lancamentos.md); metas e cadastro prontos na Fase 4, [ADR 0013](../adr/0013-categorias-editaveis-e-metas-por-subcategoria.md)) | X |
-| PLA-15 | Valor de meta calculado por fórmula (`20*21`) | X |
-| CAT-09, FAM-05 | Classificações personalizadas e renda separada por pessoa (titular no lançamento, [ADR 0010](../adr/0010-modelo-de-lancamentos.md); classificações próprias liberadas na Fase 4, [ADR 0013](../adr/0013-categorias-editaveis-e-metas-por-subcategoria.md)) | X |
-| LAN-21 | Forma de pagamento (pix, débito, boleto…) separada da conta (decidido: campo opcional, [ADR 0010](../adr/0010-modelo-de-lancamentos.md)) | X |
-| LAN-22, PLA-16 | Resumo meta × gasto × restante por classificação e por categoria | X |
-| INV-07 | Distribuir a meta mensal de investimento entre os objetivos | R |
-| INV-11 | Seleção, filtro e ordenação na carteira | R |
-| FUT-07 | Mostrar valores negativos no gráfico de aposentadoria | R |
-| FUT-14 | Ativar / desativar todos os projetos de uma prioridade | R |
-| PRO-06 | Cobertura atual por bloco de proteção | R |
-| PLA-11 | Média riscada ao lado da meta | R |
-| CON-07 | Variante do cartão | R |
-| SAU-10 | Mensagem de poupança × projetos em 6 anos | R |
-| SAU-11 | Contato com planejador | R |
-| GER-06 | Dicas de primeiro uso | R |
-| DAD-07 | Importar a planilha atual | X |
-
-Itens **A confirmar** (é preciso abrir o app de referência para ver o que fazem): GER-05, LAN-19, FUT-08, INV-12.
+Nenhuma lacuna em aberto: tudo o que existia no app de referência ou na planilha foi feito ou marcado como "Não faremos" nas tabelas acima. Os itens que estavam "A confirmar" (GER-05, LAN-19, INV-12) viraram "Não faremos" em 16/12/2026, e o FUT-08 foi feito na Fase 3.

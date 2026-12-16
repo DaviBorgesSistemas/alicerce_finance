@@ -49,6 +49,8 @@ export 'src/repositories/drift_insurance_policy_repository.dart'
 export 'src/repositories/drift_investment_repository.dart'
     show DriftInvestmentRepository;
 export 'src/repositories/drift_debt_repository.dart' show DriftDebtRepository;
+export 'src/repositories/drift_monthly_goal_split_repository.dart'
+    show DriftMonthlyGoalSplitRepository;
 export 'src/repositories/drift_net_worth_snapshot_repository.dart'
     show DriftNetWorthSnapshotRepository;
 export 'src/repositories/drift_possession_repository.dart'

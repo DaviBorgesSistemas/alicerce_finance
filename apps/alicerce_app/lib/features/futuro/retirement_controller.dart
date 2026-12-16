@@ -42,6 +42,21 @@ class RetirementChartRangeController extends Notifier<RetirementChartRange> {
   void show(RetirementChartRange range) => state = range;
 }
 
+final retirementShowNegativesProvider =
+    NotifierProvider<RetirementShowNegativesController, bool>(
+      RetirementShowNegativesController.new,
+    );
+
+/// A chave "Negativos" do gráfico (FUT-07): mostra o patrimônio abaixo de
+/// zero depois que os saques esgotam o que havia. Continua igual ao sair e
+/// voltar para a tela. Não grava nada.
+class RetirementShowNegativesController extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void show({required bool isShown}) => state = isShown;
+}
+
 final retirementDraftProvider =
     NotifierProvider<RetirementDraftController, RetirementPlan?>(
       RetirementDraftController.new,

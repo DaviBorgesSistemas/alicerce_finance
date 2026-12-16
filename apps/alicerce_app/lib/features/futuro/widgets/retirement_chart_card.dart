@@ -22,6 +22,7 @@ class RetirementChartCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.colors;
     final range = ref.watch(retirementChartRangeProvider);
+    final showNegatives = ref.watch(retirementShowNegativesProvider);
     final points = range.filter(projection.points, projection.currentAge);
     return AppCard(
       child: Column(
@@ -41,9 +42,10 @@ class RetirementChartCard extends ConsumerWidget {
                   style: AppTypography.cardTitle().copyWith(color: colors.ink),
                 ),
               ),
-              Row(
-                mainAxisSize: MainAxisSize.min,
+              Wrap(
                 spacing: 8,
+                runSpacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   SegmentedButton<RetirementChartRange>(
                     segments: [
@@ -55,6 +57,16 @@ class RetirementChartCard extends ConsumerWidget {
                     onSelectionChanged: (selection) => ref
                         .read(retirementChartRangeProvider.notifier)
                         .show(selection.single),
+                  ),
+                  FilterChip(
+                    label: const Text('Negativos'),
+                    tooltip:
+                        'Mostrar o patrimônio abaixo de zero depois de '
+                        'esgotar',
+                    selected: showNegatives,
+                    onSelected: (isSelected) => ref
+                        .read(retirementShowNegativesProvider.notifier)
+                        .show(isShown: isSelected),
                   ),
                   IconButton(
                     tooltip: 'Configurações do simulador',
@@ -69,6 +81,7 @@ class RetirementChartCard extends ConsumerWidget {
             RetirementChart(
               points: points,
               retireAge: projection.plan.retireAge,
+              showNegatives: showNegatives,
             ),
           const _Legend(),
           Text(
@@ -85,11 +98,14 @@ class RetirementChartCard extends ConsumerWidget {
   static String _summaryOf(RetirementProjection projection) {
     final age = projection.plan.retireAge;
     final projected = Formatters.money(projection.projectedAtRetirement);
-    if (!projection.hasGoal) {
-      return 'Aos $age anos, o patrimônio projetado é de $projected.';
-    }
-    return 'Aos $age anos, $projected de '
-        '${Formatters.money(projection.requiredCapital)} necessários.';
+    final atRetirement = projection.hasGoal
+        ? 'Aos $age anos, $projected de '
+              '${Formatters.money(projection.requiredCapital)} necessários.'
+        : 'Aos $age anos, o patrimônio projetado é de $projected.';
+    final depletionAge = projection.depletionAge;
+    if (depletionAge == null) return atRetirement;
+    return '$atRetirement Com os saques, o patrimônio acaba aos '
+        '$depletionAge anos.';
   }
 }
 

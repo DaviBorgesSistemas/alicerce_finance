@@ -80,6 +80,30 @@ final class DriftProjectRepository implements ProjectRepository {
   }
 
   @override
+  Future<void> setPriorityActive(
+    ProjectPriority priority, {
+    required bool isActive,
+  }) {
+    return _database.transaction(() async {
+      final rowsToChange =
+          await (_database.select(_database.projects)..where(
+                (project) =>
+                    _rows.isVisible() &
+                    project.priority.equals(priority.code) &
+                    project.active.equals(isActive ? 0 : 1),
+              ))
+              .get();
+      for (final row in rowsToChange) {
+        await _writer.update(
+          _database.projects,
+          row.id,
+          ProjectsCompanion(active: Value(isActive ? 1 : 0)),
+        );
+      }
+    });
+  }
+
+  @override
   Future<void> delete(String id) => _rows.softDelete(id);
 
   @override

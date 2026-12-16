@@ -176,6 +176,17 @@ final investmentRepositoryProvider = Provider<InvestmentRepository>((ref) {
   );
 });
 
+final monthlyGoalSplitRepositoryProvider = Provider<MonthlyGoalSplitRepository>(
+  (ref) {
+    final session = _unlockedSession(ref);
+    return DriftMonthlyGoalSplitRepository(
+      database: session.connection.database,
+      writer: session.connection.writer,
+      householdId: session.household.id,
+    );
+  },
+);
+
 final possessionRepositoryProvider = Provider<PossessionRepository>((ref) {
   final session = _unlockedSession(ref);
   return DriftPossessionRepository(

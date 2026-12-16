@@ -10,18 +10,28 @@ final class RetirementPoint {
     required this.projected,
     required this.principal,
     required this.ideal,
+    required this.projectedSigned,
+    required this.principalSigned,
+    required this.idealSigned,
   });
 
   final int age;
 
-  /// Patrimônio total com o investimento mensal que a família informou.
+  /// Patrimônio total com o investimento mensal que a família informou. Nunca
+  /// negativo: depois que os saques esgotam o patrimônio, vale zero.
   final Money projected;
 
-  /// Só o que foi investido, sem os juros.
+  /// Só o que foi investido, sem os juros. Nunca negativo.
   final Money principal;
 
-  /// Patrimônio de quem investisse o valor necessário por mês.
+  /// Patrimônio de quem investisse o valor necessário por mês. Nunca negativo.
   final Money ideal;
+
+  /// Os mesmos valores sem o piso de zero: quanto os saques passaram do que
+  /// havia (FUT-07, chave "Negativos" do gráfico).
+  final Money projectedSigned;
+  final Money principalSigned;
+  final Money idealSigned;
 }
 
 /// O resultado do simulador de independência financeira (FUT-02).
@@ -63,6 +73,17 @@ final class RetirementProjection {
       hasGoal ? projectedAtRetirement.cents / requiredCapital.cents : 0;
 
   bool get isFunded => hasGoal && projectedAtRetirement >= requiredCapital;
+
+  /// A primeira idade, depois da aposentadoria, em que o patrimônio projetado
+  /// acaba; `null` se ele dura até o fim do gráfico.
+  int? get depletionAge {
+    for (final point in points) {
+      if (point.age > plan.retireAge && point.projectedSigned.isNegative) {
+        return point.age;
+      }
+    }
+    return null;
+  }
 }
 
 /// Anos que o gráfico mostra depois do fim da expectativa de vida.
@@ -196,6 +217,9 @@ List<RetirementPoint> _yearlyPoints({
           projected: _toMoney(math.max(0, projected)),
           principal: _toMoney(math.max(0, principal)),
           ideal: _toMoney(math.max(0, ideal)),
+          projectedSigned: _toMoney(projected),
+          principalSigned: _toMoney(principal),
+          idealSigned: _toMoney(ideal),
         ),
       );
     }

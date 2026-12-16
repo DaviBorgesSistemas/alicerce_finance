@@ -198,6 +198,7 @@ final class FakeCreditCardRepository implements CreditCardRepository {
         colorHex: draft.colorHex,
         ownerPersonId: draft.ownerPersonId,
         paymentAccountId: draft.paymentAccountId,
+        variant: draft.variant,
       ),
     );
     _changes.add(cards);

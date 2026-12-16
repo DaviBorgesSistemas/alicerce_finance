@@ -25,10 +25,30 @@ final portfolioProvider = Provider<AsyncValue<InvestmentPortfolio>>(
   (ref) => ref.watch(investmentsProvider).whenData(InvestmentPortfolio.new),
 );
 
+/// O que cada objetivo recebe da meta mensal (INV-07), atualizado a cada
+/// gravação.
+final monthlyGoalSharesProvider = StreamProvider<Map<InvestmentGoal, Money>>(
+  (ref) => ref.watch(monthlyGoalSplitRepositoryProvider).watchShares(),
+);
+
 /// Quanto a família quer investir por mês (zero = sem meta).
 final monthlyInvestmentGoalProvider = StreamProvider<Money>(
   (ref) => ref.watch(householdRepositoryProvider).watchMonthlyInvestmentGoal(),
 );
+
+/// A meta mensal dividida entre os objetivos (INV-07). Se a divisão não
+/// carregar, a tela segue sem ela: a meta mensal e a carteira continuam.
+final monthlyGoalSplitProvider = Provider<AsyncValue<MonthlyGoalSplit>>((ref) {
+  final goal = ref.watch(monthlyInvestmentGoalProvider);
+  final shares = ref.watch(monthlyGoalSharesProvider);
+  return whenAllLoaded(
+    [goal, if (!shares.hasError) shares],
+    () => MonthlyGoalSplit(
+      total: goal.requireValue,
+      shares: shares.value ?? const {},
+    ),
+  );
+});
 
 /// Quanto foi investido no mês de hoje: os lançamentos das categorias da
 /// classificação Investimentos (INV-02).

@@ -1,10 +1,13 @@
+import 'package:alicerce_core/alicerce_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../ui/app_card.dart';
+import '../../../ui/format/formatters.dart';
 import '../../../ui/money_text.dart';
+import '../../../ui/progress_bar.dart';
 import '../need_block.dart';
 import '../protecao_providers.dart';
 import 'need_form.dart';
@@ -70,6 +73,8 @@ class _BlockTile extends StatelessWidget {
           style: AppTypography.small().copyWith(color: colors.muted),
         ),
         MoneyText(block.amountIn(view.coverage), size: 18),
+        if (block.amountIn(view.coverage).isPositive)
+          _BlockCover(block: block, coverage: view.coverage),
         if (holder != null && need != null)
           TextButton.icon(
             onPressed: () => showNeedForm(
@@ -83,6 +88,42 @@ class _BlockTile extends StatelessWidget {
             label: const Text('Configurar cobertura'),
           ),
       ],
+    );
+  }
+}
+
+/// "Coberto R$ X (Y%)" e a barra do bloco (PRO-06).
+class _BlockCover extends StatelessWidget {
+  const _BlockCover({required this.block, required this.coverage});
+
+  final NeedBlock block;
+  final ProtectionCoverage coverage;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final needed = block.amountIn(coverage);
+    final covered = block.coveredIn(coverage);
+    final ratio = covered.cents / needed.cents;
+    final summary =
+        'Coberto ${Formatters.money(covered)} (${Formatters.percent(ratio)})';
+    return Semantics(
+      container: true,
+      label: summary,
+      child: ExcludeSemantics(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 6,
+          children: [
+            const SizedBox(height: 4),
+            Text(
+              summary,
+              style: AppTypography.small().copyWith(color: colors.muted),
+            ),
+            ProgressBar(ratio: ratio, color: colors.forest3),
+          ],
+        ),
+      ),
     );
   }
 }

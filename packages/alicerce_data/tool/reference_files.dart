@@ -60,6 +60,7 @@ const _rowClassNames = {
   'budget_entries': 'BudgetEntryRow',
   'subcategory_budget_entries': 'SubcategoryBudgetEntryRow',
   'subcategories': 'SubcategoryRow',
+  'monthly_goal_shares': 'MonthlyGoalShareRow',
   'investments': 'InvestmentRow',
   'investment_balances': 'InvestmentBalanceRow',
   'assets': 'PossessionRow',

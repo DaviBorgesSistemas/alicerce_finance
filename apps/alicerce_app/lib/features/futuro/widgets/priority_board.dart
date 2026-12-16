@@ -6,6 +6,7 @@ import '../../../app/theme/app_sizes.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../ui/format/formatters.dart';
 import '../../../ui/money_text.dart';
+import 'priority_active_switch.dart';
 import 'project_card.dart';
 
 /// A visão Prioridade (FUT-10): três colunas, Essencial, Desejo e Sonho, no
@@ -136,36 +137,50 @@ class _ColumnHead extends StatelessWidget {
               child: const SizedBox(height: _accentHeight),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 4,
+              padding: const EdgeInsets.fromLTRB(16, 10, 8, 14),
+              child: Row(
                 children: [
-                  Text(
-                    column.priority.label.toUpperCase(),
-                    style: AppTypography.overline().copyWith(
-                      color: colors.muted,
-                    ),
-                  ),
-                  Wrap(
-                    spacing: 8,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      MoneyText(column.activeTarget, size: 21),
-                      Text(
-                        '· ${Formatters.count(column.activeCount, 'ativo', 'ativos')}',
-                        style: AppTypography.small().copyWith(
-                          color: colors.muted,
-                        ),
-                      ),
-                    ],
-                  ),
+                  Expanded(child: _ColumnTitle(column: column)),
+                  if (column.projects.isNotEmpty)
+                    PriorityActiveSwitch(column: column),
                 ],
               ),
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _ColumnTitle extends StatelessWidget {
+  const _ColumnTitle({required this.column});
+
+  final ProjectPriorityColumn column;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 4,
+      children: [
+        Text(
+          column.priority.label.toUpperCase(),
+          style: AppTypography.overline().copyWith(color: colors.muted),
+        ),
+        Wrap(
+          spacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            MoneyText(column.activeTarget, size: 21),
+            Text(
+              '· ${Formatters.count(column.activeCount, 'ativo', 'ativos')}',
+              style: AppTypography.small().copyWith(color: colors.muted),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

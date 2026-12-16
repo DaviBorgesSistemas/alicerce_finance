@@ -133,6 +133,28 @@ final class HealthMessageText {
       after: ' alocado para os projetos de curto prazo (até 2 anos).',
       action: ratio < 1 ? HealthAction.viewProjects : null,
     ),
+    SavingsCoverProjects(:final projectedSavings, :final neededByProjects) =>
+      HealthMessageText(
+        before:
+            'Vocês pouparão mais do que os projetos consumirão nos '
+            'próximos ${ProjectsVersusSavings.windowYears} anos: ',
+        highlight: Formatters.money(projectedSavings),
+        after:
+            ' de poupança para ${Formatters.money(neededByProjects)} '
+            'que ainda faltam guardar.',
+      ),
+    SavingsShortOfProjects(:final projectedSavings, :final neededByProjects) =>
+      HealthMessageText(
+        before:
+            'Nos próximos ${ProjectsVersusSavings.windowYears} anos, os '
+            'projetos ainda precisam de ',
+        highlight: Formatters.money(neededByProjects),
+        after: projectedSavings.isPositive
+            ? ' e o plano poupa ${Formatters.money(projectedSavings)} nesse '
+                  'período.'
+            : ' e o plano de hoje não sobra nada para poupar.',
+        action: HealthAction.viewProjects,
+      ),
     IncomeGeneratingAssets(:final share) => HealthMessageText(
       before: '',
       highlight: Formatters.percent(share),

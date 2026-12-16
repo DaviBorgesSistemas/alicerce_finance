@@ -277,6 +277,47 @@ void main() {
       expect(ageTooltips(), findsNWidgets(allAges));
     });
 
+    testWidgets('o resumo em texto diz em que idade o patrimônio acaba', (
+      tester,
+    ) async {
+      await pumpPage(tester, person: ana);
+
+      expect(
+        find.textContaining('Com os saques, o patrimônio acaba aos'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets(
+      'a chave "Negativos" mostra o patrimônio abaixo de zero na dica',
+      (tester) async {
+        await pumpPage(tester, person: ana);
+        String? lastAgeTooltip() {
+          final messages = [
+            for (final tooltip in tester.widgetList<Tooltip>(
+              find.byType(Tooltip),
+            ))
+              if (tooltip.message?.startsWith('Aos ') ?? false)
+                tooltip.message!,
+          ];
+          return messages.lastOrNull;
+        }
+
+        // Sem a chave, o patrimônio para em zero depois de esgotar.
+        expect(lastAgeTooltip(), contains('Patrimônio projetado: R\$ 0,00'));
+
+        await tester.tap(find.text('Negativos'));
+        await tester.pumpAndSettle();
+
+        expect(lastAgeTooltip(), contains('Patrimônio projetado: -R\$'));
+
+        await tester.tap(find.text('Negativos'));
+        await tester.pumpAndSettle();
+
+        expect(lastAgeTooltip(), contains('Patrimônio projetado: R\$ 0,00'));
+      },
+    );
+
     testWidgets('patrimônio que já basta diz isso, sem pedir aporte', (
       tester,
     ) async {

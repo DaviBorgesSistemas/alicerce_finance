@@ -157,6 +157,43 @@ void main() {
     });
 
     test(
+      'sem o piso de zero, os saques além do patrimônio aparecem negativos',
+      () {
+        final projection = simulate(prototypePlan);
+
+        expect(projection.points.last.projectedSigned.isNegative, isTrue);
+        expect(projection.points.last.projected, Money.zero);
+        // Enquanto há patrimônio, o valor com e sem piso é o mesmo.
+        final atRetirement = projection.points.firstWhere((p) => p.age == 65);
+        expect(atRetirement.projectedSigned, atRetirement.projected);
+      },
+    );
+
+    test('diz em que idade o patrimônio projetado acaba', () {
+      final projection = simulate(prototypePlan);
+
+      final depletionAge = projection.depletionAge;
+      expect(depletionAge, isNotNull);
+      expect(depletionAge, greaterThan(65));
+      final before = projection.points.firstWhere(
+        (point) => point.age == depletionAge! - 1,
+      );
+      expect(before.projectedSigned.isNegative, isFalse);
+    });
+
+    test(
+      'patrimônio que dura até o fim do gráfico não tem idade de esgotamento',
+      () {
+        final plan = prototypePlan.copyWith(
+          desiredIncome: const Money.fromCents(100000),
+          monthlyContribution: const Money.fromCents(500000),
+        );
+
+        expect(simulate(plan).depletionAge, isNull);
+      },
+    );
+
+    test(
       'quem passou da última idade do gráfico ainda tem o ponto de hoje',
       () {
         final projection = simulate(prototypePlan, currentAge: 110);

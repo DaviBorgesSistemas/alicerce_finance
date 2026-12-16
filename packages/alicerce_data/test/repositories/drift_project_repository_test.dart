@@ -85,6 +85,33 @@ void main() {
     expect(await database.select(database.syncOutbox).get(), hasLength(1));
   });
 
+  test('desligar uma prioridade desliga só os projetos dela', () async {
+    await projects.create(carChange());
+    await projects.create(carChange());
+    final dreamId = await projects.create(
+      ProjectDraft(
+        name: 'Viagem',
+        targetDate: DateTime(2028, 1, 1),
+        priority: ProjectPriority.dream,
+        target: const Money.fromCents(2000000),
+      ),
+    );
+    await database.delete(database.syncOutbox).go();
+
+    await projects.setPriorityActive(ProjectPriority.wish, isActive: false);
+
+    final all = await projects.watchAll().first;
+    expect(
+      all.where((project) => project.priority == ProjectPriority.wish),
+      everyElement(predicate<Project>((project) => !project.isActive)),
+    );
+    expect(
+      all.singleWhere((project) => project.id == dreamId).isActive,
+      isTrue,
+    );
+    expect(await database.select(database.syncOutbox).get(), hasLength(2));
+  });
+
   test('recusa projeto sem nome', () {
     final draft = ProjectDraft(name: '', targetDate: DateTime(2027, 1, 1));
 

@@ -91,4 +91,43 @@ void main() {
 
     await expectLater(cards.create(draft), throwsArgumentError);
   });
+
+  test('grava a variante do cartão e permite tirá-la depois', () async {
+    final id = await cards.create(
+      CreditCardDraft(
+        name: 'Nubank',
+        lastFourDigits: '4321',
+        closingDay: 5,
+        dueDay: 15,
+        colorHex: '#3a3a3a',
+        variant: CreditCardVariant.gold,
+      ),
+    );
+    expect((await listed()).single.variant, CreditCardVariant.gold);
+
+    await cards.update(
+      id,
+      CreditCardDraft(
+        name: 'Nubank',
+        lastFourDigits: '4321',
+        closingDay: 5,
+        dueDay: 15,
+        colorHex: '#3a3a3a',
+      ),
+    );
+
+    expect((await listed()).single.variant, isNull);
+  });
+
+  test('o banco recusa variante desconhecida', () async {
+    final id = await cards.create(platinum());
+
+    await expectLater(
+      database.customStatement(
+        "UPDATE cards SET variant = 'diamante' WHERE id = ?",
+        [id],
+      ),
+      throwsA(anything),
+    );
+  });
 }

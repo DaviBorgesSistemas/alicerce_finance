@@ -484,6 +484,56 @@ void main() {
       expect(find.text('Tela Futuro'), findsOneWidget);
     });
 
+    testWidgets('poupança de 6 anos maior que os projetos: mensagem boa', (
+      tester,
+    ) async {
+      await pumpPage(
+        tester,
+        budgets: healthyPlan,
+        investments: [reserveInvestment(2100000)],
+        projects: [
+          shortTermProject(targetCents: 2000000, allocatedCents: 500000),
+        ],
+      );
+
+      await tester.tap(find.text('Reservas e objetivos').first);
+      await tester.pumpAndSettle();
+
+      // Sobra de R$ 3.000,00 por mês × 72 meses; faltam R$ 15.000,00.
+      expect(
+        find.text(
+          'Vocês pouparão mais do que os projetos consumirão nos próximos 6 '
+          'anos: R\$ 216.000,00 de poupança para R\$ 15.000,00 que ainda '
+          'faltam guardar.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('projetos que a poupança de 6 anos não cobre: aviso com ação', (
+      tester,
+    ) async {
+      await pumpPage(
+        tester,
+        budgets: healthyPlan,
+        investments: [reserveInvestment(2100000)],
+        projects: [shortTermProject(targetCents: 30000000)],
+      );
+
+      await tester.tap(find.text('Reservas e objetivos').first);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+          'Nos próximos 6 anos, os projetos ainda precisam de R\$ 300.000,00 '
+          'e o plano poupa R\$ 216.000,00 nesse período.',
+        ),
+        findsOneWidget,
+      );
+      // Uma ação na mensagem dos projetos de curto prazo e outra nesta.
+      expect(find.text('Ver projetos'), findsNWidgets(2));
+    });
+
     testWidgets('reserva abaixo da meta leva aos Investimentos', (
       tester,
     ) async {

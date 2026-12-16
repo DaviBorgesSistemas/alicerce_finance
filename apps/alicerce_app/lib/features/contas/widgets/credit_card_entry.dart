@@ -76,6 +76,8 @@ class CreditCardEntry extends StatelessWidget {
           ),
       ],
       children: [
+        if (card.variant != null)
+          EntryMeta(start: 'Cartão ${card.variant!.label}'),
         EntryLine(label: 'Limite', value: MoneyText(card.limit, size: 15)),
         LimitMeter(usage: usage),
         EntryLine(

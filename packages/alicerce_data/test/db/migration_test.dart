@@ -14,6 +14,8 @@ void main() {
   const v1Snapshot = 'test/db/schema_snapshots/schema_v1.sql';
   const v2Snapshot = 'test/db/schema_snapshots/schema_v2.sql';
   const v3Snapshot = 'test/db/schema_snapshots/schema_v3.sql';
+  const v4Snapshot = 'test/db/schema_snapshots/schema_v4.sql';
+  const v5Snapshot = 'test/db/schema_snapshots/schema_v5.sql';
 
   Database createVersion1Database() {
     final database = sqlite3.openInMemory()
@@ -124,7 +126,7 @@ void main() {
         ..execute(File('../../docs/banco/schema.sql').readAsStringSync());
       addTearDown(fromSchemaSql.close);
       expect(describeStructure(migrated), describeStructure(fromSchemaSql));
-      expect(migrated.userVersion, 4);
+      expect(migrated.userVersion, currentSchemaVersion);
     });
 
     test('nasce a tabela de metas por subcategoria, vazia', () async {
@@ -241,6 +243,93 @@ void main() {
       expect(tempDir.listSync().map((entry) => entry.uri.pathSegments.last), [
         'alicerce.db',
       ]);
+    });
+  });
+
+  group('da versão 4 para a 5', () {
+    Database createVersion4Database() {
+      final database = sqlite3.openInMemory()
+        ..execute(File(v4Snapshot).readAsStringSync())
+        ..execute(
+          "INSERT INTO households (id, name, monthly_invest_goal_cents, created_at, updated_at) "
+          "VALUES ('h1', 'Ana e Davi', 150000, '2026-12-01T00:00:00.000Z', '2026-12-01T00:00:00.000Z');",
+        );
+      database.userVersion = 4;
+      return database;
+    }
+
+    test('o banco fica igual ao criado do zero', () async {
+      final migrated = createVersion4Database();
+      final database = AppDatabase(NativeDatabase.opened(migrated));
+      addTearDown(database.close);
+
+      await database.customSelect('SELECT 1').get(); // dispara a migração
+
+      final fromSchemaSql = sqlite3.openInMemory()
+        ..execute(File('../../docs/banco/schema.sql').readAsStringSync());
+      addTearDown(fromSchemaSql.close);
+      expect(describeStructure(migrated), describeStructure(fromSchemaSql));
+      expect(migrated.userVersion, currentSchemaVersion);
+    });
+
+    test(
+      'nasce a tabela da divisão da meta, vazia, e a meta continua',
+      () async {
+        final database = AppDatabase(
+          NativeDatabase.opened(createVersion4Database()),
+        );
+        addTearDown(database.close);
+
+        expect(
+          await database.select(database.monthlyGoalShares).get(),
+          isEmpty,
+        );
+        final household = await database
+            .select(database.households)
+            .getSingle();
+        expect(household.monthlyInvestGoalCents, 150000);
+      },
+    );
+  });
+
+  group('da versão 5 para a 6', () {
+    Database createVersion5Database() {
+      final database = sqlite3.openInMemory()
+        ..execute(File(v5Snapshot).readAsStringSync())
+        ..execute(
+          "INSERT INTO households (id, name, created_at, updated_at) "
+          "VALUES ('h1', 'Ana e Davi', '2026-12-01T00:00:00.000Z', '2026-12-01T00:00:00.000Z');"
+          "INSERT INTO cards (id, household_id, name, last4, closing_day, due_day, created_at, updated_at) "
+          "VALUES ('c1', 'h1', 'Nubank Platinum', '7772', 5, 12, '2026-12-01T00:00:00.000Z', '2026-12-01T00:00:00.000Z');",
+        );
+      database.userVersion = 5;
+      return database;
+    }
+
+    test('o banco fica igual ao criado do zero', () async {
+      final migrated = createVersion5Database();
+      final database = AppDatabase(NativeDatabase.opened(migrated));
+      addTearDown(database.close);
+
+      await database.customSelect('SELECT 1').get(); // dispara a migração
+
+      final fromSchemaSql = sqlite3.openInMemory()
+        ..execute(File('../../docs/banco/schema.sql').readAsStringSync());
+      addTearDown(fromSchemaSql.close);
+      expect(describeStructure(migrated), describeStructure(fromSchemaSql));
+      expect(migrated.userVersion, currentSchemaVersion);
+    });
+
+    test('os cartões continuam lá, sem variante', () async {
+      final database = AppDatabase(
+        NativeDatabase.opened(createVersion5Database()),
+      );
+      addTearDown(database.close);
+
+      final card = await database.select(database.cards).getSingle();
+
+      expect(card.name, 'Nubank Platinum');
+      expect(card.variant, isNull);
     });
   });
 }

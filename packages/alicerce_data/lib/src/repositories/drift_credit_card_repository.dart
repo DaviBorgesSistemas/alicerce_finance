@@ -82,6 +82,7 @@ final class DriftCreditCardRepository implements CreditCardRepository {
       color: Value(draft.colorHex),
       ownerPersonId: Value(draft.ownerPersonId),
       paymentAccountId: Value(draft.paymentAccountId),
+      variant: Value(draft.variant?.code),
     );
   }
 
@@ -99,5 +100,6 @@ final class DriftCreditCardRepository implements CreditCardRepository {
     colorHex: row.color,
     ownerPersonId: row.ownerPersonId,
     paymentAccountId: row.paymentAccountId,
+    variant: CreditCardVariant.fromCode(row.variant),
   );
 }
