@@ -18,6 +18,7 @@ class SwatchPicker extends StatelessWidget {
     required this.selectedHex,
     required this.onSelected,
     this.enabled = true,
+    this.swatches = SwatchPalette.swatches,
   });
 
   final String label;
@@ -25,15 +26,16 @@ class SwatchPicker extends StatelessWidget {
   final ValueChanged<String> onSelected;
   final bool enabled;
 
+  /// As cores oferecidas; por padrão, as de contas e cartões.
+  final List<Swatch> swatches;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final isInPalette = SwatchPalette.swatches.any(
-      (swatch) => swatch.hex == selectedHex,
-    );
+    final isInPalette = swatches.any((swatch) => swatch.hex == selectedHex);
     final options = [
       if (!isInPalette) (hex: selectedHex, name: 'Cor atual'),
-      ...SwatchPalette.swatches,
+      ...swatches,
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

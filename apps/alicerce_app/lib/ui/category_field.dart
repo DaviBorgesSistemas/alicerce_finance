@@ -1,13 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../../app/theme/app_colors.dart';
-import '../../../app/theme/app_typography.dart';
-import '../../../ui/category_bubble.dart';
-import '../../../ui/category_picker.dart';
+import '../app/theme/app_colors.dart';
+import '../app/theme/app_typography.dart';
+import 'category_bubble.dart';
+import 'category_picker.dart';
 
-/// Campo de categoria do formulário: mostra a escolhida (ou "Sem
-/// categoria") e abre o seletor ao clicar.
+/// Campo de categoria do formulário: mostra a escolhida (ou o
+/// [emptyLabel]) e abre o seletor ao clicar.
 class CategoryField extends StatelessWidget {
   const CategoryField({
     super.key,
@@ -15,12 +15,20 @@ class CategoryField extends StatelessWidget {
     required this.selected,
     required this.onChanged,
     this.enabled = true,
+    this.emptyLabel = 'Sem categoria · escolher',
+    this.errorText,
   });
 
   final List<CategoryOption> options;
   final CategoryOption? selected;
   final ValueChanged<CategoryOption> onChanged;
   final bool enabled;
+
+  /// O que o campo diz enquanto nada foi escolhido.
+  final String emptyLabel;
+
+  /// Problema a mostrar embaixo do campo (ex.: "Escolha a categoria.").
+  final String? errorText;
 
   Future<void> _pick(BuildContext context) async {
     final picked = await showCategoryPicker(
@@ -39,7 +47,10 @@ class CategoryField extends StatelessWidget {
       onTap: enabled ? () => _pick(context) : null,
       borderRadius: BorderRadius.circular(12),
       child: InputDecorator(
-        decoration: const InputDecoration(labelText: 'Categoria'),
+        decoration: InputDecoration(
+          labelText: 'Categoria',
+          errorText: errorText,
+        ),
         child: Row(
           spacing: 10,
           children: [
@@ -47,7 +58,7 @@ class CategoryField extends StatelessWidget {
             Expanded(
               child: selected == null
                   ? Text(
-                      'Sem categoria · escolher',
+                      emptyLabel,
                       style: AppTypography.body().copyWith(color: colors.muted),
                     )
                   : Text.rich(

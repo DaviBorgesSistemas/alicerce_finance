@@ -4,12 +4,13 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/agenda/agenda_page.dart';
 import '../../features/contas/contas_page.dart';
+import '../../features/categorias/categorias_page.dart';
 import '../../features/futuro/futuro_page.dart';
 import '../../features/patrimonio/patrimonio_page.dart';
 import '../../features/plano/plano_page.dart';
 import '../../features/protecao/protecao_page.dart';
+import '../../features/regras/regras_page.dart';
 import '../../features/relatorios/relatorios_page.dart';
-import '../../features/em_breve/coming_soon_page.dart';
 import '../../features/familia/family_setup_page.dart';
 import '../../features/inicio/inicio_page.dart';
 import '../../features/investimentos/investimentos_page.dart';
@@ -59,14 +60,18 @@ final routerProvider = Provider<GoRouter>((ref) {
               pageBuilder: (_, _) =>
                   NoTransitionPage(child: _pageFor(destination)),
             ),
+          // Subtela de Categorias: o menu continua marcando Categorias.
+          GoRoute(
+            path: RegrasPage.path,
+            pageBuilder: (_, _) => const NoTransitionPage(child: RegrasPage()),
+          ),
         ],
       ),
     ],
   );
 });
 
-/// A tela de cada item do menu; as que ainda não existem dizem em que fase
-/// do roadmap chegam.
+/// A tela de cada item do menu.
 Widget _pageFor(Destination destination) => switch (destination) {
   Destination.inicio => const InicioPage(),
   Destination.lancamentos => const LancamentosPage(),
@@ -78,7 +83,7 @@ Widget _pageFor(Destination destination) => switch (destination) {
   Destination.protecao => const ProtecaoPage(),
   Destination.agenda => const AgendaPage(),
   Destination.relatorios => const RelatoriosPage(),
-  _ => ComingSoonPage(destination: destination),
+  Destination.categorias => const CategoriasPage(),
 };
 
 /// Para onde ir, dado o estado da sessão; `null` = fica onde está.

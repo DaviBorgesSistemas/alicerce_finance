@@ -82,8 +82,9 @@ Os IDs (`LAN-01`, `PLA-03`…) servem para citar o item no roadmap e nas tarefas
 | LAN-16 | Distribuição das saídas | Rosca por categoria ou por classificação, com valor e %. Ignora entradas e neutras. Categorias da mesma classificação variam o tom da cor | P, R | Protótipo |
 | LAN-17 | Importar extrato CSV | Detecta o separador (`,` ou `;`), datas `dd/mm/aaaa` ou `aaaa-mm-dd` e valor; pede a conta ou o cartão; mostra uma prévia (quantidade e período) | P | Protótipo |
 | LAN-18 | Categorização automática na importação | Usa a categoria de um lançamento anterior com a mesma descrição | P | Protótipo |
+| LAN-27 | Regras de categorização | Tela (Categorias › Regras de categorização) para criar, editar e excluir regras "contém", "começa com" e "é igual a"; a importação as aplica, valendo a mais específica | Alicerce | Feito na Fase 4 |
 | LAN-19 | Engrenagem na barra de Lançamentos | Ícone de configurações ao lado de distribuição e filtro | R | A confirmar |
-| LAN-20 | Subcategoria no lançamento | Cada lançamento tem classificação → categoria → subcategoria (listas encadeadas na planilha) | X | Lacuna (no protótipo a subcategoria é só texto descritivo da categoria) |
+| LAN-20 | Subcategoria no lançamento | Cada lançamento tem classificação → categoria → subcategoria (listas encadeadas na planilha) | X | Pronto (Fase 4): campo opcional no formulário, só quando a categoria tem subcategorias |
 | LAN-21 | Forma de pagamento | A planilha registra a forma (ex.: "pix"), além da conta ou cartão | X | Lacuna |
 | LAN-22 | Resumo por classificação no mês | Soma das saídas por classificação e "seguindo metas" (meta − gasto) | X | Lacuna (parcialmente coberto pelo Plano) |
 
@@ -94,12 +95,12 @@ Os IDs (`LAN-01`, `PLA-03`…) servem para citar o item no roadmap e nas tarefas
 | CAT-01 | Classificações padrão | Renda · Despesas obrigatórias · Despesas não obrigatórias · Dízimo e ofertas · Empresa e autônomo · Financiamentos · Dívidas · Projetos · Investimentos · Classificação neutra. Cada uma tem cor e tipo (entrada, saída, investimento ou neutra) | P, R, X | Protótipo |
 | CAT-02 | Categorias padrão | ~60 categorias com ícone e descrição, iguais às do app de referência (lista em [`banco/categorias-padrao.json`](../banco/categorias-padrao.json)) | P, R, X | Protótipo |
 | CAT-03 | Regra da neutra | Fatura de cartão, transferência entre contas da família, resgate, reembolso e despesa reembolsável não contam como entrada nem saída | P, R, X | Protótipo |
-| CAT-04 | Tela Categorias | Cartão por classificação, categorias com ícone, descrição e nº de lançamentos | P | Protótipo |
-| CAT-05 | Criar / editar categoria | Nome, classificação, descrição/subcategorias, ícone (44 opções) | P | Protótipo |
-| CAT-06 | Excluir categoria | Os lançamentos ficam sem categoria e a meta do plano é removida | P | Protótipo |
+| CAT-04 | Tela Categorias | Cartão por classificação, categorias com ícone, descrição e nº de lançamentos | P | Pronto (Fase 4) |
+| CAT-05 | Criar / editar categoria | Nome, classificação, descrição, ícone (40 opções) e subcategorias; reordenar com Subir e Descer | P | Pronto (Fase 4) |
+| CAT-06 | Excluir categoria | No protótipo, os lançamentos ficam sem categoria e a meta do plano é removida; no Alicerce a categoria **se arquiva** (some do seletor, histórico intacto) e não se exclui ([ADR 0013](../adr/0013-categorias-editaveis-e-metas-por-subcategoria.md)) | P | Pronto (Fase 4), arquivando |
 | CAT-07 | Seletor de categoria | Busca por nome ou descrição, chips por classificação, lista com ícone e descrição, opção "Sem classificação" | P, R | Protótipo |
-| CAT-08 | Subcategorias como cadastro | Lista própria de subcategorias por categoria (ex.: Casa → Água, Energia, Gás, Internet, TV, Telefone Ana, Telefone Davi, Condomínio, Utensílios) | X | Lacuna |
-| CAT-09 | Criar / editar classificações | A planilha permite classificações próprias, como "Renda 1" e "Renda 2" | X | Lacuna (o protótipo só edita categorias) |
+| CAT-08 | Subcategorias como cadastro | Lista própria de subcategorias por categoria (ex.: Casa → Água, Energia, Gás, Internet, TV, Telefone Ana, Telefone Davi, Condomínio, Utensílios) | X | Pronto (Fase 4) |
+| CAT-09 | Criar / editar classificações | A planilha permite classificações próprias, como "Renda 1" e "Renda 2". Nome, cor e tipo (saída, entrada ou investimento; o tipo não muda depois); as padrão se renomeiam e mudam de cor | X | Pronto (Fase 4, [ADR 0013](../adr/0013-categorias-editaveis-e-metas-por-subcategoria.md), proposto) |
 
 ## 6. Plano de gastos (PLA)
 
@@ -118,7 +119,7 @@ Os IDs (`LAN-01`, `PLA-03`…) servem para citar o item no roadmap e nas tarefas
 | PLA-11 | Média riscada | Média exibida riscada ao lado da barra, para comparar com a meta | R | Feito na Fase 2: riscada quando a meta é menor ([ADR 0012](../adr/0012-plano-versionado-e-metas.md)) |
 | PLA-12 | Ordenação das metas | Alterna entre maior média, maior meta, maior gasto e nome | P, R | Protótipo |
 | PLA-13 | Adicionar meta | Escolhe uma categoria e informa média e meta | P, R | Protótipo |
-| PLA-14 | Metas no nível de subcategoria | Valor por subcategoria, somado na categoria e na classificação (ex.: Casa = água + energia + condomínio…) | X | Lacuna (decidido: Fase 4, com a tela Categorias, [ADR 0012](../adr/0012-plano-versionado-e-metas.md)) |
+| PLA-14 | Metas no nível de subcategoria | Valor por subcategoria, somado na categoria e na classificação (ex.: Casa = água + energia + condomínio…) | X | Pronto (Fase 4, [ADR 0013](../adr/0013-categorias-editaveis-e-metas-por-subcategoria.md)): "Detalhar por subcategoria" no painel da meta; a categoria passa a valer a soma |
 | PLA-15 | Valor calculado na meta | Campo aceita conta, ex.: `20*21` (marmita × dias úteis), `270*4` (consulta × semanas) | X | Feito na Fase 2: grava só o resultado ([ADR 0012](../adr/0012-plano-versionado-e-metas.md)) |
 | PLA-16 | Análise meta × gasto × restante | Tabela por categoria do mês | X | Lacuna (o protótipo mostra o equivalente em barras) |
 
@@ -228,9 +229,9 @@ O que existe no app de referência ou na planilha e ainda não está no protóti
 
 | ID | Lacuna | Fonte |
 |---|---|---|
-| CAT-08, LAN-20, PLA-14 | **Subcategorias** como cadastro próprio, usadas em lançamentos e metas (decidido: opcional no lançamento; metas na Fase 2, [ADR 0010](../adr/0010-modelo-de-lancamentos.md)) | X |
+| CAT-08, LAN-20, PLA-14 | **Subcategorias** como cadastro próprio, usadas em lançamentos e metas (decidido: opcional no lançamento, [ADR 0010](../adr/0010-modelo-de-lancamentos.md); metas e cadastro prontos na Fase 4, [ADR 0013](../adr/0013-categorias-editaveis-e-metas-por-subcategoria.md)) | X |
 | PLA-15 | Valor de meta calculado por fórmula (`20*21`) | X |
-| CAT-09, FAM-05 | Classificações personalizadas e renda separada por pessoa (decidido: titular no lançamento, sem classificações próprias, [ADR 0010](../adr/0010-modelo-de-lancamentos.md)) | X |
+| CAT-09, FAM-05 | Classificações personalizadas e renda separada por pessoa (titular no lançamento, [ADR 0010](../adr/0010-modelo-de-lancamentos.md); classificações próprias liberadas na Fase 4, [ADR 0013](../adr/0013-categorias-editaveis-e-metas-por-subcategoria.md)) | X |
 | LAN-21 | Forma de pagamento (pix, débito, boleto…) separada da conta (decidido: campo opcional, [ADR 0010](../adr/0010-modelo-de-lancamentos.md)) | X |
 | LAN-22, PLA-16 | Resumo meta × gasto × restante por classificação e por categoria | X |
 | INV-07 | Distribuir a meta mensal de investimento entre os objetivos | R |

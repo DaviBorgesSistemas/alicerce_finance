@@ -91,4 +91,145 @@ void main() {
     await expectLater(rules.remember(padaria, 'nao-existe'), throwsStateError);
     expect(await storedRules(), isEmpty);
   });
+
+  CategorizationRuleDraft draft(
+    String text, {
+    MatchType matchType = MatchType.contains,
+    String? categoryId,
+  }) => CategorizationRuleDraft(
+    text: text,
+    matchType: matchType,
+    categoryId: categoryId ?? categoryIds.first,
+  );
+
+  group('regras escritas pela família', () {
+    test(
+      'criar guarda o tipo e o texto normalizado, e a lista as mostra',
+      () async {
+        await rules.create(
+          draft('  iFood  Pedido ', matchType: MatchType.startsWith),
+        );
+
+        final [rule] = await rules.watchAll().first;
+        expect(rule.matchType, MatchType.startsWith);
+        expect(rule.pattern, 'ifood pedido');
+        expect(rule.categoryId, categoryIds.first);
+      },
+    );
+
+    test('criar entra na fila de sincronização', () async {
+      await rules.create(draft('ifood'));
+
+      final queued = await database
+          .customSelect(
+            'SELECT COUNT(*) AS total FROM sync_outbox WHERE entity = ?1',
+            variables: [Variable('categorization_rules')],
+          )
+          .getSingle();
+      expect(queued.read<int>('total'), 1);
+    });
+
+    test(
+      'a mesma regra duas vezes é recusada, mas o tipo diferente passa',
+      () async {
+        await rules.create(draft('ifood'));
+
+        await expectLater(
+          rules.create(draft('IFOOD')),
+          throwsA(isA<RuleAlreadyExists>()),
+        );
+        await rules.create(draft('ifood', matchType: MatchType.exact));
+        expect(await rules.watchAll().first, hasLength(2));
+      },
+    );
+
+    test(
+      'uma regra lembrada pelo "Aplicar aos semelhantes" também conta como repetida',
+      () async {
+        await rules.remember(padaria, categoryIds.first);
+
+        await expectLater(
+          rules.create(draft('padaria pao quente', matchType: MatchType.exact)),
+          throwsA(isA<RuleAlreadyExists>()),
+        );
+      },
+    );
+
+    test('editar troca texto, tipo e categoria', () async {
+      await rules.create(draft('ifood'));
+      final [created] = await rules.watchAll().first;
+
+      await rules.update(
+        created.id,
+        draft('uber', matchType: MatchType.exact, categoryId: categoryIds[1]),
+      );
+
+      final [edited] = await rules.watchAll().first;
+      expect(edited.id, created.id);
+      expect(edited.matchType, MatchType.exact);
+      expect(edited.pattern, 'uber');
+      expect(edited.categoryId, categoryIds[1]);
+    });
+
+    test('editar sem mudar o texto não conta como repetida', () async {
+      await rules.create(draft('ifood'));
+      final [created] = await rules.watchAll().first;
+
+      await rules.update(
+        created.id,
+        draft('ifood', categoryId: categoryIds[1]),
+      );
+
+      final [edited] = await rules.watchAll().first;
+      expect(edited.categoryId, categoryIds[1]);
+    });
+
+    test('editar para o texto de outra regra é recusado', () async {
+      await rules.create(draft('ifood'));
+      await rules.create(draft('uber'));
+      final uber = (await rules.watchAll().first).firstWhere(
+        (rule) => rule.pattern == 'uber',
+      );
+
+      await expectLater(
+        rules.update(uber.id, draft('ifood')),
+        throwsA(isA<RuleAlreadyExists>()),
+      );
+    });
+
+    test('rascunho inválido e categoria inexistente são recusados', () async {
+      await expectLater(rules.create(draft('ab')), throwsArgumentError);
+      await expectLater(
+        rules.create(draft('ifood', categoryId: 'nao-existe')),
+        throwsStateError,
+      );
+      expect(await rules.watchAll().first, isEmpty);
+    });
+
+    test('excluir tira da lista e desfazer traz de volta', () async {
+      await rules.create(draft('ifood'));
+      final [created] = await rules.watchAll().first;
+
+      await rules.delete(created.id);
+      expect(await rules.watchAll().first, isEmpty);
+
+      await rules.restore(created.id);
+      expect(await rules.watchAll().first, hasLength(1));
+    });
+
+    test(
+      'desfazer a exclusão é recusado se já existe outra regra igual',
+      () async {
+        await rules.create(draft('ifood'));
+        final [created] = await rules.watchAll().first;
+        await rules.delete(created.id);
+        await rules.create(draft('ifood'));
+
+        await expectLater(
+          rules.restore(created.id),
+          throwsA(isA<RuleAlreadyExists>()),
+        );
+      },
+    );
+  });
 }

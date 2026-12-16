@@ -26,3 +26,29 @@ List<CategoryOption> selectableCategoryOptions(List<Category> categories) => [
   for (final category in categories)
     if (!category.isArchived) categoryOptionOf(category),
 ];
+
+/// Classificações da família, vazias inclusive, na ordem do cadastro.
+final categoryGroupsProvider = StreamProvider<List<CategoryGroup>>(
+  (ref) => ref.watch(categoryCatalogRepositoryProvider).watchGroups(),
+);
+
+/// Subcategorias da família (inclusive as arquivadas).
+final subcategoriesProvider = StreamProvider<List<Subcategory>>(
+  (ref) => ref.watch(categoryCatalogRepositoryProvider).watchSubcategories(),
+);
+
+/// Quantos lançamentos usam cada categoria e subcategoria.
+final categoryUsageProvider = StreamProvider<CategoryUsage>(
+  (ref) => ref.watch(categoryCatalogRepositoryProvider).watchUsage(),
+);
+
+/// As subcategorias que podem ser escolhidas num lançamento: as da
+/// categoria, sem as arquivadas.
+List<Subcategory> selectableSubcategoriesOf(
+  List<Subcategory> subcategories,
+  String? categoryId,
+) => [
+  for (final subcategory in subcategories)
+    if (subcategory.categoryId == categoryId && !subcategory.isArchived)
+      subcategory,
+];

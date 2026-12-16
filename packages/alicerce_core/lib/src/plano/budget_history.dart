@@ -1,6 +1,7 @@
 import '../shared/month.dart';
 import 'budget_entry.dart';
 import 'budget_values.dart';
+import 'subcategory_budget.dart';
 
 /// Todas as versões do plano da família, para saber a média e a meta de
 /// cada categoria em qualquer mês (ADR 0012).
@@ -15,6 +16,19 @@ import 'budget_values.dart';
 final class BudgetHistory {
   BudgetHistory(Iterable<BudgetEntry> entries)
     : _versionsByCategory = _groupNewestFirst(entries);
+
+  /// As versões das subcategorias: o id da subcategoria faz o papel do id da
+  /// categoria em [valuesIn], [allValuesIn] e [sumOver].
+  factory BudgetHistory.ofSubcategories(
+    Iterable<SubcategoryBudgetEntry> entries,
+  ) => BudgetHistory([
+    for (final entry in entries)
+      BudgetEntry(
+        categoryId: entry.subcategoryId,
+        effectiveMonth: entry.effectiveMonth,
+        values: entry.values,
+      ),
+  ]);
 
   static final empty = BudgetHistory(const []);
 

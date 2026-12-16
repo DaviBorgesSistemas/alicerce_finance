@@ -19,6 +19,13 @@ final class CategoryGroup {
 
   /// Cor da classificação, `#rrggbb`.
   final String colorHex;
+
+  /// Vem com o Alicerce (tem [code]); as da família não têm.
+  bool get isDefault => code != null;
+
+  /// Só a classificação neutra é reservada ao app: transferências, faturas e
+  /// resgates não se misturam com categorias da família.
+  bool get acceptsFamilyCategories => kind != CategoryGroupKind.neutral;
 }
 
 /// Diz como os lançamentos da classificação contam nos totais.
@@ -63,6 +70,10 @@ final class Category {
   final bool isArchived;
 
   bool get isNeutral => group.kind == CategoryGroupKind.neutral;
+
+  /// O app depende desta categoria (transferência, pagamento de fatura,
+  /// aplicação e resgate): ela não muda de classificação nem é arquivada.
+  bool get isManagedByApp => DefaultCategoryCodes.managedByApp.contains(code);
 }
 
 /// Códigos das categorias padrão usadas pelas regras do app
@@ -80,4 +91,12 @@ abstract final class DefaultCategoryCodes {
 
   /// "Resgate de investimentos", da classificação neutra.
   static const investmentWithdrawal = 'resgate';
+
+  /// As que o app usa sozinho e que a família não pode tirar do lugar.
+  static const managedByApp = {
+    transfer,
+    statementPayment,
+    investmentContribution,
+    investmentWithdrawal,
+  };
 }

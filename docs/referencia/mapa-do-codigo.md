@@ -1,6 +1,6 @@
 # Mapa do código · o que foi feito e o que é cada coisa
 
-Guia para quem abre o projeto depois de um tempo e quer saber **onde está cada coisa e por quê**. Ele descreve o estado do código em 14/12/2026 (Fases 0 e 1 e o primeiro item da Fase 2 do [roadmap](../arquitetura/07-roadmap.md)). Para decisões e motivos, veja os [ADRs](../README.md#registros-de-decisão-adrs); para o esquema do banco, o [banco de dados](../arquitetura/04-banco-de-dados.md).
+Guia para quem abre o projeto depois de um tempo e quer saber **onde está cada coisa e por quê**. Ele foi escrito em 14/12/2026 (Fases 0 e 1 e o primeiro item da Fase 2 do [roadmap](../arquitetura/07-roadmap.md)). Para decisões e motivos, veja os [ADRs](../README.md#registros-de-decisão-adrs); para o esquema do banco, o [banco de dados](../arquitetura/04-banco-de-dados.md).
 
 ## 1. A ideia em um parágrafo
 O Alicerce é um app Flutter para Windows que guarda as finanças da família num **arquivo SQLite criptografado** no próprio computador (`%APPDATA%\Alicerce\alicerce.db`), aberto com uma senha. Não há servidor nem internet. O código se divide em **três pacotes**, e cada um só conhece o de baixo:
@@ -70,9 +70,15 @@ Proibido aqui: Flutter, drift e `dart:io`.
 ### `categorias/` e `categorizacao/`
 | Arquivo | O que é |
 |---|---|
-| `category.dart`, `category_repository.dart` | Categorias e suas classificações (essencial, estilo de vida etc.) |
+| `category.dart`, `category_repository.dart` | Categorias e suas classificações (essencial, estilo de vida etc.); `Category.isManagedByApp` marca as quatro que o app usa sozinho (transferência, fatura, aplicação, resgate) |
+| `subcategory.dart` | Subcategoria de uma categoria (opcional no lançamento) |
+| `category_group_draft.dart`, `category_draft.dart`, `subcategory_draft.dart` | O que a tela Categorias preenche, com `problems()` em português |
+| `category_catalog_repository.dart`, `category_catalog_failure.dart`, `category_usage.dart` | Cadastro (criar, editar, arquivar, reordenar), as falhas da regra (nome repetido, categoria do app…) e a contagem de lançamentos de cada categoria |
 | `similarity_key.dart` | Chave que diz quando dois lançamentos são "parecidos" (mesmo estabelecimento ou descrição, exceto PIX) |
-| `categorization_rule_repository.dart` | Regras gravadas por "Aplicar aos semelhantes"; a importação as usa |
+| `categorization_rule_repository.dart`, `categorization_rule.dart` | Regras de categorização: as que a família escreve na tela de regras e as gravadas por "Aplicar aos semelhantes" (sempre "é igual a") |
+| `match_type.dart` | `MatchType`: "é igual a", "começa com" e "contém" (a ordem é a precedência) |
+| `categorization_rule_set.dart` | `CategorizationRuleSet`: acha a categoria de um lançamento do extrato; vale a regra mais específica |
+| `categorization_rule_draft.dart`, `categorization_rule_failure.dart` | O que a tela de regras preenche, com `problems()` em português, e a falha "regra repetida" |
 
 ### `plano/` · médias, metas e gasto por categoria
 | Arquivo | O que é |
@@ -86,6 +92,8 @@ Proibido aqui: Flutter, drift e `dart:io`.
 | `emergency_reserve.dart` | `EmergencyReserve`: reserva ideal = meses × custo essencial (médias de obrigatórias, financiamentos, dívidas e dízimo) e o limite de 1 a 36 meses (PLA-05) |
 | `average_recalculation.dart` | `AverageRecalculation`: médias novas pelo gasto dos 3 meses fechados, sem mexer nas metas (PLA-03) |
 | `amount_expression.dart` | Calcula a conta digitada (`20*21`) em centavos |
+| `subcategory_budget.dart`, `subcategory_budget_repository.dart` | Média e meta por subcategoria (PLA-14); gravar mantém a categoria igual à soma ([ADR 0013](../adr/0013-categorias-editaveis-e-metas-por-subcategoria.md)) |
+| `categories_budgeted_by_subcategory.dart` | Quais categorias valem a soma das subcategorias no mês (ficam só para leitura na edição em lote e fora do recálculo) |
 | `budget_repository.dart` | Interface: versões, gasto por categoria (somado no banco) e gravação |
 
 ### `importacao/` · interfaces e regras de leitura de extratos
@@ -125,14 +133,14 @@ Aqui ficam só os **contratos**; quem lê os arquivos está no `alicerce_data`.
 | Arquivo | O que é |
 |---|---|
 | `schema.drift` | Tabelas, **gerado** a partir de `docs/banco/schema.sql` (`tool/reference_files.dart`). Não edite à mão |
-| `app_database.dart` | `AppDatabase` (drift) e as **migrações**. Esquema na versão **2** (forma de pagamento e titular nos lançamentos) |
+| `app_database.dart` | `AppDatabase` (drift) e as **migrações**. Esquema na versão **4** (v2: forma de pagamento e titular nos lançamentos; v3: patrimônio; v4: metas por subcategoria e cores das classificações) |
 | `encrypted_database.dart` | Abre o SQLite com **SQLCipher** e senha; senha errada vira uma falha nomeada |
 | `database_location.dart` | Onde fica o arquivo: `%APPDATA%\Alicerce\alicerce.db`, nunca na pasta de instalação |
 
 `app_database.g.dart` é código gerado pelo drift e não vai para o git (`dart run build_runner build`).
 
 ### `repositories/` · as implementações
-Um `Drift…Repository` para cada interface do core: lançamentos, contas, cartões, faturas, categorias, regras de categorização, plano (`budget_entries`), pessoas, família (`households`), backup e importação. Os arquivos de apoio:
+Um `Drift…Repository` para cada interface do core: lançamentos, contas, cartões, faturas, categorias (leitura e cadastro), regras de categorização, plano (`budget_entries` e `subcategory_budget_entries`), pessoas, família (`households`), backup e importação. Os arquivos de apoio:
 | Arquivo | O que é |
 |---|---|
 | `household_rows.dart` | O que todo repositório repete: filtrar por família e por não excluídos, excluir e desfazer |
@@ -197,7 +205,8 @@ lib/
 | `plano/` | **Plano**: KPIs, médias por classificação (edição em lote, mensal ou anual), metas do mês ou do ano, recalcular médias pelos últimos 3 meses, gráfico renda × gastos, economia ao cumprir as metas e reserva de emergência ideal | pronta |
 | `backup/` | Menu da família: exportar e importar backup, exportar CSV, importar do protótipo | pronta |
 | `busca/` | Busca global (Ctrl+K), atalhos e ajuda de atalhos | pronta |
-| `categorias/` | Só o provedor de categorias (a tela de gestão é da Fase 4) | parcial |
+| `categorias/` | **Categorias**: cartão por classificação, painéis de classificação e categoria (com ícone e subcategorias), ordem, arquivar | pronta |
+| `regras/` | **Regras de categorização** (`/categorias/regras`, subtela de Categorias): lista com filtro, painel de regra, excluir com "Desfazer" | pronta |
 | `inicio/` | **Início**: nota de saúde financeira com os pilares e alertas, cartões do mês, últimos lançamentos, metas do mês (e o lugar dos vencimentos, que vêm com a Agenda) | pronta |
 | `em_breve/` | A página "Futuro chega na Fase 3" das telas que ainda não existem | provisória |
 
@@ -212,7 +221,7 @@ lib/
 | Futuro, Patrimônio, Investimentos, Proteção | Provisórias | 3 |
 | **Contas e cartões** | **Pronta** | 1 |
 | Agenda, Relatórios | Provisórias | 2 |
-| Categorias | Provisória (só o seletor existe) | 4 |
+| **Categorias** | **Pronta** (cadastro completo, subcategorias e metas por subcategoria no Plano) | 4 |
 
 ## 7. Como o código é testado
 Cerca de 500 casos em 64 arquivos:

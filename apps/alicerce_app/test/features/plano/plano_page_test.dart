@@ -9,7 +9,9 @@ import 'package:intl/date_symbol_data_local.dart';
 
 import '../lancamentos/fake_lancamentos_repositories.dart';
 import 'fake_budget_repository.dart';
+import '../categorias/fake_category_catalog.dart';
 import 'fake_household_repository.dart';
+import 'fake_subcategory_budget_repository.dart';
 import '../investimentos/fake_investment_repository.dart';
 
 void main() {
@@ -68,6 +70,8 @@ void main() {
     WidgetTester tester, {
     required FakeBudgetRepository budgets,
     FakeHouseholdRepository? household,
+    List<Subcategory> subcategories = const [],
+    FakeSubcategoryBudgetRepository? subcategoryBudgets,
   }) async {
     tester.view.physicalSize = const Size(1440, 1000);
     tester.view.devicePixelRatio = 1;
@@ -85,6 +89,16 @@ void main() {
           ),
           categoryRepositoryProvider.overrideWithValue(
             FakeCategoryRepository([salario, mercado, casa, fatura]),
+          ),
+          categoryCatalogRepositoryProvider.overrideWithValue(
+            FakeCategoryCatalog(
+              groups: const [],
+              categories: const [],
+              subcategories: subcategories,
+            ),
+          ),
+          subcategoryBudgetRepositoryProvider.overrideWithValue(
+            subcategoryBudgets ?? FakeSubcategoryBudgetRepository(),
           ),
           clockProvider.overrideWithValue(() => DateTime(2026, 12, 14)),
         ],

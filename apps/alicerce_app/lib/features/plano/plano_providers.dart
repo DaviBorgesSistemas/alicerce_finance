@@ -12,6 +12,15 @@ final budgetHistoryProvider = StreamProvider<BudgetHistory>(
       ref.watch(budgetRepositoryProvider).watchEntries().map(BudgetHistory.new),
 );
 
+/// Todas as versões do plano por subcategoria (PLA-14, ADR 0013), pelo id
+/// da subcategoria.
+final subcategoryBudgetHistoryProvider = StreamProvider<BudgetHistory>(
+  (ref) => ref
+      .watch(subcategoryBudgetRepositoryProvider)
+      .watchEntries()
+      .map(BudgetHistory.ofSubcategories),
+);
+
 /// De que mês a que mês somar os gastos.
 typedef SpendingPeriod = ({Month from, Month to});
 
@@ -23,6 +32,14 @@ final spendingProvider =
           .watchSpending(from: period.from, to: period.to),
     );
 
+/// Saído por subcategoria num período, atualizado a cada gravação.
+final subcategorySpendingProvider =
+    StreamProvider.family<Map<String, Money>, SpendingPeriod>(
+      (ref, period) => ref
+          .watch(subcategoryBudgetRepositoryProvider)
+          .watchSpending(from: period.from, to: period.to),
+    );
+
 /// O plano que vale hoje: KPIs e médias por classificação. É o que se edita
 /// (ADR 0012).
 final currentPlanProvider = Provider<AsyncValue<CurrentPlan>>((ref) {
@@ -31,14 +48,24 @@ final currentPlanProvider = Provider<AsyncValue<CurrentPlan>>((ref) {
   );
   final history = ref.watch(budgetHistoryProvider);
   final categories = ref.watch(categoriesProvider);
-  return whenAllLoaded([history, categories], () {
-    final values = history.requireValue.allValuesIn(currentMonth);
-    return CurrentPlan(
-      categories: categories.requireValue,
-      valuesByCategoryId: values,
-      summary: PlanSummary.of(categories.requireValue, values),
-    );
-  });
+  final subcategories = ref.watch(subcategoriesProvider);
+  final subcategoryHistory = ref.watch(subcategoryBudgetHistoryProvider);
+  return whenAllLoaded(
+    [history, categories, subcategories, subcategoryHistory],
+    () {
+      final values = history.requireValue.allValuesIn(currentMonth);
+      return CurrentPlan(
+        categories: categories.requireValue,
+        valuesByCategoryId: values,
+        summary: PlanSummary.of(categories.requireValue, values),
+        categoryIdsBudgetedBySubcategory: categoryIdsBudgetedBySubcategory(
+          subcategories: subcategories.requireValue,
+          subcategoryHistory: subcategoryHistory.requireValue,
+          month: currentMonth,
+        ),
+      );
+    },
+  );
 });
 
 /// Quantos meses de custos essenciais a reserva deve cobrir.
@@ -87,11 +114,19 @@ final class CurrentPlan {
     required this.categories,
     required this.valuesByCategoryId,
     required this.summary,
+    this.categoryIdsBudgetedBySubcategory = const {},
   });
 
   final List<Category> categories;
   final Map<String, BudgetValues> valuesByCategoryId;
   final PlanSummary summary;
+
+  /// Categorias cuja média e meta são a soma das subcategorias (PLA-14):
+  /// só se mudam pelas subcategorias.
+  final Set<String> categoryIdsBudgetedBySubcategory;
+
+  bool isBudgetedBySubcategory(String categoryId) =>
+      categoryIdsBudgetedBySubcategory.contains(categoryId);
 
   BudgetValues valuesOf(String categoryId) =>
       valuesByCategoryId[categoryId] ?? BudgetValues.zero;

@@ -28,6 +28,8 @@ export 'src/repositories/drift_card_statement_repository.dart'
     show DriftCardStatementRepository;
 export 'src/repositories/drift_categorization_rule_repository.dart'
     show DriftCategorizationRuleRepository;
+export 'src/repositories/drift_category_catalog_repository.dart'
+    show DriftCategoryCatalogRepository;
 export 'src/repositories/drift_category_repository.dart'
     show DriftCategoryRepository;
 export 'src/repositories/drift_credit_card_repository.dart'
@@ -55,6 +57,8 @@ export 'src/repositories/drift_report_repository.dart'
     show DriftReportRepository;
 export 'src/repositories/drift_statement_import_repository.dart'
     show DriftStatementImportRepository;
+export 'src/repositories/drift_subcategory_budget_repository.dart'
+    show DriftSubcategoryBudgetRepository;
 export 'src/repositories/drift_transaction_repository.dart'
     show DriftTransactionRepository;
 export 'src/seed/default_categories.dart' show seedDefaultCategories;

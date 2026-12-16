@@ -10,10 +10,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
+import '../categorias/fake_category_catalog.dart';
 import '../contas/fake_repositories.dart';
 import '../lancamentos/fake_lancamentos_repositories.dart';
 import '../plano/fake_budget_repository.dart';
 import '../plano/fake_household_repository.dart';
+import '../plano/fake_subcategory_budget_repository.dart';
 import '../futuro/fake_project_repository.dart';
 import '../futuro/fake_retirement_repository.dart';
 import '../investimentos/fake_investment_repository.dart';
@@ -151,6 +153,12 @@ void main() {
         ),
         categoryRepositoryProvider.overrideWithValue(
           FakeCategoryRepository([salario, mercado]),
+        ),
+        categoryCatalogRepositoryProvider.overrideWithValue(
+          FakeCategoryCatalog(groups: const [], categories: const []),
+        ),
+        subcategoryBudgetRepositoryProvider.overrideWithValue(
+          FakeSubcategoryBudgetRepository(),
         ),
         transactionRepositoryProvider.overrideWithValue(
           FakeTransactionRepository(transactions),

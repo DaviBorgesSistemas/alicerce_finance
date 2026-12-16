@@ -13,6 +13,9 @@ import 'budget_values.dart';
 ///   começa com a meta igual à média (como no protótipo).
 /// - Categoria sem lançamentos no período fica como está; a neutra fica
 ///   de fora; a arquivada só é recalculada se já estiver no plano.
+/// - Categoria com valores por subcategoria também fica como está: a média
+///   dela é a soma das subcategorias, que a família ajusta uma a uma
+///   (ADR 0013).
 ///
 /// ```dart
 /// final months = AverageRecalculation.monthsBefore(Month(2026, 12));
@@ -43,12 +46,14 @@ final class AverageRecalculation {
     required List<Category> categories,
     required Map<String, BudgetValues> currentValues,
     required Map<String, Money> spending,
+    Set<String> categoryIdsBudgetedBySubcategory = const {},
   }) {
     final drafts = <CategoryBudgetDraft>[];
     var hasSpending = false;
 
     for (final category in categories) {
       if (category.group.kind == CategoryGroupKind.neutral) continue;
+      if (categoryIdsBudgetedBySubcategory.contains(category.id)) continue;
       final spent = spending[category.id];
       if (spent == null) continue;
       hasSpending = true;

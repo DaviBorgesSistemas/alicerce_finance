@@ -13,6 +13,7 @@ import 'describe_structure.dart';
 void main() {
   const v1Snapshot = 'test/db/schema_snapshots/schema_v1.sql';
   const v2Snapshot = 'test/db/schema_snapshots/schema_v2.sql';
+  const v3Snapshot = 'test/db/schema_snapshots/schema_v3.sql';
 
   Database createVersion1Database() {
     final database = sqlite3.openInMemory()
@@ -46,7 +47,7 @@ void main() {
     },
   );
 
-  group('da versão 2 para a 3', () {
+  group('da versão 2 em diante', () {
     Database createVersion2Database() {
       final database = sqlite3.openInMemory()
         ..execute(File(v2Snapshot).readAsStringSync())
@@ -71,7 +72,7 @@ void main() {
         ..execute(File('../../docs/banco/schema.sql').readAsStringSync());
       addTearDown(fromSchemaSql.close);
       expect(describeStructure(migrated), describeStructure(fromSchemaSql));
-      expect(migrated.userVersion, 3);
+      expect(migrated.userVersion, currentSchemaVersion);
     });
 
     test('as dívidas continuam lá, sem dia de vencimento', () async {
@@ -93,6 +94,88 @@ void main() {
       addTearDown(database.close);
 
       expect(await database.select(database.netWorthSnapshots).get(), isEmpty);
+    });
+  });
+
+  group('da versão 3 para a 4', () {
+    Database createVersion3Database() {
+      final database = sqlite3.openInMemory()
+        ..execute(File(v3Snapshot).readAsStringSync())
+        ..execute(
+          "INSERT INTO households (id, name, created_at, updated_at) "
+          "VALUES ('h1', 'Ana e Davi', '2026-12-01T00:00:00.000Z', '2026-12-01T00:00:00.000Z');"
+          "INSERT INTO category_groups (id, household_id, code, name, kind, color, created_at, updated_at) VALUES "
+          "('g1', 'h1', 'obrig', 'Despesas obrigatórias', 'expense', '#1f6150', '2026-12-01T00:00:00.000Z', '2026-12-01T00:00:00.000Z'),"
+          "('g2', 'h1', 'naoobrig', 'Despesas não obrigatórias', 'expense', '#123456', '2026-12-01T00:00:00.000Z', '2026-12-01T00:00:00.000Z'),"
+          "('g3', 'h1', NULL, 'Pets', 'expense', '#1f6150', '2026-12-01T00:00:00.000Z', '2026-12-01T00:00:00.000Z');",
+        );
+      database.userVersion = 3;
+      return database;
+    }
+
+    test('o banco fica igual ao criado do zero', () async {
+      final migrated = createVersion3Database();
+      final database = AppDatabase(NativeDatabase.opened(migrated));
+      addTearDown(database.close);
+
+      await database.customSelect('SELECT 1').get(); // dispara a migração
+
+      final fromSchemaSql = sqlite3.openInMemory()
+        ..execute(File('../../docs/banco/schema.sql').readAsStringSync());
+      addTearDown(fromSchemaSql.close);
+      expect(describeStructure(migrated), describeStructure(fromSchemaSql));
+      expect(migrated.userVersion, 4);
+    });
+
+    test('nasce a tabela de metas por subcategoria, vazia', () async {
+      final database = AppDatabase(
+        NativeDatabase.opened(createVersion3Database()),
+      );
+      addTearDown(database.close);
+
+      expect(
+        await database.select(database.subcategoryBudgetEntries).get(),
+        isEmpty,
+      );
+    });
+
+    test('a classificação padrão com a cor antiga ganha a cor nova', () async {
+      final database = AppDatabase(
+        NativeDatabase.opened(createVersion3Database()),
+      );
+      addTearDown(database.close);
+
+      final mandatory = await (database.select(
+        database.categoryGroups,
+      )..where((group) => group.code.equals('obrig'))).getSingle();
+
+      expect(mandatory.color, '#257de0');
+    });
+
+    test('cor que a família já tinha mudado fica como está', () async {
+      final database = AppDatabase(
+        NativeDatabase.opened(createVersion3Database()),
+      );
+      addTearDown(database.close);
+
+      final optional = await (database.select(
+        database.categoryGroups,
+      )..where((group) => group.code.equals('naoobrig'))).getSingle();
+
+      expect(optional.color, '#123456');
+    });
+
+    test('classificação criada pela família não muda de cor', () async {
+      final database = AppDatabase(
+        NativeDatabase.opened(createVersion3Database()),
+      );
+      addTearDown(database.close);
+
+      final custom = await (database.select(
+        database.categoryGroups,
+      )..where((group) => group.code.isNull())).getSingle();
+
+      expect(custom.color, '#1f6150');
     });
   });
 

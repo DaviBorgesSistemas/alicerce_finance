@@ -251,6 +251,50 @@ void main() {
   );
 
   test(
+    'categoriza também pelas regras "contém" e "começa com", a mais específica primeiro',
+    () async {
+      final categories = await DriftCategoryRepository(
+        database: database,
+        householdId: householdId,
+      ).watchAll().first;
+      final food = categories[0];
+      final transport = categories[1];
+      final rules = DriftCategorizationRuleRepository(
+        database: database,
+        writer: writer,
+        householdId: householdId,
+      );
+      await rules.create(
+        CategorizationRuleDraft(
+          text: 'uber',
+          matchType: MatchType.contains,
+          categoryId: transport.id,
+        ),
+      );
+      await rules.create(
+        CategorizationRuleDraft(
+          text: 'uber eats',
+          matchType: MatchType.startsWith,
+          categoryId: food.id,
+        ),
+      );
+
+      await importInto(AccountMeans(nubankId), [
+        entry('UBER *TRIP SAO PAULO', -1800),
+        entry('Uber Eats Pedido', -4200, day: 6),
+        entry('SEM REGRA', -1000, day: 7),
+      ]);
+
+      final byDescription = {
+        for (final saved in await listed()) saved.description: saved.categoryId,
+      };
+      expect(byDescription['UBER *TRIP SAO PAULO'], transport.id);
+      expect(byDescription['Uber Eats Pedido'], food.id);
+      expect(byDescription['SEM REGRA'], isNull);
+    },
+  );
+
+  test(
     'a prévia conta novos e repetidos, e avisa do arquivo já importado',
     () async {
       final entries = [entry('CAFE', -500), entry('PAO', -300, day: 6)];

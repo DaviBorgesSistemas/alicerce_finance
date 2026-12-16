@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/session/repositories.dart';
+import '../../../ui/category_field.dart';
 import '../../../ui/date_field.dart';
 import '../../../ui/field_pair.dart';
 import '../../../ui/form_actions.dart';
@@ -13,10 +14,10 @@ import '../../familia/people_provider.dart';
 import '../lancamentos_controller.dart';
 import '../lancamentos_providers.dart';
 import '../payment_means_option.dart';
-import 'category_field.dart';
 import 'editing_actions.dart';
 import 'means_and_installments_fields.dart';
 import 'merchant_and_description_fields.dart';
+import 'subcategory_field.dart';
 import 'transaction_extra_fields.dart';
 
 /// Formulário de entrada ou saída: cadastro ([existing] nulo) ou edição.
@@ -57,6 +58,7 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
   late DateTime? _date = _initial.date;
   late PaymentMeans? _means = _initial.means;
   late String? _categoryId = _initial.categoryId;
+  late String? _subcategoryId = _initial.subcategoryId;
   late PaymentMethod? _paymentMethod = _initial.paymentMethod;
   late String? _personId = _initial.personId;
   late int _installmentCount = _initial.installmentCount;
@@ -104,10 +106,7 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
     date: _date,
     means: _means,
     categoryId: _categoryId,
-    // A subcategoria pertence à categoria original.
-    subcategoryId: _categoryId == _initial.categoryId
-        ? _initial.subcategoryId
-        : null,
+    subcategoryId: _subcategoryId,
     merchant: _merchant.text,
     description: _description.text,
     notes: _notes.text,
@@ -118,7 +117,11 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
   );
 
   void _selectCategory(Category category) {
-    setState(() => _categoryId = category.id);
+    setState(() {
+      // A subcategoria pertence à categoria em que foi escolhida.
+      if (category.id != _categoryId) _subcategoryId = null;
+      _categoryId = category.id;
+    });
     final direction = switch (category.group.kind) {
       CategoryGroupKind.income => TransactionDirection.income,
       CategoryGroupKind.expense ||
@@ -175,6 +178,11 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
     final options = ref.watch(paymentMeansOptionsProvider).value ?? const [];
     final categories = ref.watch(categoriesProvider).value ?? const [];
     final people = ref.watch(peopleProvider).value ?? const [];
+    final subcategories = [
+      for (final subcategory
+          in ref.watch(subcategoriesProvider).value ?? const <Subcategory>[])
+        if (subcategory.categoryId == _categoryId) subcategory,
+    ];
     final selectedCategory = categories
         .where((category) => category.id == _categoryId)
         .firstOrNull;
@@ -214,6 +222,15 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
             onChanged: (option) => _selectCategory(
               categories.firstWhere((category) => category.id == option.id),
             ),
+          ),
+          SubcategoryField(
+            // Recria o campo ao trocar de categoria: o valor inicial só é
+            // lido na criação.
+            key: ValueKey(_categoryId),
+            subcategories: subcategories,
+            selectedId: _subcategoryId,
+            enabled: !_isSaving,
+            onChanged: (id) => setState(() => _subcategoryId = id),
           ),
           MerchantAndDescriptionFields(
             merchant: _merchant,

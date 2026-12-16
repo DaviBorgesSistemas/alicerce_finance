@@ -104,7 +104,7 @@ final class DriftStatementImportRepository
       for (final candidate in candidates)
         if (!candidate.isDuplicate) candidate,
     ];
-    final categoryByDescription = await _categoryRulesByDescription();
+    final categorizationRules = await _loadCategorizationRules();
     final batchId = _ids.newId();
     await _writer.insert(
       _database.importBatches,
@@ -130,7 +130,10 @@ final class DriftStatementImportRepository
       final entry = candidate.entry;
       final categoryId =
           _categoryNamedInFile(entry, categories)?.id ??
-          categoryByDescription[normalizeForSearch(entry.description)];
+          categorizationRules.categoryIdFor(
+            merchant: entry.merchant,
+            description: entry.description,
+          );
       if (categoryId != null) categorizedCount++;
       final transactionId = _ids.newId();
       await _writer.insert(
@@ -296,11 +299,9 @@ final class DriftStatementImportRepository
     return found != null;
   }
 
-  /// Categoria de cada texto com regra, pelo texto normalizado. Uma regra
-  /// guardada pelo estabelecimento ("Padaria Pão Quente") vale para o texto
-  /// do banco ("PADARIA PAO QUENTE"): no extrato só há um texto. Regras de
-  /// categorias excluídas são ignoradas.
-  Future<Map<String, String>> _categoryRulesByDescription() async {
+  /// As regras de categorização da família. Regras de categorias excluídas
+  /// são ignoradas.
+  Future<CategorizationRuleSet> _loadCategorizationRules() async {
     final rules = _database.categorizationRules;
     final categories = _database.categories;
     final liveCategoryIds =
@@ -317,17 +318,21 @@ final class DriftStatementImportRepository
               ..where(
                 (rule) =>
                     rule.householdId.equals(_householdId) &
-                    rule.deletedAt.isNull() &
-                    rule.matchType.equals('exact'),
+                    rule.deletedAt.isNull(),
               )
               ..orderBy([(rule) => OrderingTerm.asc(rule.priority)]))
             .get();
-    final categoryByPattern = <String, String>{};
-    for (final rule in rows) {
-      if (!liveCategoryIds.contains(rule.categoryId)) continue;
-      categoryByPattern.putIfAbsent(rule.pattern, () => rule.categoryId);
-    }
-    return categoryByPattern;
+    return CategorizationRuleSet([
+      for (final row in rows)
+        if (liveCategoryIds.contains(row.categoryId))
+          CategorizationRule(
+            id: row.id,
+            field: MatchField.values.byName(row.matchField),
+            matchType: MatchType.fromStoredValue(row.matchType),
+            pattern: row.pattern,
+            categoryId: row.categoryId,
+          ),
+    ]);
   }
 }
 

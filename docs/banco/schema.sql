@@ -284,6 +284,23 @@ CREATE TABLE budget_entries (
 CREATE UNIQUE INDEX budget_entries_uq
   ON budget_entries (household_id, category_id, effective_month) WHERE deleted_at IS NULL;
 
+-- Versão 4 (ADR 0013, PLA-14): média e meta de cada subcategoria, versionadas por
+-- mês como as da categoria. Quando a categoria tem valores por subcategoria, a
+-- linha dela em budget_entries é a soma dessas (o app grava as duas juntas).
+CREATE TABLE subcategory_budget_entries (
+  id              TEXT PRIMARY KEY,
+  household_id    TEXT NOT NULL REFERENCES households(id),
+  subcategory_id  TEXT NOT NULL REFERENCES subcategories(id),
+  effective_month TEXT NOT NULL CHECK (effective_month GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]'),
+  avg_cents       INTEGER NOT NULL DEFAULT 0 CHECK (avg_cents >= 0),
+  goal_cents      INTEGER NOT NULL DEFAULT 0 CHECK (goal_cents >= 0),
+  created_at      TEXT NOT NULL,
+  updated_at      TEXT NOT NULL,
+  deleted_at      TEXT
+) STRICT;
+CREATE UNIQUE INDEX subcategory_budget_entries_uq
+  ON subcategory_budget_entries (household_id, subcategory_id, effective_month) WHERE deleted_at IS NULL;
+
 -- ---------------------------------------------------------------------
 -- Futuro: projetos e aposentadoria
 -- ---------------------------------------------------------------------

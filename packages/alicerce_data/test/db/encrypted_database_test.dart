@@ -122,7 +122,7 @@ void main() {
       final tables = database.select(
         "SELECT count(*) AS total FROM sqlite_master WHERE type = 'table';",
       );
-      expect(tables.first['total'], 27);
+      expect(tables.first['total'], 28);
     },
   );
 

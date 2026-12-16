@@ -83,6 +83,18 @@ final categoryRepositoryProvider = Provider<CategoryRepository>((ref) {
   );
 });
 
+final categoryCatalogRepositoryProvider = Provider<CategoryCatalogRepository>((
+  ref,
+) {
+  final session = _unlockedSession(ref);
+  return DriftCategoryCatalogRepository(
+    database: session.connection.database,
+    writer: session.connection.writer,
+    householdId: session.household.id,
+    now: ref.watch(clockProvider),
+  );
+});
+
 final categorizationRuleRepositoryProvider =
     Provider<CategorizationRuleRepository>((ref) {
       final session = _unlockedSession(ref);
@@ -110,6 +122,17 @@ final budgetRepositoryProvider = Provider<BudgetRepository>((ref) {
     householdId: session.household.id,
   );
 });
+
+final subcategoryBudgetRepositoryProvider =
+    Provider<SubcategoryBudgetRepository>((ref) {
+      final session = _unlockedSession(ref);
+      return DriftSubcategoryBudgetRepository(
+        database: session.connection.database,
+        writer: session.connection.writer,
+        householdId: session.household.id,
+        categoryBudgets: ref.watch(budgetRepositoryProvider),
+      );
+    });
 
 final investmentRepositoryProvider = Provider<InvestmentRepository>((ref) {
   final session = _unlockedSession(ref);

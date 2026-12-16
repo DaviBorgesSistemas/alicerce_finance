@@ -46,5 +46,50 @@ const _categoryIcons = <String, IconData>{
   'walk': LucideIcons.footprints,
 };
 
+/// Nome em português de cada ícone, para a escolha no cadastro da categoria
+/// (tooltip e leitor de tela), na ordem em que os ícones são oferecidos.
+const categoryIconLabels = <String, String>{
+  'box': 'Caixa',
+  'money': 'Dinheiro',
+  'moneyBag': 'Cofrinho',
+  'handCoin': 'Mão com moedas',
+  'house': 'Casa',
+  'building': 'Prédio',
+  'beach': 'Praia',
+  'car': 'Carro',
+  'cart': 'Carrinho de compras',
+  'utensils': 'Talheres',
+  'burger': 'Lanche',
+  'shirt': 'Camiseta',
+  'hanger': 'Roupas',
+  'gift': 'Presente',
+  'tv': 'Televisão',
+  'monitor': 'Monitor',
+  'laptop': 'Notebook',
+  'dumbbell': 'Academia',
+  'walk': 'Caminhada',
+  'masks': 'Teatro',
+  'plane': 'Avião',
+  'heart': 'Coração',
+  'handHeart': 'Doação',
+  'church': 'Igreja',
+  'stethoscope': 'Saúde',
+  'scissors': 'Tesoura',
+  'paw': 'Pet',
+  'users': 'Família',
+  'grad': 'Formatura',
+  'scale': 'Balança',
+  'briefcase': 'Maleta',
+  'userTie': 'Profissional',
+  'shieldCheck': 'Proteção',
+  'landmark': 'Banco',
+  'card': 'Cartão',
+  'receipt': 'Recibo',
+  'paperclip': 'Clipe',
+  'megaphone': 'Megafone',
+  'trending': 'Crescimento',
+  'transfer': 'Transferência',
+};
+
 /// Ícone da categoria; nome desconhecido vira uma caixa.
 IconData categoryIcon(String name) => _categoryIcons[name] ?? LucideIcons.box;

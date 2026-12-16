@@ -82,13 +82,15 @@ class _GroupBudgetEditorState extends ConsumerState<_GroupBudgetEditor> {
     if (!_formKey.currentState!.validate()) return;
     final drafts = [
       for (final category in _categories)
-        CategoryBudgetDraft(
-          categoryId: category.id,
-          values: BudgetValues(
-            average: _period.toMonthly(_averages[category.id] ?? Money.zero),
-            goal: _period.toMonthly(_goals[category.id] ?? Money.zero),
+        // A soma das subcategorias manda; ela é editada pelas subcategorias.
+        if (!widget.plan.isBudgetedBySubcategory(category.id))
+          CategoryBudgetDraft(
+            categoryId: category.id,
+            values: BudgetValues(
+              average: _period.toMonthly(_averages[category.id] ?? Money.zero),
+              goal: _period.toMonthly(_goals[category.id] ?? Money.zero),
+            ),
           ),
-        ),
     ];
     setState(() {
       _isSaving = true;
@@ -145,6 +147,9 @@ class _GroupBudgetEditorState extends ConsumerState<_GroupBudgetEditor> {
               category: category,
               average: _averages[category.id],
               goal: _goals[category.id],
+              isFromSubcategories: widget.plan.isBudgetedBySubcategory(
+                category.id,
+              ),
               maxAverage: maxAverage,
               onAverageChanged: (value) => _averages[category.id] = value,
               onGoalChanged: (value) => _goals[category.id] = value,
@@ -170,6 +175,7 @@ class _CategoryBudgetRow extends StatelessWidget {
     required this.category,
     required this.average,
     required this.goal,
+    required this.isFromSubcategories,
     required this.maxAverage,
     required this.onAverageChanged,
     required this.onGoalChanged,
@@ -179,6 +185,9 @@ class _CategoryBudgetRow extends StatelessWidget {
   final Category category;
   final Money? average;
   final Money? goal;
+
+  /// Média e meta são a soma das subcategorias: só leitura aqui (PLA-14).
+  final bool isFromSubcategories;
   final Money maxAverage;
   final ValueChanged<Money?> onAverageChanged;
   final ValueChanged<Money?> onGoalChanged;
@@ -228,33 +237,71 @@ class _CategoryBudgetRow extends StatelessWidget {
             ],
           ),
         ),
-        SizedBox(
-          width: _fieldWidth,
-          child: Semantics(
-            label: category.name,
-            child: MoneyField(
-              label: 'Média',
-              initialValue: average,
-              isRequired: false,
-              acceptsArithmetic: true,
-              onChanged: onAverageChanged,
-              onSubmitted: onSubmitted,
+        if (isFromSubcategories)
+          SizedBox(
+            width: _fieldWidth * 2 + 12,
+            child: _SumOfSubcategories(average: average, goal: goal),
+          )
+        else ...[
+          SizedBox(
+            width: _fieldWidth,
+            child: Semantics(
+              label: category.name,
+              child: MoneyField(
+                label: 'Média',
+                initialValue: average,
+                isRequired: false,
+                acceptsArithmetic: true,
+                onChanged: onAverageChanged,
+                onSubmitted: onSubmitted,
+              ),
             ),
           ),
+          SizedBox(
+            width: _fieldWidth,
+            child: Semantics(
+              label: category.name,
+              child: MoneyField(
+                label: 'Meta',
+                initialValue: goal,
+                isRequired: false,
+                acceptsArithmetic: true,
+                onChanged: onGoalChanged,
+                onSubmitted: onSubmitted,
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Mostra a média e a meta de uma categoria que vêm das subcategorias, sem
+/// campo para digitar, e diz onde mudá-las.
+class _SumOfSubcategories extends StatelessWidget {
+  const _SumOfSubcategories({required this.average, required this.goal});
+
+  final Money? average;
+  final Money? goal;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 2,
+      children: [
+        Text(
+          'Média ${Formatters.money(average ?? Money.zero)} · '
+          'Meta ${Formatters.money(goal ?? Money.zero)}',
+          style: AppTypography.small(
+            weight: FontWeight.w700,
+          ).copyWith(color: colors.ink2),
         ),
-        SizedBox(
-          width: _fieldWidth,
-          child: Semantics(
-            label: category.name,
-            child: MoneyField(
-              label: 'Meta',
-              initialValue: goal,
-              isRequired: false,
-              acceptsArithmetic: true,
-              onChanged: onGoalChanged,
-              onSubmitted: onSubmitted,
-            ),
-          ),
+        Text(
+          'Soma das subcategorias. Mude pelo nome da categoria nas metas.',
+          style: AppTypography.small().copyWith(color: colors.muted),
         ),
       ],
     );

@@ -41,7 +41,7 @@ const defaultCategoriesJson = r'''
       "code": "obrig",
       "name": "Despesas obrigatórias",
       "kind": "expense",
-      "color": "#1f6150",
+      "color": "#257de0",
       "sortOrder": 2,
       "categories": [
         {
@@ -162,7 +162,7 @@ const defaultCategoriesJson = r'''
       "code": "naoobrig",
       "name": "Despesas não obrigatórias",
       "kind": "expense",
-      "color": "#e2833a",
+      "color": "#f47230",
       "sortOrder": 3,
       "categories": [
         {
@@ -241,7 +241,7 @@ const defaultCategoriesJson = r'''
       "code": "dizimo",
       "name": "Dízimo e ofertas",
       "kind": "expense",
-      "color": "#9a7b5a",
+      "color": "#00b894",
       "sortOrder": 4,
       "categories": [
         {
@@ -264,7 +264,7 @@ const defaultCategoriesJson = r'''
       "code": "empresa",
       "name": "Empresa e autônomo",
       "kind": "expense",
-      "color": "#5b63c9",
+      "color": "#f2a600",
       "sortOrder": 5,
       "categories": [
         {
@@ -329,7 +329,7 @@ const defaultCategoriesJson = r'''
       "code": "financ",
       "name": "Financiamentos",
       "kind": "expense",
-      "color": "#e2ad16",
+      "color": "#ee7fac",
       "sortOrder": 6,
       "categories": []
     },
@@ -337,7 +337,7 @@ const defaultCategoriesJson = r'''
       "code": "dividas",
       "name": "Dívidas",
       "kind": "expense",
-      "color": "#c2577a",
+      "color": "#008a17",
       "sortOrder": 7,
       "categories": [
         {
@@ -353,7 +353,7 @@ const defaultCategoriesJson = r'''
       "code": "projetos",
       "name": "Projetos",
       "kind": "expense",
-      "color": "#5aa469",
+      "color": "#6a4ce2",
       "sortOrder": 8,
       "categories": [
         {
@@ -432,7 +432,7 @@ const defaultCategoriesJson = r'''
       "code": "invest",
       "name": "Investimentos",
       "kind": "invest",
-      "color": "#2a9d8f",
+      "color": "#ec4647",
       "sortOrder": 9,
       "categories": [
         {

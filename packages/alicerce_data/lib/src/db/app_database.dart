@@ -5,7 +5,7 @@ part 'app_database.g.dart';
 /// Versão atual do esquema. Suba a cada mudança no esquema e escreva a
 /// migração correspondente em [AppDatabase.migration]
 /// (docs/arquitetura/04-banco-de-dados.md, seção 4.7).
-const currentSchemaVersion = 3;
+const currentSchemaVersion = 4;
 
 /// O banco do Alicerce. As tabelas vêm de `schema.drift`, gerado a partir de
 /// `docs/banco/schema.sql` (ver `tool/reference_files.dart`).
@@ -24,6 +24,7 @@ class AppDatabase extends _$AppDatabase {
     onUpgrade: (migrator, from, to) async {
       if (from < 2) await _addPaymentMethodAndPerson(migrator);
       if (from < 3) await _addDebtDueDayAndNetWorthSnapshots(migrator);
+      if (from < 4) await _addSubcategoryBudgetsAndGroupColors(migrator);
     },
   );
 
@@ -40,4 +41,39 @@ class AppDatabase extends _$AppDatabase {
     await migrator.createTable(netWorthSnapshots);
     await migrator.createIndex(netWorthSnapshotsUq);
   }
+
+  /// Versão 4 (ADR 0013): metas por subcategoria e as cores padrão das
+  /// classificações que passam no validador de daltonismo.
+  Future<void> _addSubcategoryBudgetsAndGroupColors(Migrator migrator) async {
+    await migrator.createTable(subcategoryBudgetEntries);
+    await migrator.createIndex(subcategoryBudgetEntriesUq);
+    await _replaceLegacyDefaultGroupColors();
+  }
+
+  /// Troca a cor só de quem ainda tem a cor padrão antiga: a tela de
+  /// Categorias não existia, mas um backup restaurado pode ter outra cor.
+  Future<void> _replaceLegacyDefaultGroupColors() async {
+    for (final change in legacyDefaultGroupColors) {
+      await customStatement(
+        'UPDATE category_groups SET color = ? WHERE code = ? AND color = ?',
+        [change.newColor, change.groupCode, change.oldColor],
+      );
+    }
+  }
 }
+
+/// Cores padrão das classificações até o esquema 3, e as que as substituem.
+///
+/// As antigas (do protótipo) reprovavam no validador de daltonismo; as novas
+/// são a paleta categórica da skill `dataviz`, na ordem em que as
+/// classificações aparecem empilhadas no gráfico do Plano.
+const legacyDefaultGroupColors = [
+  (groupCode: 'obrig', oldColor: '#1f6150', newColor: '#257de0'),
+  (groupCode: 'naoobrig', oldColor: '#e2833a', newColor: '#f47230'),
+  (groupCode: 'dizimo', oldColor: '#9a7b5a', newColor: '#00b894'),
+  (groupCode: 'empresa', oldColor: '#5b63c9', newColor: '#f2a600'),
+  (groupCode: 'financ', oldColor: '#e2ad16', newColor: '#ee7fac'),
+  (groupCode: 'dividas', oldColor: '#c2577a', newColor: '#008a17'),
+  (groupCode: 'projetos', oldColor: '#5aa469', newColor: '#6a4ce2'),
+  (groupCode: 'invest', oldColor: '#2a9d8f', newColor: '#ec4647'),
+];

@@ -11,11 +11,13 @@ void main() {
     Map<String, BudgetValues> currentValues = const {},
     required Map<String, int> spentCents,
     List<Category>? categoriesInUse,
+    Set<String> budgetedBySubcategory = const {},
   }) => AverageRecalculation.of(
     firstMonth: Month(2026, 9),
     lastMonth: Month(2026, 11),
     categories: categoriesInUse ?? categories,
     currentValues: currentValues,
+    categoryIdsBudgetedBySubcategory: budgetedBySubcategory,
     spending: {
       for (final MapEntry(:key, :value) in spentCents.entries)
         key: Money.fromCents(value),
@@ -25,6 +27,26 @@ void main() {
   Map<String, BudgetValues> draftsById(AverageRecalculation recalculation) => {
     for (final draft in recalculation.drafts) draft.categoryId: draft.values,
   };
+
+  test('categoria com valores por subcategoria fica como está', () {
+    final recalculation = recalculate(
+      currentValues: {mercado.id: values(150000, 120000)},
+      spentCents: {mercado.id: 459000},
+      budgetedBySubcategory: {mercado.id},
+    );
+
+    expect(recalculation.drafts, isEmpty);
+  });
+
+  test('categoria com valores por subcategoria fica como está', () {
+    final recalculation = recalculate(
+      currentValues: {mercado.id: values(150000, 120000)},
+      spentCents: {mercado.id: 459000},
+      budgetedBySubcategory: {mercado.id},
+    );
+
+    expect(recalculation.drafts, isEmpty);
+  });
 
   test('em dezembro, usa de setembro a novembro', () {
     final months = AverageRecalculation.monthsBefore(Month(2026, 12));

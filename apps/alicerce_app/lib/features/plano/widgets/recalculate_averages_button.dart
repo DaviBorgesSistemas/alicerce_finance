@@ -62,6 +62,8 @@ class _RecalculateAveragesButtonState
         categories: widget.plan.categories,
         currentValues: widget.plan.valuesByCategoryId,
         spending: spending,
+        categoryIdsBudgetedBySubcategory:
+            widget.plan.categoryIdsBudgetedBySubcategory,
       );
       if (!recalculation.hasSpending) {
         _showMessage(messenger, 'Não há lançamentos de $period para calcular.');

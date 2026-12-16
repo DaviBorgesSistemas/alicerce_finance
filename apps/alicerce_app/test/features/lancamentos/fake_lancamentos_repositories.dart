@@ -65,11 +65,94 @@ final class FakeStatementImportRepository implements StatementImportRepository {
 
 final class FakeCategorizationRuleRepository
     implements CategorizationRuleRepository {
+  FakeCategorizationRuleRepository([
+    List<CategorizationRule> initial = const [],
+  ]) : _rules = [...initial];
+
   final remembered = <SimilarityKey, String>{};
+  final List<CategorizationRule> _rules;
+  final _deleted = <String, CategorizationRule>{};
+  final _changes = StreamController<void>.broadcast();
+  var _nextId = 1;
+
+  /// Faz a próxima leitura falhar (estado de erro da tela).
+  bool shouldFail = false;
+
+  /// Faz a próxima gravação falhar (erro ao salvar).
+  bool shouldFailToSave = false;
+
+  List<CategorizationRule> get rules => List.unmodifiable(_rules);
+
+  @override
+  Stream<List<CategorizationRule>> watchAll() async* {
+    if (shouldFail) throw StateError('falha simulada');
+    yield List.of(_rules);
+    await for (final _ in _changes.stream) {
+      yield List.of(_rules);
+    }
+  }
 
   @override
   Future<void> remember(SimilarityKey key, String categoryId) async =>
       remembered[key] = categoryId;
+
+  @override
+  Future<void> create(CategorizationRuleDraft draft) async {
+    _failIfCannotSave();
+    _failIfDuplicate(draft);
+    _rules.add(_ruleFrom('regra-${_nextId++}', draft));
+    _changes.add(null);
+  }
+
+  @override
+  Future<void> update(String id, CategorizationRuleDraft draft) async {
+    _failIfCannotSave();
+    _failIfDuplicate(draft, ignoring: id);
+    final index = _rules.indexWhere((rule) => rule.id == id);
+    _rules[index] = _ruleFrom(id, draft);
+    _changes.add(null);
+  }
+
+  @override
+  Future<void> delete(String id) async {
+    final index = _rules.indexWhere((rule) => rule.id == id);
+    _deleted[id] = _rules.removeAt(index);
+    _changes.add(null);
+  }
+
+  @override
+  Future<void> restore(String id) async {
+    _rules.add(_deleted.remove(id)!);
+    _changes.add(null);
+  }
+
+  void _failIfCannotSave() {
+    if (shouldFailToSave) throw StateError('falha simulada');
+  }
+
+  void _failIfDuplicate(CategorizationRuleDraft draft, {String? ignoring}) {
+    final isDuplicate = _rules.any(
+      (rule) =>
+          rule.id != ignoring &&
+          rule.matchType == draft.matchType &&
+          rule.pattern == draft.pattern,
+    );
+    if (isDuplicate) {
+      throw RuleAlreadyExists(
+        matchType: draft.matchType,
+        pattern: draft.pattern,
+      );
+    }
+  }
+
+  CategorizationRule _ruleFrom(String id, CategorizationRuleDraft draft) =>
+      CategorizationRule(
+        id: id,
+        field: MatchField.description,
+        matchType: draft.matchType,
+        pattern: draft.pattern,
+        categoryId: draft.categoryId!,
+      );
 }
 
 final class FakeTransactionRepository implements TransactionRepository {
@@ -84,6 +167,9 @@ final class FakeTransactionRepository implements TransactionRepository {
 
   /// Faz a próxima leitura falhar (estado de erro da tela).
   bool shouldFail = false;
+
+  /// O que cada edição recebeu, na ordem (a edição não muda a lista).
+  final updates = <({String id, TransactionDraft draft})>[];
 
   List<Transaction> get transactions => List.unmodifiable(_transactions);
   Map<String, TransferDraft> get transfers => Map.unmodifiable(_transfers);
@@ -156,7 +242,9 @@ final class FakeTransactionRepository implements TransactionRepository {
   ];
 
   @override
-  Future<void> update(String id, TransactionDraft draft) async {}
+  Future<void> update(String id, TransactionDraft draft) async {
+    updates.add((id: id, draft: draft));
+  }
 
   @override
   Future<String> createTransfer(TransferDraft draft) async {

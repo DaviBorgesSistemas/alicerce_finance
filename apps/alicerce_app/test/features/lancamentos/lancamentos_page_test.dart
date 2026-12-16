@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
+import '../categorias/fake_category_catalog.dart';
 import '../contas/fake_repositories.dart';
 import 'fake_lancamentos_repositories.dart';
 
@@ -111,6 +112,7 @@ void main() {
     WidgetTester tester, {
     List<Transaction> transactions = const [],
     List<Account>? accounts,
+    List<Subcategory> subcategories = const [],
     bool shouldFail = false,
   }) async {
     tester.view.physicalSize = const Size(1440, 1000);
@@ -135,6 +137,13 @@ void main() {
           ),
           categoryRepositoryProvider.overrideWithValue(
             FakeCategoryRepository([salario, mercado]),
+          ),
+          categoryCatalogRepositoryProvider.overrideWithValue(
+            FakeCategoryCatalog(
+              groups: const [],
+              categories: const [],
+              subcategories: subcategories,
+            ),
           ),
           transactionRepositoryProvider.overrideWithValue(repository),
           categorizationRuleRepositoryProvider.overrideWithValue(rules),
@@ -305,6 +314,89 @@ void main() {
     expect(saved.date, today);
     expect(saved.means, AccountMeans(nubank.id));
     expect(find.text('Feira'), findsOneWidget);
+  });
+
+  group('subcategoria', () {
+    const hortifruti = Subcategory(
+      id: 's-horti',
+      categoryId: 'c-mercado',
+      name: 'Hortifrúti',
+    );
+    const padaria = Subcategory(
+      id: 's-padaria',
+      categoryId: 'c-mercado',
+      name: 'Padaria',
+      isArchived: true,
+    );
+    const streaming = Subcategory(
+      id: 's-stream',
+      categoryId: 'c-outra',
+      name: 'Streaming',
+    );
+
+    Future<FakeTransactionRepository> openEdit(
+      WidgetTester tester, {
+      Transaction? transaction,
+    }) async {
+      final repository = await pumpPage(
+        tester,
+        transactions: [transaction ?? supermercado],
+        subcategories: [hortifruti, padaria, streaming],
+      );
+      await tester.tap(find.text('Supermercado Boa Compra'));
+      await tester.pumpAndSettle();
+      return repository;
+    }
+
+    testWidgets('escolhe uma subcategoria da categoria do lançamento', (
+      tester,
+    ) async {
+      final repository = await openEdit(tester);
+
+      await tester.tap(find.text('Sem subcategoria'));
+      await tester.pumpAndSettle();
+      expect(find.text('Padaria (arquivada)'), findsNothing);
+      expect(find.text('Streaming'), findsNothing);
+      await tester.tap(find.text('Hortifrúti').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Salvar lançamento'));
+      await tester.pumpAndSettle();
+
+      expect(repository.updates.single.draft.subcategoryId, 's-horti');
+    });
+
+    testWidgets('o lançamento que já está numa subcategoria arquivada a '
+        'mantém na lista', (tester) async {
+      final repository = await openEdit(
+        tester,
+        transaction: Transaction(
+          id: 'tx-mercado',
+          date: DateTime(2026, 12, 10),
+          amount: const Money.fromCents(-45990),
+          means: AccountMeans(nubank.id),
+          merchant: 'Supermercado Boa Compra',
+          categoryId: mercado.id,
+          subcategoryId: 's-padaria',
+        ),
+      );
+
+      expect(find.text('Padaria (arquivada)'), findsOneWidget);
+      await tester.tap(find.text('Salvar lançamento'));
+      await tester.pumpAndSettle();
+
+      expect(repository.updates.single.draft.subcategoryId, 's-padaria');
+    });
+
+    testWidgets('categoria sem subcategorias não mostra o campo', (
+      tester,
+    ) async {
+      await pumpPage(tester, transactions: [salarioDezembro]);
+
+      await tester.tap(find.text(salarioDezembro.merchant));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Subcategoria (opcional)'), findsNothing);
+    });
   });
 
   testWidgets('sem valor nem texto, o painel aponta os campos', (tester) async {
