@@ -5,7 +5,9 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../features/backup/backup_actions.dart';
 import '../../features/busca/key_cap.dart';
 import '../../features/busca/search_palette.dart';
+import '../../features/familia/family_profile_panel.dart';
 import '../../features/senha/change_password_dialog.dart';
+import '../session/family_name.dart';
 import '../session/session.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_sizes.dart';
@@ -124,13 +126,18 @@ class _FamilyMenu extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.colors;
-    final session = ref.watch(sessionProvider);
-    final familyName = session is Unlocked ? session.household.name : '';
+    final familyName = ref.watch(familyNameProvider);
     final initial = familyName.isEmpty ? '?' : familyName.characters.first;
 
     return MenuAnchor(
       alignmentOffset: const Offset(0, 8),
       menuChildren: [
+        MenuItemButton(
+          leadingIcon: const Icon(LucideIcons.user, size: 18),
+          onPressed: () => showFamilyProfile(context),
+          child: const Text('Perfil da família'),
+        ),
+        const Divider(height: 1),
         MenuItemButton(
           leadingIcon: const Icon(LucideIcons.download, size: 18),
           onPressed: () => BackupActions(ref).exportBackup(context),

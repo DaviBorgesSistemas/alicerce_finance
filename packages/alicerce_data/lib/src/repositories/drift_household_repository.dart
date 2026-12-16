@@ -20,6 +20,27 @@ final class DriftHouseholdRepository implements HouseholdRepository {
   final String _householdId;
 
   @override
+  Stream<String> watchName() {
+    final query = _database.select(_database.households)
+      ..where(
+        (household) =>
+            household.id.equals(_householdId) & household.deletedAt.isNull(),
+      );
+    return query.watchSingle().map((household) => household.name);
+  }
+
+  @override
+  Future<void> saveName(String name) async {
+    final problem = FamilyDraft.householdNameProblem(name);
+    if (problem != null) throw ArgumentError(problem);
+    await _writer.update(
+      _database.households,
+      _householdId,
+      HouseholdsCompanion(name: Value(name.trim())),
+    );
+  }
+
+  @override
   Stream<int> watchEmergencyMonths() {
     final query = _database.select(_database.households)
       ..where(

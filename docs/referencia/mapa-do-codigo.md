@@ -124,7 +124,8 @@ Aqui ficam só os **contratos**; quem lê os arquivos está no `alicerce_data`.
 | `health_zone.dart` | As cinco faixas da nota (0–24, 25–44, 45–64, 65–84, 85–100) |
 
 ### Os demais
-- `familia/`: `Person` (titular ou dependente), cadastro da família e as interfaces `PersonRepository` e `HouseholdRepository` (preferências da família, por ora os meses da reserva de emergência).
+- `familia/`: `Person` (titular ou dependente), `PersonDraft` (cadastro e edição de uma pessoa), `PersonRemovalBlocked` (por que não dá para remover), cadastro da família e as interfaces `PersonRepository` e `HouseholdRepository` (nome da família, meses da reserva de emergência e meta de investimento).
+- `relatorios/person_income_report.dart`: a renda média de cada titular nos meses fechados (`PersonMonthIncome` vem do banco), usada no Perfil e em Relatórios.
 - `seguranca/`: `password_policy.dart` (força da senha) e `unlock_throttle.dart` (espera crescente após senhas erradas).
 - `sync/`: `sync_clock.dart`, o relógio lógico. O resto da sincronização é da Fase 6.
 
@@ -198,7 +199,7 @@ lib/
 | Pasta | Tela ou função | Estado |
 |---|---|---|
 | `senha/` | Criar senha, abrir, trocar senha | pronta |
-| `familia/` | Primeira execução: família, titulares, dependentes | pronta |
+| `familia/` | Primeira execução: família, titulares, dependentes; **Perfil da família** (painel do menu da família: nome, pessoas, renda média por titular) | pronta |
 | `lancamentos/` | **Lançamentos**: tabela por mês, filtros, painel de cadastro, transferência, parcelas, ações em massa, "aplicar aos semelhantes" | pronta |
 | `lancamentos/importacao/` | "Importar extrato": escolher arquivo, prévia, resultado | pronta |
 | `contas/` | **Contas e cartões**: cadastro, saldo, fatura, pagar fatura | pronta |

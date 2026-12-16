@@ -5,6 +5,7 @@ import 'package:alicerce_app/app/session/session.dart';
 import 'package:alicerce_app/app/shell/top_bar.dart';
 import 'package:alicerce_app/app/theme/app_theme.dart';
 import 'package:alicerce_app/features/backup/backup_files.dart';
+import 'package:alicerce_app/features/familia/family_providers.dart';
 import 'package:alicerce_core/alicerce_core.dart';
 import 'package:alicerce_data/alicerce_data.dart';
 import 'package:drift/native.dart';
@@ -116,6 +117,7 @@ void main() {
       ProviderScope(
         overrides: [
           sessionProvider.overrideWith(() => session),
+          householdNameProvider.overrideWith((_) => Stream.value('Ana e Davi')),
           backupRepositoryProvider.overrideWithValue(repository),
           backupFilesProvider.overrideWithValue(files),
           clockProvider.overrideWithValue(() => DateTime(2026, 12, 14)),

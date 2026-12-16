@@ -8,10 +8,32 @@ final class FakeHouseholdRepository implements HouseholdRepository {
   FakeHouseholdRepository({
     int emergencyMonths = 6,
     Money monthlyInvestmentGoal = Money.zero,
+    String name = 'Ana, Davi e Elisa',
   }) : _emergencyMonths = emergencyMonths,
-       _monthlyInvestmentGoal = monthlyInvestmentGoal;
+       _monthlyInvestmentGoal = monthlyInvestmentGoal,
+       _name = name;
 
+  String _name;
   int _emergencyMonths;
+
+  /// Os nomes recebidos em cada gravação, na ordem.
+  final savedNames = <String>[];
+
+  @override
+  Stream<String> watchName() async* {
+    yield _name;
+    await for (final _ in _changes.stream) {
+      yield _name;
+    }
+  }
+
+  @override
+  Future<void> saveName(String name) async {
+    savedNames.add(name);
+    _name = name.trim();
+    _changes.add(null);
+  }
+
   Money _monthlyInvestmentGoal;
   final _changes = StreamController<void>.broadcast();
 

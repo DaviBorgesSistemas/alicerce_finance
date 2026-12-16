@@ -47,6 +47,41 @@ final class DriftReportRepository implements ReportRepository {
     );
   }
 
+  /// Só as categorias cuja classificação é de entrada; o estorno de uma renda
+  /// (valor negativo) desconta.
+  @override
+  Stream<List<PersonMonthIncome>> watchIncomeByPerson({
+    required Month from,
+    required Month to,
+  }) {
+    final query = _database.customSelect(
+      'SELECT substr(t.date, 1, 7) AS month, t.person_id AS person_id, '
+      '  SUM(t.amount_cents) AS income_cents '
+      'FROM transactions t '
+      'JOIN categories c ON c.id = t.category_id '
+      'JOIN category_groups g ON g.id = c.group_id AND g.kind = \'income\' '
+      'WHERE t.household_id = ?1 AND t.deleted_at IS NULL '
+      '  AND t.transfer_id IS NULL AND t.date BETWEEN ?2 AND ?3 '
+      'GROUP BY month, t.person_id',
+      variables: _periodVariables(from, to),
+      readsFrom: {
+        _database.transactions,
+        _database.categories,
+        _database.categoryGroups,
+      },
+    );
+    return query.watch().map(
+      (rows) => [
+        for (final row in rows)
+          PersonMonthIncome(
+            month: Month.parse(row.read<String>('month')),
+            personId: row.read<String?>('person_id'),
+            income: Money.fromCents(row.read<int>('income_cents')),
+          ),
+      ],
+    );
+  }
+
   /// Parte dos lançamentos do período (pelo índice de data) e chega às tags
   /// pelo índice único `(transaction_id, tag_id)` dos vínculos.
   @override

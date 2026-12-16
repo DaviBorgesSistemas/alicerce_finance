@@ -16,13 +16,15 @@ import 'relatorios_providers.dart';
 import 'widgets/cash_flow_card.dart';
 import 'widgets/cash_flow_table_card.dart';
 import 'widgets/category_trend_section.dart';
+import 'widgets/person_income_card.dart';
 import 'widgets/report_kpis.dart';
 import 'widgets/report_toolbar.dart';
 import 'widgets/tag_spending_card.dart';
 
 /// Relatórios: "como o dinheiro andou nos últimos meses?". Período e
 /// exportação no alto; indicadores do período; o fluxo de caixa em gráfico
-/// e em tabela; a tendência por categoria; os gastos por tag.
+/// e em tabela; a renda por pessoa; a tendência por categoria; os gastos por
+/// tag.
 ///
 /// O gráfico e a tabela ficam lado a lado (proporção do protótipo,
 /// 1,55 : 1) quando a tabela cabe inteira; senão, um embaixo do outro.
@@ -75,6 +77,7 @@ class RelatoriosPage extends ConsumerWidget {
                 ],
                 AsyncData(:final value) => [
                   _CashFlowArea(report: value),
+                  const PersonIncomeCard(),
                   const CategoryTrendSection(),
                   const TagSpendingCard(),
                 ],

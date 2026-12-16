@@ -1,7 +1,16 @@
 import '../shared/money.dart';
+import 'family_draft.dart';
 
 /// Leitura e gravação das preferências da família (`households`).
 abstract interface class HouseholdRepository {
+  /// Como a família é chamada (usado na saudação do Início e no menu).
+  /// Emite de novo a cada mudança.
+  Stream<String> watchName();
+
+  /// Troca o nome da família. Lança [ArgumentError] se estiver em branco
+  /// ([FamilyDraft.householdNameProblem]).
+  Future<void> saveName(String name);
+
   /// Quantos meses de custos essenciais a reserva de emergência deve cobrir.
   /// Emite de novo a cada mudança.
   Stream<int> watchEmergencyMonths();

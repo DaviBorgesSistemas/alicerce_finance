@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../navigation/destinations.dart';
 import '../session/idle_lock.dart';
-import '../session/session.dart';
+import '../session/family_name.dart';
 import '../theme/app_sizes.dart';
 import 'app_shortcuts.dart';
 import 'sidebar.dart';
@@ -20,8 +20,7 @@ class AppShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final destination = Destination.fromPath(location);
-    final session = ref.watch(sessionProvider);
-    final familyName = session is Unlocked ? session.household.name : null;
+    final familyName = ref.watch(familyNameProvider);
 
     return IdleLock(
       child: AppShortcuts(
@@ -55,8 +54,8 @@ class AppShell extends ConsumerWidget {
   }
 
   /// Na Início o título é uma saudação, como no protótipo.
-  static String _pageTitle(Destination? destination, String? familyName) {
-    if (destination != Destination.inicio || familyName == null) {
+  static String _pageTitle(Destination? destination, String familyName) {
+    if (destination != Destination.inicio || familyName.isEmpty) {
       return destination?.title ?? '';
     }
     final hour = DateTime.now().hour;

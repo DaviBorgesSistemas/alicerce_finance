@@ -2,6 +2,7 @@ import 'package:alicerce_app/app/session/repositories.dart';
 import 'package:alicerce_app/app/theme/app_theme.dart';
 import 'package:alicerce_app/features/backup/backup_files.dart';
 import 'package:alicerce_app/features/relatorios/relatorios_page.dart';
+import 'package:alicerce_app/ui/app_card.dart';
 import 'package:alicerce_core/alicerce_core.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
+import '../contas/fake_repositories.dart' show FakePersonRepository;
 import '../lancamentos/fake_lancamentos_repositories.dart';
 
 /// Somas prontas, como se viessem do banco; guarda os períodos pedidos.
@@ -16,11 +18,13 @@ final class _FakeReportRepository implements ReportRepository {
   _FakeReportRepository({
     this.totals = const [],
     this.tags = const [],
+    this.incomes = const [],
     this.fails = false,
   });
 
   final List<CategoryMonthTotal> totals;
   final List<TagTotal> tags;
+  final List<PersonMonthIncome> incomes;
   final bool fails;
   final requestedFrom = <Month>[];
 
@@ -36,6 +40,15 @@ final class _FakeReportRepository implements ReportRepository {
         if (!total.month.isBefore(from) && !total.month.isAfter(to)) total,
     ]);
   }
+
+  @override
+  Stream<List<PersonMonthIncome>> watchIncomeByPerson({
+    required Month from,
+    required Month to,
+  }) => Stream.value([
+    for (final income in incomes)
+      if (!income.month.isBefore(from) && !income.month.isAfter(to)) income,
+  ]);
 
   @override
   Stream<List<TagTotal>> watchTagTotals({
@@ -69,6 +82,14 @@ void main() {
   final october = Month(2026, 10);
   final november = Month(2026, 11);
   final december = Month(2026, 12);
+
+  const ana = Person(id: 'p-ana', name: 'Ana', kind: PersonKind.holder);
+  const davi = Person(id: 'p-davi', name: 'Davi', kind: PersonKind.holder);
+  const elisa = Person(
+    id: 'p-elisa',
+    name: 'Elisa',
+    kind: PersonKind.dependent,
+  );
 
   const renda = CategoryGroup(
     id: 'g-renda',
@@ -131,6 +152,9 @@ void main() {
       ProviderScope(
         overrides: [
           reportRepositoryProvider.overrideWithValue(reports),
+          personRepositoryProvider.overrideWithValue(
+            FakePersonRepository([ana, davi, elisa]),
+          ),
           categoryRepositoryProvider.overrideWithValue(
             FakeCategoryRepository([salario, mercado, casa]),
           ),
@@ -177,6 +201,92 @@ void main() {
     expect(find.text('em andamento'), findsOneWidget);
     expect(
       find.text('Sem lançamentos antes de outubro de 2026.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a renda por pessoa mostra a média de cada titular nos meses '
+      'fechados', (tester) async {
+    PersonMonthIncome income(Month month, Person? person, int cents) =>
+        PersonMonthIncome(
+          month: month,
+          personId: person?.id,
+          income: Money.fromCents(cents),
+        );
+    await pumpPage(
+      tester,
+      reports: _FakeReportRepository(
+        totals: familyTotals,
+        incomes: [
+          income(october, ana, 1000000),
+          income(october, davi, 200000),
+          income(november, ana, 1000000),
+          income(november, davi, 200000),
+          // Mês em andamento: fica de fora da média.
+          income(december, ana, 5000000),
+        ],
+      ),
+    );
+
+    expect(find.text('Renda por pessoa'), findsOneWidget);
+    expect(find.text('Ana'), findsOneWidget);
+    expect(find.text('Davi'), findsOneWidget);
+    expect(find.text('Elisa'), findsNothing);
+    expect(find.text('83% da renda'), findsOneWidget);
+    expect(find.text('17% da renda'), findsOneWidget);
+    final card = find.ancestor(
+      of: find.text('Renda por pessoa'),
+      matching: find.byType(AppCard),
+    );
+    expect(
+      find.descendant(
+        of: card,
+        matching: find.textContaining('10.000', findRichText: true),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: card,
+        matching: find.textContaining('2.000', findRichText: true),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Sem titular'), findsNothing);
+  });
+
+  testWidgets('a renda sem titular aparece numa linha à parte', (tester) async {
+    await pumpPage(
+      tester,
+      reports: _FakeReportRepository(
+        totals: familyTotals,
+        incomes: [
+          PersonMonthIncome(
+            month: october,
+            personId: null,
+            income: const Money.fromCents(300000),
+          ),
+          PersonMonthIncome(
+            month: november,
+            personId: null,
+            income: const Money.fromCents(300000),
+          ),
+        ],
+      ),
+    );
+
+    expect(find.text('Sem titular'), findsOneWidget);
+    expect(find.text('100% da renda'), findsOneWidget);
+  });
+
+  testWidgets('sem renda por titular, a tela diz o que fazer', (tester) async {
+    await pumpPage(
+      tester,
+      reports: _FakeReportRepository(totals: familyTotals),
+    );
+
+    expect(
+      find.textContaining('Escolha o titular nos lançamentos de renda'),
       findsOneWidget,
     );
   });

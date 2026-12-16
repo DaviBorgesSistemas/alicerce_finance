@@ -1,5 +1,6 @@
 import '../shared/month.dart';
 import 'category_month_total.dart';
+import 'person_month_income.dart';
 import 'tag_total.dart';
 
 /// Somas dos lançamentos para a tela Relatórios, feitas no banco. Os
@@ -11,6 +12,14 @@ abstract interface class ReportRepository {
   /// (inclusive). Só aparecem pares (mês, categoria) com lançamentos.
   /// Emite de novo a cada mudança.
   Stream<List<CategoryMonthTotal>> watchCategoryTotals({
+    required Month from,
+    required Month to,
+  });
+
+  /// A renda (categorias de entrada) de cada mês e de cada titular, de [from]
+  /// até [to] (inclusive). Só aparecem pares (mês, titular) com lançamentos
+  /// de renda. Emite de novo a cada mudança.
+  Stream<List<PersonMonthIncome>> watchIncomeByPerson({
     required Month from,
     required Month to,
   });

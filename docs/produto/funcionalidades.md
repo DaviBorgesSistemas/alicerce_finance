@@ -37,11 +37,11 @@ Os IDs (`LAN-01`, `PLA-03`…) servem para citar o item no roadmap e nas tarefas
 
 | ID | Funcionalidade | Detalhes | Fontes | Situação |
 |---|---|---|---|---|
-| FAM-01 | Perfil da família | Nome usado na saudação, nome do usuário, idade | P | Protótipo |
-| FAM-02 | Titulares | Lista de adultos (ex.: Ana, Davi). Usados em contas, cartões, bens, apólices e proteção | P, R | Protótipo |
-| FAM-03 | Dependentes | Lista de pessoas sem login (ex.: Elisa) | P | Protótipo |
-| FAM-04 | Idade sincronizada | A idade do perfil atualiza a idade atual do simulador de aposentadoria | P | Protótipo |
-| FAM-05 | Renda por pessoa | A planilha separa "Renda 1" e "Renda 2" (cada cônjuge) e lista as fontes de cada um: salário, vale-alimentação, auxílio-creche, 13º | X | Lacuna (o protótipo tem só as categorias "Renda" e "Renda cônjuge") |
+| FAM-01 | Perfil da família | Nome usado na saudação, nome do usuário, idade | P | Pronto (Fase 4): painel "Perfil da família" no menu da família; nome da família e idade pela data de nascimento de cada pessoa. O "nome do usuário" do protótipo não existe (o app não tem login: os titulares são as pessoas) |
+| FAM-02 | Titulares | Lista de adultos (ex.: Ana, Davi). Usados em contas, cartões, bens, apólices e proteção | P, R | Pronto (Fase 4): adicionar, editar e remover (recusado se for o único titular ou se algo ainda apontar para ele) |
+| FAM-03 | Dependentes | Lista de pessoas sem login (ex.: Elisa) | P | Pronto (Fase 4) |
+| FAM-04 | Idade sincronizada | A idade do perfil atualiza a idade atual do simulador de aposentadoria | P | Pronto (Fase 4): a data de nascimento do Perfil é a mesma do simulador (`people.birth_date`) |
+| FAM-05 | Renda por pessoa | A planilha separa "Renda 1" e "Renda 2" (cada cônjuge) e lista as fontes de cada um: salário, vale-alimentação, auxílio-creche, 13º | X | Pronto (Fase 4), sem cadastro de fontes: a renda é separada pelo titular do lançamento ([ADR 0010](../adr/0010-modelo-de-lancamentos.md)); renda média de cada titular no Perfil e "Renda por pessoa" em Relatórios. Fontes de renda cadastradas (salário, vale, 13º) ficam de fora |
 
 ## 3. Início: saúde financeira (SAU)
 

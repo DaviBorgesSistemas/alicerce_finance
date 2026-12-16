@@ -13,13 +13,14 @@ void main() {
   late Category salario;
   late String nubankId;
   late String interId;
+  late String householdId;
   final november = Month(2026, 11);
   final december = Month(2026, 12);
 
   setUp(() async {
     database = AppDatabase(NativeDatabase.memory());
     writer = await SyncedWriter.open(database);
-    final householdId = await createFamily(
+    householdId = await createFamily(
       database: database,
       writer: writer,
       ids: const UuidV7Generator(),
@@ -79,6 +80,80 @@ void main() {
     );
     return id;
   }
+
+  group('renda por titular', () {
+    late String anaId;
+    late String daviId;
+
+    setUp(() async {
+      final people = await DriftPersonRepository(
+        database: database,
+        writer: writer,
+        householdId: householdId,
+      ).watchAll().first;
+      anaId = people.firstWhere((person) => person.name == 'Ana').id;
+      daviId = people.firstWhere((person) => person.name == 'Davi').id;
+    });
+
+    Future<void> launchIncome(int cents, DateTime date, {String? personId}) =>
+        transactions.create(
+          TransactionDraft(
+            direction: TransactionDirection.income,
+            amount: Money.fromCents(cents),
+            date: date,
+            means: AccountMeans(nubankId),
+            categoryId: salario.id,
+            merchant: 'Empresa Exemplo',
+            personId: personId,
+          ),
+        );
+
+    test('soma a renda de cada titular em cada mês', () async {
+      await launchIncome(800000, DateTime(2026, 11, 5), personId: anaId);
+      await launchIncome(150000, DateTime(2026, 11, 20), personId: anaId);
+      await launchIncome(300000, DateTime(2026, 11, 7), personId: daviId);
+      await launchIncome(820000, DateTime(2026, 12, 5), personId: anaId);
+
+      final incomes = await reports
+          .watchIncomeByPerson(from: november, to: december)
+          .first;
+
+      expect(
+        {
+          for (final income in incomes)
+            '${income.month} ${income.personId}': income.income.cents,
+        },
+        {
+          '2026-11 $anaId': 950000,
+          '2026-11 $daviId': 300000,
+          '2026-12 $anaId': 820000,
+        },
+      );
+    });
+
+    test('renda sem titular vem com o titular vazio', () async {
+      await launchIncome(100000, DateTime(2026, 12, 5));
+
+      final incomes = await reports
+          .watchIncomeByPerson(from: november, to: december)
+          .first;
+
+      expect(incomes.single.personId, isNull);
+      expect(incomes.single.income.cents, 100000);
+    });
+
+    test('só conta categorias de entrada e o período pedido', () async {
+      await launch(-45990, DateTime(2026, 12, 5), category: mercado);
+      await launch(1000, DateTime(2026, 12, 6));
+      await launchIncome(500000, DateTime(2026, 10, 31), personId: anaId);
+
+      final incomes = await reports
+          .watchIncomeByPerson(from: november, to: december)
+          .first;
+
+      expect(incomes, isEmpty);
+    });
+  });
 
   group('totais por categoria e mês', () {
     test('separa entradas e saídas de cada categoria em cada mês', () async {

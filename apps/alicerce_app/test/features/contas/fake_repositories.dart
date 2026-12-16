@@ -19,6 +19,60 @@ final class FakePersonRepository implements PersonRepository {
     }
   }
 
+  /// Pessoas que [delete] recusa, com o motivo (como o banco faria).
+  final blockedRemovals = <String, PersonRemovalBlocked>{};
+
+  /// Os ids removidos (e ainda não restaurados), na ordem.
+  final deletedIds = <String>[];
+
+  var _nextId = 1;
+
+  @override
+  Future<String> create(PersonDraft draft) async {
+    final id = 'novo-${_nextId++}';
+    people.add(
+      Person(
+        id: id,
+        name: draft.name,
+        kind: draft.kind,
+        birthDate: draft.birthDate,
+      ),
+    );
+    _changes.add(null);
+    return id;
+  }
+
+  @override
+  Future<void> update(String id, PersonDraft draft) async {
+    final index = people.indexWhere((person) => person.id == id);
+    people[index] = Person(
+      id: id,
+      name: draft.name,
+      kind: people[index].kind,
+      birthDate: draft.birthDate,
+    );
+    _changes.add(null);
+  }
+
+  final _removed = <String, Person>{};
+
+  @override
+  Future<void> delete(String id) async {
+    final blocked = blockedRemovals[id];
+    if (blocked != null) throw blocked;
+    _removed[id] = people.firstWhere((person) => person.id == id);
+    people.removeWhere((person) => person.id == id);
+    deletedIds.add(id);
+    _changes.add(null);
+  }
+
+  @override
+  Future<void> restore(String id) async {
+    people.add(_removed.remove(id)!);
+    deletedIds.remove(id);
+    _changes.add(null);
+  }
+
   @override
   Future<void> setBirthDate(String personId, DateTime? birthDate) async {
     final index = people.indexWhere((person) => person.id == personId);

@@ -30,6 +30,28 @@ void main() {
 
   tearDown(() => database.close());
 
+  test(
+    'troca o nome da família, avisa quem observa e registra na fila',
+    () async {
+      final observed = expectLater(
+        repository.watchName(),
+        emitsInOrder(['Ana, Davi e Elisa', 'Família Borges']),
+      );
+
+      await repository.saveName('  Família Borges ');
+      await observed;
+
+      final outbox = await database.select(database.syncOutbox).get();
+      expect(outbox.single.entity, 'households');
+      expect(outbox.single.entityId, householdId);
+    },
+  );
+
+  test('recusa nome da família em branco', () async {
+    expect(() => repository.saveName('   '), throwsArgumentError);
+    expect(await repository.watchName().first, 'Ana, Davi e Elisa');
+  });
+
   test('família nova começa com 6 meses de reserva', () async {
     expect(await repository.watchEmergencyMonths().first, 6);
   });

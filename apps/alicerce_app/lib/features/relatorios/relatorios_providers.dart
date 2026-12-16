@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/session/repositories.dart';
 import '../../app/state/when_all_loaded.dart';
 import '../categorias/categories_provider.dart';
+import '../familia/family_providers.dart';
 import 'relatorios_controller.dart';
 
 /// O período escolhido, terminando no mês de hoje.
@@ -99,6 +100,7 @@ final canExportProvider = Provider<bool>((ref) {
 void retryReports(WidgetRef ref) => ref
   ..invalidate(categoryMonthTotalsProvider)
   ..invalidate(tagTotalsProvider)
+  ..invalidate(personMonthIncomesProvider)
   ..invalidate(categoriesProvider);
 
 Map<String, Category> _byId(List<Category> categories) => {

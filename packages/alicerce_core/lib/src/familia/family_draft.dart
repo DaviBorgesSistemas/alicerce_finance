@@ -13,12 +13,18 @@ final class FamilyDraft {
   final List<String> holders;
   final List<String> dependents;
 
+  /// Por que [name] não serve de nome da família, pronto para a tela; `null`
+  /// se serve.
+  static String? householdNameProblem(String name) =>
+      name.trim().isEmpty ? 'Dê um nome para a família.' : null;
+
   /// Problemas que impedem criar a família, prontos para a tela.
   /// Lista vazia = pode criar.
   List<String> problems() {
     final allNames = [...holders, ...dependents].map((n) => n.toLowerCase());
+    final nameProblem = householdNameProblem(householdName);
     return [
-      if (householdName.isEmpty) 'Dê um nome para a família.',
+      ?nameProblem,
       if (holders.isEmpty) 'Cadastre pelo menos um titular.',
       if (allNames.toSet().length != allNames.length)
         'Há nomes repetidos; use apelidos para diferenciar.',
