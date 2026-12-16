@@ -6,6 +6,7 @@ import 'package:alicerce_core/alicerce_core.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -249,7 +250,7 @@ void main() {
     await pumpAnnual(tester, totals: totals2026);
 
     final previous = tester.widget<IconButton>(
-      find.widgetWithIcon(IconButton, Icons.chevron_left).first,
+      find.widgetWithIcon(IconButton, LucideIcons.chevronLeft),
     );
     expect(previous.onPressed, isNull);
   });

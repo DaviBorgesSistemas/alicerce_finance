@@ -77,7 +77,7 @@ ThemeData buildAppTheme() {
         weight: FontWeight.w600,
       ).copyWith(color: colors.ink2),
       floatingLabelBehavior: FloatingLabelBehavior.always,
-      hintStyle: AppTypography.body().copyWith(color: colors.faint),
+      hintStyle: AppTypography.body().copyWith(color: colors.muted),
       helperStyle: AppTypography.small().copyWith(color: colors.muted),
       errorStyle: AppTypography.small().copyWith(color: colors.negative),
       border: _inputBorder(colors.line2),

@@ -117,6 +117,20 @@ void main() {
     },
   );
 
+  test('a busca marca como pagamento de fatura os dois lados do '
+      'pagamento', () async {
+    await buyOnCard(56000);
+    await statements.pay(payment(56000));
+
+    final found = await transactions.search('pagamento da fatura');
+
+    expect(found, hasLength(2));
+    expect(
+      found.every((transaction) => transaction.isStatementPayment),
+      isTrue,
+    );
+  });
+
   test('o pagamento abate a fatura sem apagar as compras', () async {
     await buyOnCard(56000);
 

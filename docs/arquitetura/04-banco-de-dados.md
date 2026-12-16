@@ -153,3 +153,5 @@ Regras mais complexas ficam em `alicerce_core`, com testes.
 
 ## 4.9 Volume
 Uma família ativa gera cerca de 100 a 300 lançamentos por mês, ou até ~36 mil em 10 anos. É um volume pequeno para o SQLite com os índices acima.
+
+**Medição com 36 mil lançamentos** (`cd packages/alicerce_data; dart run tool/performance_benchmark.dart`, banco em memória; refaça depois de mexer numa consulta de tela): lançamentos do mês, Início, Plano, Relatórios (12 meses e 10 anos), anos com lançamentos, faturas e uso das categorias ficam abaixo de 50 ms; a busca global (Ctrl+K), que compara o texto no Dart por causa dos acentos, leva de 250 a 350 ms; exportar os lançamentos em CSV, cerca de 0,8 s. A busca chegou a quase 3 s antes de calcular a marca de "pagamento de fatura" só para os resultados: a subconsulta dessa marca varre a tabela por `transfer_id` (não há índice) e só é barata para um mês de linhas.

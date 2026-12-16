@@ -155,7 +155,7 @@ class _MonthRow extends StatelessWidget {
                       : Formatters.percent(savingsRate).replaceFirst('-', '−'),
                   textAlign: TextAlign.end,
                   style: AppTypography.number(size: 13).copyWith(
-                    color: savingsRate == null ? colors.faint : colors.ink2,
+                    color: savingsRate == null ? colors.muted : colors.ink2,
                   ),
                 ),
               ),

@@ -17,7 +17,7 @@ O usuário é uma família que quer saber, em segundos, **se está tudo bem com 
 | Grupo | Valores |
 |---|---|
 | Fundo e superfícies | `bg #eef1ec`, `surface #ffffff`, `surface-2 #f5f7f3`, `surface-3 #eaeee7` |
-| Texto | `ink #111c17`, `ink-2 #39443e`, `muted #6f7973`, `faint #a3aba6` |
+| Texto | `ink #111c17`, `ink-2 #39443e`, `muted #606a63`, `faint #a3aba6` |
 | Linhas | `line #e4e8e1`, `line-2 #d3d9d1` |
 | Marca | `forest #0e3a2d`, `forest-2 #15493a`, `forest-3 #1e5f4d`, `lime #b4e04a`, `lime-2 #cdeb82`, `lime-soft #f0f8dc` |
 | Semânticas | positivo `#23864a`, negativo `#c4473b`, atenção `#b7791f`, âmbar `#dba514`, laranja `#df7f35`, azul `#3772bd` |

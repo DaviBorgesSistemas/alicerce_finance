@@ -191,7 +191,7 @@ class _TabScore extends StatelessWidget {
             text: suffix,
             style: AppTypography.small().copyWith(
               color: context.colors.muted,
-              fontSize: 11,
+              fontSize: 12,
             ),
           ),
         ],

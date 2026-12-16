@@ -40,7 +40,7 @@ class AppColors extends ThemeExtension<AppColors> {
     surface3: Color(0xFFEAEEE7),
     ink: Color(0xFF111C17),
     ink2: Color(0xFF39443E),
-    muted: Color(0xFF6F7973),
+    muted: Color(0xFF606A63),
     faint: Color(0xFFA3ABA6),
     line: Color(0xFFE4E8E1),
     line2: Color(0xFFD3D9D1),

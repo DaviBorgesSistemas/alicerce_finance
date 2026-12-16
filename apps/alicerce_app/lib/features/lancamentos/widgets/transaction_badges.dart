@@ -97,7 +97,6 @@ class TagChips extends StatelessWidget {
           ),
         IconButton(
           tooltip: 'Adicionar tag',
-          visualDensity: VisualDensity.compact,
           icon: Icon(LucideIcons.plus, size: 15, color: colors.muted),
           onPressed: onAdd,
         ),

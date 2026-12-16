@@ -23,7 +23,7 @@ class KeyCap extends StatelessWidget {
         label,
         style: AppTypography.small(
           weight: FontWeight.w700,
-        ).copyWith(fontSize: 11, color: colors.muted),
+        ).copyWith(fontSize: 12, color: colors.muted),
       ),
     );
   }

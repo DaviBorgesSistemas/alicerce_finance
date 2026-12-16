@@ -88,7 +88,7 @@ class ReportAmount extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final color = value.isZero
-        ? colors.faint
+        ? colors.muted
         : value.isNegative
         ? colors.negative
         : isSigned

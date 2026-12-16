@@ -167,7 +167,7 @@ class _SortableTitle extends StatelessWidget {
                   ? (isAscending ? LucideIcons.arrowUp : LucideIcons.arrowDown)
                   : LucideIcons.chevronsUpDown,
               size: 13,
-              color: isActive ? colors.forest2 : colors.faint,
+              color: isActive ? colors.forest2 : colors.muted,
             ),
           ],
         ),

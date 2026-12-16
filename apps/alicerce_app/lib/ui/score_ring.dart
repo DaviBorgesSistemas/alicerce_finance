@@ -50,7 +50,7 @@ class ScoreRing extends StatelessWidget {
                 'de 100',
                 style: AppTypography.small().copyWith(
                   color: colors.muted,
-                  fontSize: 10,
+                  fontSize: 12,
                 ),
               ),
             ],

@@ -381,6 +381,6 @@ class _Dash extends StatelessWidget {
     '—',
     textAlign: TextAlign.end,
     semanticsLabel: meaning,
-    style: AppTypography.number(size: 13).copyWith(color: context.colors.faint),
+    style: AppTypography.number(size: 13).copyWith(color: context.colors.muted),
   );
 }

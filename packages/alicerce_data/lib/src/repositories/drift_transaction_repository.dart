@@ -74,27 +74,66 @@ final class DriftTransactionRepository implements TransactionRepository {
   /// comparado no Dart. Para não montar um [Transaction] de cada linha da
   /// família, só os que casam são convertidos, e a leitura para ao completar
   /// o [limit] (as linhas vêm da mais recente para a mais antiga).
+  ///
+  /// A marca de pagamento de fatura (uma consulta por lançamento com
+  /// transferência) só é calculada para os que casaram: com ~36 mil
+  /// lançamentos, calculá-la para todos levava quase 3 s.
   @override
   Future<List<Transaction>> search(String text, {int limit = 8}) async {
     final searchKey = normalizeForSearch(text);
     if (searchKey.isEmpty) return const [];
 
-    final rows = await _selectWithTags('ORDER BY t.date DESC, t.id DESC').get();
-    final found = <Transaction>[];
+    final rows = await _selectWithTags(
+      'ORDER BY t.date DESC, t.id DESC',
+      paymentFlagSql: '0',
+    ).get();
+    final matches = <QueryRow>[];
     for (final row in rows) {
       if (!_rowContains(row, searchKey)) continue;
-      found.add(_toTransaction(row));
-      if (found.length == limit) break;
+      matches.add(row);
+      if (matches.length == limit) break;
     }
-    return found;
+    final paymentTransferIds = await _statementPaymentTransferIds(matches);
+    return [
+      for (final row in matches)
+        toTransaction(
+          _database.transactions.map(row.data),
+          joinedTags: row.read<String?>('joined_tags'),
+          isStatementPayment: paymentTransferIds.contains(
+            row.read<String?>('transfer_id'),
+          ),
+        ),
+    ];
+  }
+
+  /// Dos lançamentos de [rows], os `transfer_id` que são pagamento de fatura.
+  Future<Set<String>> _statementPaymentTransferIds(List<QueryRow> rows) async {
+    final transferIds = {
+      for (final row in rows) ?row.read<String?>('transfer_id'),
+    };
+    if (transferIds.isEmpty) return {};
+    final placeholders = List.filled(transferIds.length, '?').join(', ');
+    final paymentRows = await _database
+        .customSelect(
+          'SELECT DISTINCT transfer_id FROM transactions '
+          'WHERE card_id IS NOT NULL AND transfer_id IN ($placeholders)',
+          variables: [for (final id in transferIds) Variable(id)],
+          readsFrom: {_database.transactions},
+        )
+        .get();
+    return {for (final row in paymentRows) row.read<String>('transfer_id')};
   }
 
   /// Lançamentos não excluídos da família, com as tags juntas e a marca de
   /// pagamento de fatura. [filterAndOrder] continua o `WHERE` (começando
   /// por `AND`) ou já traz o `ORDER BY`; suas variáveis começam em `?2`.
+  ///
+  /// [paymentFlagSql] é a expressão de `is_statement_payment`; quem não usa a
+  /// marca passa `'0'` para evitar a subconsulta.
   Selectable<QueryRow> _selectWithTags(
     String filterAndOrder, {
     List<Variable> extraVariables = const [],
+    String paymentFlagSql = _isStatementPaymentSql,
   }) => _database.customSelect(
     'SELECT t.*, ('
     '  SELECT group_concat(tag.name, char(31))'
@@ -102,7 +141,7 @@ final class DriftTransactionRepository implements TransactionRepository {
     '  WHERE link.transaction_id = t.id'
     '    AND link.deleted_at IS NULL AND tag.deleted_at IS NULL'
     ') AS joined_tags, '
-    '$_isStatementPaymentSql AS is_statement_payment '
+    '$paymentFlagSql AS is_statement_payment '
     'FROM transactions t '
     'WHERE t.household_id = ?1 AND t.deleted_at IS NULL '
     '$filterAndOrder',
