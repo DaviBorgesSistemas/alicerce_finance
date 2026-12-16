@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../features/alertas/widgets/alerts_menu.dart';
+import '../../features/backup/automatic_backup_dialog.dart';
 import '../../features/backup/backup_actions.dart';
 import '../../features/busca/key_cap.dart';
 import '../../features/busca/search_palette.dart';
@@ -61,7 +63,7 @@ class TopBar extends StatelessWidget {
             ),
           ),
           const _SearchButton(),
-          const _AlertsButton(),
+          const AlertsMenu(),
           const _FamilyMenu(),
         ],
       ),
@@ -95,29 +97,6 @@ class _SearchButton extends StatelessWidget {
   }
 }
 
-class _AlertsButton extends StatelessWidget {
-  const _AlertsButton();
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    return IconButton(
-      tooltip: 'Sem alertas',
-      onPressed: () {},
-      icon: const Icon(LucideIcons.bell, size: 19),
-      style: IconButton.styleFrom(
-        fixedSize: const Size.square(AppSizes.minimumTapTarget),
-        backgroundColor: colors.surface,
-        foregroundColor: colors.ink2,
-        side: BorderSide(color: colors.line2),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppSizes.radiusSmall),
-        ),
-      ),
-    );
-  }
-}
-
 /// Avatar com a inicial da família e o menu com backup, exportação, "Trocar
 /// senha" e "Bloquear agora".
 class _FamilyMenu extends ConsumerWidget {
@@ -142,6 +121,11 @@ class _FamilyMenu extends ConsumerWidget {
           leadingIcon: const Icon(LucideIcons.download, size: 18),
           onPressed: () => BackupActions(ref).exportBackup(context),
           child: const Text('Exportar backup'),
+        ),
+        MenuItemButton(
+          leadingIcon: const Icon(LucideIcons.folderSync, size: 18),
+          onPressed: () => showAutomaticBackupDialog(context),
+          child: const Text('Backup automático'),
         ),
         MenuItemButton(
           leadingIcon: const Icon(LucideIcons.upload, size: 18),

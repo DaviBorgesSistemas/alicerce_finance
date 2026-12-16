@@ -16,6 +16,8 @@ import 'package:intl/date_symbol_data_local.dart';
 import '../contas/fake_repositories.dart';
 import '../lancamentos/fake_lancamentos_repositories.dart';
 
+import '../backup/fake_backup_files.dart';
+
 /// A sessão não importa aqui: só precisa existir para o menu de backup.
 class _FixedSession extends SessionController {
   @override
@@ -127,6 +129,9 @@ void main() {
             FakeCategorizationRuleRepository(),
           ),
           backupRepositoryProvider.overrideWithValue(_NoBackupRepository()),
+          backupSettingsRepositoryProvider.overrideWithValue(
+            FakeBackupSettingsRepository(),
+          ),
           clockProvider.overrideWithValue(() => DateTime(2026, 12, 13)),
         ],
         child: MaterialApp.router(theme: buildAppTheme(), routerConfig: router),

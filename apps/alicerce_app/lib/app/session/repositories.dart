@@ -75,6 +75,31 @@ final backupRepositoryProvider = Provider<BackupRepository>((ref) {
   );
 });
 
+final backupSettingsRepositoryProvider = Provider<BackupSettingsRepository>((
+  ref,
+) {
+  final session = _unlockedSession(ref);
+  return DriftBackupSettingsRepository(
+    database: session.connection.database,
+    now: ref.watch(clockProvider),
+  );
+});
+
+final notificationSettingsRepositoryProvider =
+    Provider<NotificationSettingsRepository>((ref) {
+      final session = _unlockedSession(ref);
+      return DriftNotificationSettingsRepository(
+        database: session.connection.database,
+        now: ref.watch(clockProvider),
+      );
+    });
+
+/// A proteção por senha do arquivo de backup; os testes trocam por uma de
+/// custo mínimo para não esperar a derivação de chave.
+final backupProtectionProvider = Provider<BackupProtection>(
+  (_) => const BackupProtection(),
+);
+
 final categoryRepositoryProvider = Provider<CategoryRepository>((ref) {
   final session = _unlockedSession(ref);
   return DriftCategoryRepository(

@@ -25,7 +25,7 @@ Os IDs (`LAN-01`, `PLA-03`…) servem para citar o item no roadmap e nas tarefas
 |---|---|---|---|---|
 | GER-01 | Menu lateral | Início, Lançamentos, Plano, Futuro, Patrimônio, Investimentos, Proteção, Contas e cartões. Em "Geral": Categorias | P, R | Protótipo |
 | GER-02 | Saudação no Início | "Bom dia / Boa tarde / Boa noite, {nome da família}!", conforme a hora | P, R | Protótipo |
-| GER-03 | Sino de alertas | Mostra um ponto quando há lançamentos sem categoria no mês atual. O clique abre Lançamentos já filtrado | P, R | Protótipo |
+| GER-03 | Sino de alertas | Mostra a contagem de alertas e, no clique, a lista: lançamentos sem categoria no mês, metas estouradas, cartão acima de 80% do limite, faturas, parcelas e renovações dos próximos 7 dias e saldos desatualizados; cada um abre a tela do problema. Os mesmos alertas vão para o Centro de Notificações do Windows | P, R | Feito no Alicerce (Fase 4, [ADR 0015](../adr/0015-notificacoes-locais.md)) |
 | GER-04 | Menu do usuário | Avatar com a inicial, nome da família e nº de membros. Opções: perfil da família, exportar backup, importar backup, restaurar dados de exemplo | P, R | Protótipo |
 | GER-05 | Segundo ícone no cabeçalho | Ícone ao lado do sino no app de referência (parece novidades ou tutoriais) | R | A confirmar |
 | GER-06 | Dicas de primeiro uso | Balões explicativos, ex.: "Acompanhe a distribuição dos lançamentos por categorias aqui" | R | Lacuna |
@@ -200,9 +200,11 @@ Os IDs (`LAN-01`, `PLA-03`…) servem para citar o item no roadmap e nas tarefas
 | ID | Funcionalidade | Detalhes | Fontes | Situação |
 |---|---|---|---|---|
 | DAD-01 | Salvamento automático | Estado salvo a cada alteração (no protótipo, `localStorage`) | P | Protótipo |
-| DAD-02 | Exportar backup | Arquivo `alicerce-backup-AAAA-MM-DD.json` | P | Protótipo; no Alicerce (Fase 1) pelo menu da família, sem criptografia |
+| DAD-02 | Exportar backup | Arquivo `alicerce-backup-AAAA-MM-DD.json` | P | Protótipo; no Alicerce pelo menu da família, com senha opcional no arquivo (Argon2id + AES-256-GCM, [ADR 0014](../adr/0014-backup-protegido-e-copia-automatica.md)) |
 | DAD-03 | Importar backup | Valida a versão e a lista de lançamentos antes de substituir | P | Protótipo; no Alicerce (Fase 1) mostra o resumo e pede confirmação antes de substituir tudo |
 | DAD-08 | Exportar lançamentos em CSV | Todos os lançamentos (sem os excluídos) para planilha, com os nomes de categoria, conta e tags | R | Feito no Alicerce (Fase 1); filtrado por período e PDF ficam para depois |
+| DAD-09 | Lembrete de backup | Cartão na Início quando o último backup passou de 30 dias, com "Fazer backup agora" | R | Feito no Alicerce (Fase 4) |
+| DAD-10 | Backup automático em pasta | Ao abrir o app, copia o backup (protegido pela senha do app) para a pasta escolhida a cada 7 dias | R | Feito no Alicerce (Fase 4) |
 | DAD-04 | Restaurar dados de exemplo | Volta ao estado inicial, com confirmação | P | Protótipo |
 | DAD-05 | Dados de exemplo | 3 meses de lançamentos da família, contas, cartões, plano, projetos e investimentos | P | Protótipo |
 | DAD-06 | Migração de versão | Converte dados salvos com o nome antigo do projeto e atualiza as cores padrão | P | Protótipo |

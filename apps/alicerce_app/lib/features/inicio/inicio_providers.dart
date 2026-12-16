@@ -88,23 +88,27 @@ final recentTransactionsProvider = StreamProvider<List<Transaction>>(
   (ref) => ref.watch(transactionRepositoryProvider).watchRecent(),
 );
 
-/// As metas do mês mais perto de estourar.
-final homeGoalsProvider = Provider<AsyncValue<List<CategoryGoal>>>((ref) {
+/// Todas as metas de gasto e investimento do mês de hoje, com o gasto até
+/// agora.
+final homeMonthGoalsProvider = Provider<AsyncValue<List<CategoryGoal>>>((ref) {
   final month = ref.watch(homeMonthProvider);
   final history = ref.watch(budgetHistoryProvider);
   final categories = ref.watch(categoriesProvider);
   final spending = ref.watch(spendingProvider((from: month, to: month)));
   return whenAllLoaded(
     [history, categories, spending],
-    () => mostAdvancedGoals(
-      buildCategoryGoals(
-        categories: categories.requireValue,
-        history: history.requireValue,
-        spending: spending.requireValue,
-        month: month,
-        period: PlanPeriod.monthly,
-        sort: GoalSort.spent,
-      ),
+    () => buildCategoryGoals(
+      categories: categories.requireValue,
+      history: history.requireValue,
+      spending: spending.requireValue,
+      month: month,
+      period: PlanPeriod.monthly,
+      sort: GoalSort.spent,
     ),
   );
 });
+
+/// As metas do mês mais perto de estourar.
+final homeGoalsProvider = Provider<AsyncValue<List<CategoryGoal>>>(
+  (ref) => ref.watch(homeMonthGoalsProvider).whenData(mostAdvancedGoals),
+);

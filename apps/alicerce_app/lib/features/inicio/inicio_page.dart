@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme/app_sizes.dart';
+import '../backup/widgets/backup_reminder_card.dart';
 import '../patrimonio/patrimonio_providers.dart';
 import 'widgets/health_card.dart';
 import 'widgets/month_goals_card.dart';
@@ -42,6 +43,7 @@ class InicioPage extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: AppSizes.gridGap,
                 children: [
+                  const BackupReminderCard(),
                   const HealthCard(),
                   const QuickCards(),
                   if (contentWidth >= _threeListsMinWidth)

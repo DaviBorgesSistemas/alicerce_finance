@@ -19,9 +19,9 @@ Dados financeiros da família são sensíveis. Na v1 tudo fica no computador, en
 | Item | Decisão | Status |
 |---|---|---|
 | Formato | JSON versionado com todos os dados da família ([ADR 0008](../adr/0008-backup-por-exportacao-json.md)) | Aceito |
-| Proteção do arquivo | Opção de **proteger o backup com senha** (AES-256-GCM, chave derivada da senha com Argon2id ou PBKDF2). Na Fase 1 o backup sai **sem criptografia** e a tela avisa para guardá-lo em lugar seguro; a proteção entra junto com a criptografia dos lotes da sincronização (Fase 6) | Proposto |
-| Lembrete | Aviso na Início quando o último backup tiver mais de 30 dias | Proposto |
-| Cópia automática | Exportar para uma pasta escolhida (ex.: OneDrive) ao fechar o app | Proposto |
+| Proteção do arquivo | Opção de **proteger o backup com senha** a cada exportação: AES-256-GCM, chave derivada com Argon2id ([ADR 0014](../adr/0014-backup-protegido-e-copia-automatica.md)). Sem senha, o backup sai legível e a tela avisa para guardá-lo em lugar seguro | Aceito |
+| Lembrete | Aviso na Início quando o último backup tiver mais de 30 dias | Aceito |
+| Cópia automática | Ao abrir o app, se a última cópia tem 7 dias ou mais, grava um backup **protegido pela senha do app** na pasta escolhida (ex.: OneDrive); a senha fica só na memória da sessão | Aceito |
 | Teste de restauração | Importar um backup recém-gerado num banco temporário e comparar contagens e somas (teste automatizado, feito em `drift_backup_repository_test.dart`) | Aceito |
 | Arquivo não confiável | Ao restaurar, só viram SQL tabelas e colunas que existem no esquema (valores sempre vinculados); limite de 100 MB; uma família por arquivo; tudo numa transação, com conferência das referências no fim. No CSV, texto que começa com `=`, `+`, `-` ou `@` é gravado como texto, para a planilha não executar fórmulas | Aceito |
 
@@ -45,6 +45,7 @@ Aceito ([ADR 0009](../adr/0009-sincronizacao-por-pasta-compartilhada.md)). A pas
 | Injeção SQL | Consultas do drift são parametrizadas; SQL manual só com variáveis vinculadas |
 | Arquivo de importação malicioso | Só CSV e OFX (`.csv`, `.ofx`, `.qfx`), limite de 10 MB (`maxStatementBytes`), leitura como texto; o arquivo nunca é executado. **Aceito** |
 | Dados em logs | Logs sem valores, descrições, nomes ou senhas; só IDs e tipos de erro |
+| Avisos do Windows | O Centro de Notificações guarda o histórico e aparece a quem está perto da tela: o aviso não leva valores em reais, só o nome do cartão, da categoria ou da parcela ([ADR 0015](../adr/0015-notificacoes-locais.md)) |
 | Dependências vulneráveis | Revisão das dependências a cada atualização; poucas dependências |
 | Instalador adulterado | Distribuição só pelo canal oficial; assinatura de código avaliada em [Build e distribuição](06-build-e-distribuicao.md) |
 | Tela à vista | Opção de ocultar valores, como o "olho" dos apps de banco (Proposto) |

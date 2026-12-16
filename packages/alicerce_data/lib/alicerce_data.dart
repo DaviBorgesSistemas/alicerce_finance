@@ -20,8 +20,13 @@ export 'src/importacao/file_statement_reader.dart'
     show FileStatementReader, maxStatementBytes, statementFileSha256;
 export 'src/repositories/drift_account_repository.dart'
     show DriftAccountRepository;
+export 'src/backup/backup_protection.dart' show Argon2Cost, BackupProtection;
 export 'src/repositories/drift_backup_repository.dart'
     show DriftBackupRepository;
+export 'src/repositories/drift_backup_settings_repository.dart'
+    show DriftBackupSettingsRepository;
+export 'src/repositories/drift_notification_settings_repository.dart'
+    show DriftNotificationSettingsRepository;
 export 'src/repositories/drift_budget_repository.dart'
     show DriftBudgetRepository;
 export 'src/repositories/drift_card_statement_repository.dart'

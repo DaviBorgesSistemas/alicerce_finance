@@ -37,6 +37,7 @@
 | Tema | `ThemeData` próprio com os tokens do protótipo (`docs/prototipo/alicerce/css/styles.css`) | Aceito (segue o protótipo) |
 | Janela | `window_manager` (tamanho mínimo, posição lembrada) | Aceito |
 | Arquivos | `file_selector` (abrir CSV/OFX, salvar backup) | Aceito |
+| Avisos do sistema | `local_notifier` (toast do Windows; [ADR 0015](../adr/0015-notificacoes-locais.md)) | Aceito |
 | Ícones | **Lucide** (`lucide_icons_flutter`, licença ISC), ícones de linha como os do protótipo | Aceito |
 
 ## Qualidade

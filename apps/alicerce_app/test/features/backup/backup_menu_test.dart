@@ -4,16 +4,18 @@ import 'package:alicerce_app/app/session/repositories.dart';
 import 'package:alicerce_app/app/session/session.dart';
 import 'package:alicerce_app/app/shell/top_bar.dart';
 import 'package:alicerce_app/app/theme/app_theme.dart';
+import 'package:alicerce_app/features/alertas/alert_providers.dart';
 import 'package:alicerce_app/features/backup/backup_files.dart';
 import 'package:alicerce_app/features/familia/family_providers.dart';
 import 'package:alicerce_core/alicerce_core.dart';
 import 'package:alicerce_data/alicerce_data.dart';
 import 'package:drift/native.dart';
-import 'package:file_selector/file_selector.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+
+import 'fake_backup_files.dart';
 
 /// A sessão aberta de sempre, que só anota o pedido de reler a família.
 class _RecordingSession extends SessionController {
@@ -45,25 +47,25 @@ final class _FakeBackupRepository implements BackupRepository {
   Future<String> exportTransactionsCsv() async => 'Data;Valor\r\n';
 }
 
-final class _FakeBackupFiles implements BackupFiles {
-  /// O texto que o "seletor" devolve ao pedir um backup; `null` = cancelou.
-  String? pickedText;
+/// Custo mínimo: os testes de tela não esperam a derivação de chave de verdade.
+const _fastProtection = BackupProtection(
+  cost: Argon2Cost(memoryKibibytes: 64, iterations: 1, parallelism: 1),
+);
 
-  /// Nome sugerido → conteúdo, dos arquivos salvos.
-  final saved = <String, String>{};
-
-  @override
-  Future<String?> saveText({
-    required String suggestedName,
-    required String content,
-    required XTypeGroup type,
-  }) async {
-    saved[suggestedName] = content;
-    return r'C:\Backups\' + suggestedName;
+/// A proteção roda em outro isolate, fora do relógio falso dos testes de
+/// widget: dá tempo real para ela terminar, até [isDone] ser verdadeiro, e
+/// redesenha a tela.
+Future<void> _settleWithIsolates(
+  WidgetTester tester, {
+  required bool Function() isDone,
+}) async {
+  for (var attempt = 0; attempt < 200 && !isDone(); attempt++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 25)),
+    );
+    await tester.pump(const Duration(milliseconds: 25));
   }
-
-  @override
-  Future<String?> pickBackupText() async => pickedText;
+  await tester.pumpAndSettle();
 }
 
 void main() {
@@ -86,7 +88,8 @@ void main() {
   );
 
   late _FakeBackupRepository repository;
-  late _FakeBackupFiles files;
+  late FakeBackupFiles files;
+  late FakeBackupSettingsRepository settings;
   late _RecordingSession session;
 
   Future<void> pumpMenu(WidgetTester tester) async {
@@ -111,15 +114,22 @@ void main() {
       ),
     );
     repository = _FakeBackupRepository(document);
-    files = _FakeBackupFiles();
+    files = FakeBackupFiles();
+    settings = FakeBackupSettingsRepository();
 
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           sessionProvider.overrideWith(() => session),
+          appAlertsProvider.overrideWithValue(const AsyncData([])),
+          notificationSettingsProvider.overrideWith(
+            (_) => Stream.value(const NotificationSettings()),
+          ),
           householdNameProvider.overrideWith((_) => Stream.value('Ana e Davi')),
           backupRepositoryProvider.overrideWithValue(repository),
           backupFilesProvider.overrideWithValue(files),
+          backupSettingsRepositoryProvider.overrideWithValue(settings),
+          backupProtectionProvider.overrideWithValue(_fastProtection),
           clockProvider.overrideWithValue(() => DateTime(2026, 12, 14)),
         ],
         child: MaterialApp(
@@ -135,11 +145,13 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('exportar backup salva o arquivo com a data e avisa que ele não '
-      'é criptografado', (tester) async {
+  testWidgets('exportar backup sem senha salva o arquivo com a data, avisa '
+      'que não é criptografado e anota o backup', (tester) async {
     await pumpMenu(tester);
 
     await tester.tap(find.text('Exportar backup'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Salvar sem senha'));
     await tester.pumpAndSettle();
 
     expect(files.saved.keys, ['alicerce-backup-2026-12-14.json']);
@@ -154,6 +166,68 @@ void main() {
       findsOneWidget,
     );
     expect(find.textContaining('não é criptografado'), findsOneWidget);
+    expect((await settings.read()).lastBackupAt, DateTime(2026, 12, 14));
+  });
+
+  testWidgets('exportar backup com senha grava o arquivo protegido, que só '
+      'abre com a senha', (tester) async {
+    await pumpMenu(tester);
+
+    await tester.tap(find.text('Exportar backup'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).at(0), 'senha-da-familia');
+    await tester.enterText(find.byType(TextField).at(1), 'senha-da-familia');
+    await tester.tap(find.text('Proteger e salvar'));
+    await _settleWithIsolates(tester, isDone: () => files.saved.isNotEmpty);
+
+    expect(files.saved.keys, ['alicerce-backup-2026-12-14-protegido.json']);
+    final protectedText = files.saved.values.single;
+    expect(BackupProtection.isProtected(protectedText), isTrue);
+    expect(protectedText, isNot(contains('transactions')));
+    final opened = await tester.runAsync(
+      () => _fastProtection.unprotect(
+        protectedText,
+        password: 'senha-da-familia',
+      ),
+    );
+    expect(
+      BackupDocument.parse(
+        opened!,
+        currentSchemaVersion: currentSchemaVersion,
+      ).preview.transactionCount,
+      1,
+    );
+    expect(find.textContaining('Sem ela, não há como abri-lo'), findsOneWidget);
+    expect((await settings.read()).lastBackupAt, DateTime(2026, 12, 14));
+  });
+
+  testWidgets('senhas diferentes ou curtas não salvam o backup', (
+    tester,
+  ) async {
+    await pumpMenu(tester);
+
+    await tester.tap(find.text('Exportar backup'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).at(0), 'curta');
+    await tester.enterText(find.byType(TextField).at(1), 'outra');
+    await tester.tap(find.text('Proteger e salvar'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Use pelo menos 8 caracteres.'), findsOneWidget);
+    expect(find.text('As senhas não são iguais.'), findsOneWidget);
+    expect(files.saved, isEmpty);
+  });
+
+  testWidgets('cancelar a pergunta da senha não salva nada', (tester) async {
+    await pumpMenu(tester);
+
+    await tester.tap(find.text('Exportar backup'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cancelar'));
+    await tester.pumpAndSettle();
+
+    expect(files.saved, isEmpty);
+    expect((await settings.read()).lastBackupAt, isNull);
   });
 
   testWidgets('exportar lançamentos salva um CSV', (tester) async {
@@ -188,7 +262,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(repository.restored, isEmpty);
 
-    await tester.tap(find.byType(MenuAnchor).first);
+    await tester.tap(find.byType(MenuAnchor).last);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Importar backup'));
     await tester.pumpAndSettle();
@@ -223,6 +297,68 @@ void main() {
 
     expect(find.text('Restaurar este backup?'), findsNothing);
     expect(find.byType(SnackBar), findsNothing);
+  });
+
+  testWidgets('importar backup protegido pede a senha, recusa a errada e '
+      'segue para a confirmação com a certa', (tester) async {
+    await pumpMenu(tester);
+    files.pickedText = await tester.runAsync(
+      () => _fastProtection.protect(
+        document.toJson(),
+        password: 'senha-da-familia',
+      ),
+    );
+
+    await tester.tap(find.text('Importar backup'));
+    await tester.pumpAndSettle();
+    expect(find.text('Este backup tem senha'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'senha-errada-aqui');
+    await tester.tap(find.text('Abrir backup'));
+    await _settleWithIsolates(
+      tester,
+      isDone: () =>
+          find.textContaining('A senha não confere').evaluate().isNotEmpty,
+    );
+    expect(find.textContaining('A senha não confere'), findsOneWidget);
+    expect(find.text('Restaurar este backup?'), findsNothing);
+
+    await tester.enterText(find.byType(TextField), 'senha-da-familia');
+    await tester.tap(find.text('Abrir backup'));
+    await _settleWithIsolates(
+      tester,
+      isDone: () => find.text('Restaurar este backup?').evaluate().isNotEmpty,
+    );
+
+    expect(find.text('Restaurar este backup?'), findsOneWidget);
+    expect(
+      find.textContaining('1 lançamento, 1 conta e 0 cartões'),
+      findsOneWidget,
+    );
+    expect(repository.restored, isEmpty);
+  });
+
+  testWidgets('backup automático: escolhe a pasta e desliga', (tester) async {
+    await pumpMenu(tester);
+    files.pickedFolder = r'D:\OneDrive\Alicerce';
+
+    await tester.tap(find.text('Backup automático'));
+    await tester.pumpAndSettle();
+    expect(find.text('Desligado: nenhuma pasta escolhida.'), findsOneWidget);
+    expect(find.text('Ainda não foi feito nenhum backup.'), findsOneWidget);
+
+    await tester.tap(find.text('Escolher pasta'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining(r'D:\OneDrive\Alicerce'), findsOneWidget);
+    expect(
+      (await settings.read()).automaticCopyFolder,
+      r'D:\OneDrive\Alicerce',
+    );
+
+    await tester.tap(find.text('Desligar'));
+    await tester.pumpAndSettle();
+    expect((await settings.read()).isAutomaticCopyEnabled, isFalse);
+    expect(find.text('Desligado: nenhuma pasta escolhida.'), findsOneWidget);
   });
 
   testWidgets('importar backup do protótipo converte o arquivo, avisa o que '

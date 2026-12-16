@@ -29,7 +29,7 @@
 | Exclusão | **Lógica** (`deleted_at`) em todas as tabelas sincronizáveis. `archived_at` esconde contas, cartões e categorias sem excluir. |
 | Unicidade | Índices únicos parciais `WHERE deleted_at IS NULL`, para permitir recriar algo excluído |
 
-`settings` (preferências do aparelho), `audit_log` (histórico local), `sync_outbox` e `sync_peers` (controle da sincronização) **não** seguem as regras de sincronização.
+`settings` (preferências do aparelho: chaves `sync`, `backup`, esta com a pasta da cópia automática e as datas do último backup, e `notifications`, com o aviso do Windows ligado ou desligado e os alertas já avisados), `audit_log` (histórico local), `sync_outbox` e `sync_peers` (controle da sincronização) **não** seguem as regras de sincronização.
 
 ## 4.3 Modelo de dados
 ```mermaid

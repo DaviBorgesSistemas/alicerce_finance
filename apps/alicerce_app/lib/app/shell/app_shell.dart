@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../features/alertas/notifications_host.dart';
+import '../../features/backup/automatic_backup.dart';
+import '../../features/backup/backup_providers.dart';
 import '../navigation/destinations.dart';
 import '../session/idle_lock.dart';
 import '../session/family_name.dart';
@@ -21,31 +24,41 @@ class AppShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final destination = Destination.fromPath(location);
     final familyName = ref.watch(familyNameProvider);
+    ref.listen(automaticBackupProvider, (_, result) {
+      final failure = result.value;
+      if (failure is! AutomaticBackupFailed) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(failure.message)));
+    });
 
     return IdleLock(
-      child: AppShortcuts(
-        child: Scaffold(
-          body: LayoutBuilder(
-            builder: (context, constraints) => Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Sidebar(
-                  current: destination,
-                  isCompact: constraints.maxWidth < AppSizes.compactBreakpoint,
-                ),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      TopBar(
-                        title: _pageTitle(destination, familyName),
-                        subtitle: destination?.subtitle ?? '',
-                      ),
-                      Expanded(child: child),
-                    ],
+      child: NotificationsHost(
+        child: AppShortcuts(
+          child: Scaffold(
+            body: LayoutBuilder(
+              builder: (context, constraints) => Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Sidebar(
+                    current: destination,
+                    isCompact:
+                        constraints.maxWidth < AppSizes.compactBreakpoint,
                   ),
-                ),
-              ],
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        TopBar(
+                          title: _pageTitle(destination, familyName),
+                          subtitle: destination?.subtitle ?? '',
+                        ),
+                        Expanded(child: child),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

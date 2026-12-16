@@ -1,6 +1,7 @@
 import 'package:alicerce_app/app/alicerce_app.dart';
 import 'package:alicerce_app/app/session/session.dart';
 import 'package:alicerce_app/features/agenda/agenda_providers.dart';
+import 'package:alicerce_app/features/alertas/alert_providers.dart';
 import 'package:alicerce_app/features/categorias/categories_provider.dart';
 import 'package:alicerce_app/features/familia/family_providers.dart';
 import 'package:alicerce_app/features/futuro/futuro_providers.dart';
@@ -76,6 +77,10 @@ final _emptyHomeOverrides = [
   peopleProvider.overrideWith((_) => Stream.value(const [])),
   householdNameProvider.overrideWith((_) => Stream.value('Família Borges')),
   upcomingEventsProvider.overrideWith((_, _) => const AsyncData([])),
+  appAlertsProvider.overrideWithValue(const AsyncData([])),
+  notificationSettingsProvider.overrideWith(
+    (_) => Stream.value(const NotificationSettings()),
+  ),
 ];
 
 void main() {

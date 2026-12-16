@@ -20,7 +20,25 @@ abstract interface class BackupFiles {
   /// cancelar. Lança [BackupTooLarge] se o arquivo passar do limite, sem
   /// ler o conteúdo, e [UnreadableBackup] se não for texto.
   Future<String?> pickBackupText();
+
+  /// Pede uma pasta e devolve o caminho dela, ou `null` se o usuário cancelar.
+  Future<String?> pickFolder();
+
+  /// Grava [content] em [folder] com o nome [fileName], sem perguntar nada
+  /// (cópia automática). A pasta precisa existir: se sumiu (pendrive fora,
+  /// pasta apagada), lança [FileSystemException] em vez de recriá-la.
+  Future<String> saveTextInFolder({
+    required String folder,
+    required String fileName,
+    required String content,
+  });
 }
+
+/// Nome do arquivo de backup do dia [date]. O protegido ganha o sufixo
+/// "-protegido" para a família saber qual precisa de senha.
+String backupFileName(DateTime date, {required bool isProtected}) =>
+    'alicerce-backup-${toStoredDate(date)}${isProtected ? '-protegido' : ''}'
+    '.json';
 
 final backupFilesProvider = Provider<BackupFiles>(
   (_) => const DiskBackupFiles(),
@@ -48,6 +66,23 @@ final class DiskBackupFiles implements BackupFiles {
     if (location == null) return null;
     await File(location.path).writeAsString(content, encoding: utf8);
     return location.path;
+  }
+
+  @override
+  Future<String?> pickFolder() => getDirectoryPath();
+
+  @override
+  Future<String> saveTextInFolder({
+    required String folder,
+    required String fileName,
+    required String content,
+  }) async {
+    if (!await Directory(folder).exists()) {
+      throw FileSystemException('A pasta não existe', folder);
+    }
+    final file = File('$folder${Platform.pathSeparator}$fileName');
+    await file.writeAsString(content, encoding: utf8);
+    return file.path;
   }
 
   @override

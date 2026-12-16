@@ -13,6 +13,7 @@ dependencies:
     path: ../alicerce_core
   archive: ^4.7.1
   crypto: ^3.0.0
+  cryptography: ^2.9.0
   csv: ^8.1.0
   drift: ">=2.34.0 <2.35.0"
   sqlite3: ^3.5.2

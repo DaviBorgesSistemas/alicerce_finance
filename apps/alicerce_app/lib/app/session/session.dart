@@ -55,7 +55,15 @@ class SessionController extends Notifier<SessionState> {
   final _throttle = UnlockThrottle();
   static const _ids = UuidV7Generator();
 
+  /// A senha com que o banco está aberto, só na memória e só enquanto o app
+  /// está desbloqueado. Serve à cópia automática do backup, que protege o
+  /// arquivo com a mesma senha do app (nunca é gravada em disco).
+  String? _openPassword;
+
   File get _file => ref.read(databaseFileProvider);
+
+  /// A senha do app, se o banco está aberto agora.
+  String? get openPassword => _openPassword;
 
   @override
   SessionState build() =>
@@ -135,6 +143,7 @@ class SessionController extends Notifier<SessionState> {
       currentPassword: currentPassword,
       newPassword: newPassword,
     );
+    _openPassword = newPassword;
   }
 
   /// Fecha o banco e volta para a tela de senha.
@@ -145,6 +154,7 @@ class SessionController extends Notifier<SessionState> {
       _ => null,
     };
     if (connection == null) return;
+    _openPassword = null;
     state = const Locked();
     await connection.database.close();
   }
@@ -152,6 +162,7 @@ class SessionController extends Notifier<SessionState> {
   Future<OpenConnection> _open(String password) async {
     final database = AppDatabase(await openEncryptedDatabase(_file, password));
     final writer = await SyncedWriter.open(database);
+    _openPassword = password;
     return OpenConnection(database: database, writer: writer);
   }
 }

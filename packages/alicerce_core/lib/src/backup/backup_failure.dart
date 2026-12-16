@@ -18,6 +18,16 @@ final class UnreadableBackup extends BackupFailure {
       );
 }
 
+/// A senha do backup protegido não abriu o arquivo (ou o arquivo foi
+/// alterado: o AES-GCM não distingue os dois casos).
+final class WrongBackupPassword extends BackupFailure {
+  const WrongBackupPassword()
+    : super(
+        'A senha não confere, ou o arquivo foi alterado. '
+        'Verifique o Caps Lock e tente de novo.',
+      );
+}
+
 /// O backup foi gerado por uma versão mais nova do Alicerce.
 final class BackupFromNewerVersion extends BackupFailure {
   const BackupFromNewerVersion()

@@ -21,4 +21,4 @@ Sem servidor, os dados existem só no computador da família. Disco com defeito,
 ## Consequências
 - Positivas: formato legível, independente da versão do banco; o mesmo formato pode alimentar a primeira sincronização com o servidor.
 - Negativas: o JSON sai **sem criptografia**, a menos que se adote a proteção por senha do arquivo (proposta em [Segurança](../arquitetura/05-seguranca.md)).
-- Em aberto: lembrete periódico de backup e cópia automática para uma pasta escolhida (ver [Roadmap](../arquitetura/07-roadmap.md)).
+- Senha no arquivo, lembrete periódico e cópia automática para uma pasta escolhida: [ADR 0014](0014-backup-protegido-e-copia-automatica.md).

@@ -73,6 +73,16 @@ final class _FakeFiles implements BackupFiles {
 
   @override
   Future<String?> pickBackupText() async => null;
+
+  @override
+  Future<String?> pickFolder() async => null;
+
+  @override
+  Future<String> saveTextInFolder({
+    required String folder,
+    required String fileName,
+    required String content,
+  }) async => '$folder\\$fileName';
 }
 
 void main() {

@@ -55,6 +55,8 @@ O protótipo navegável (referência visual) está em [`../prototipo/alicerce/`]
 | [0011](adr/0011-instalador-inno-setup.md) | Instalador do Windows com Inno Setup, gerado por um script | Aceito |
 | [0012](adr/0012-plano-versionado-e-metas.md) | Plano: versão por mês editando só o mês atual, contas nos campos e metas por categoria | Aceito |
 | [0013](adr/0013-categorias-editaveis-e-metas-por-subcategoria.md) | Categorias editáveis, classificações próprias, metas por subcategoria e cores padrão validadas | Proposto |
+| [0014](adr/0014-backup-protegido-e-copia-automatica.md) | Backup protegido por senha, lembrete e cópia automática | Aceito |
+| [0015](adr/0015-notificacoes-locais.md) | Notificações locais: sino no app e aviso do Windows, sem servidor | Aceito |
 
 **Aceito** = decidido. **Proposto** (nos documentos) = recomendação técnica que aguarda aprovação.
 Para registrar uma nova decisão, copie [`adr/template.md`](adr/template.md).
