@@ -28,7 +28,7 @@ Os IDs (`LAN-01`, `PLA-03`…) servem para citar o item no roadmap e nas tarefas
 | GER-03 | Sino de alertas | Mostra a contagem de alertas e, no clique, a lista: lançamentos sem categoria no mês, metas estouradas, cartão acima de 80% do limite, faturas, parcelas e renovações dos próximos 7 dias e saldos desatualizados; cada um abre a tela do problema. Os mesmos alertas vão para o Centro de Notificações do Windows | P, R | Feito no Alicerce (Fase 4, [ADR 0015](../adr/0015-notificacoes-locais.md)) |
 | GER-04 | Menu do usuário | Avatar com a inicial, nome da família e nº de membros. Opções: perfil da família, exportar backup, importar backup, restaurar dados de exemplo | P, R | Protótipo |
 | GER-05 | Segundo ícone no cabeçalho | Ícone ao lado do sino no app de referência (parece novidades ou tutoriais) | R | A confirmar |
-| GER-06 | Dicas de primeiro uso | Balões explicativos, ex.: "Acompanhe a distribuição dos lançamentos por categorias aqui" | R | Lacuna |
+| GER-06 | Dicas de primeiro uso | Balões explicativos, ex.: "Acompanhe a distribuição dos lançamentos por categorias aqui" | R | Feito no Alicerce (Fase 4, [ADR 0016](../adr/0016-dados-de-exemplo-e-dicas-de-primeiro-uso.md)) |
 | GER-07 | Componentes base | Modal (fecha com Esc ou clique fora), diálogo de confirmação, toast de sucesso/erro, estado vazio com ação, máscara de moeda (R$ 1.234,56) | P | Protótipo |
 | GER-08 | Layout responsivo | Menu lateral recolhível (botão hambúrguer) em telas pequenas | P | Protótipo |
 | GER-09 | Título da janela por tela | "{Tela} · Alicerce" | P | Protótipo |
@@ -205,8 +205,8 @@ Os IDs (`LAN-01`, `PLA-03`…) servem para citar o item no roadmap e nas tarefas
 | DAD-08 | Exportar lançamentos em CSV | Todos os lançamentos (sem os excluídos) para planilha, com os nomes de categoria, conta e tags | R | Feito no Alicerce (Fase 1); filtrado por período e PDF ficam para depois |
 | DAD-09 | Lembrete de backup | Cartão na Início quando o último backup passou de 30 dias, com "Fazer backup agora" | R | Feito no Alicerce (Fase 4) |
 | DAD-10 | Backup automático em pasta | Ao abrir o app, copia o backup (protegido pela senha do app) para a pasta escolhida a cada 7 dias | R | Feito no Alicerce (Fase 4) |
-| DAD-04 | Restaurar dados de exemplo | Volta ao estado inicial, com confirmação | P | Protótipo |
-| DAD-05 | Dados de exemplo | 3 meses de lançamentos da família, contas, cartões, plano, projetos e investimentos | P | Protótipo |
+| DAD-04 | Restaurar dados de exemplo | Volta ao estado inicial, com confirmação | P | Feito no Alicerce (Fase 4, [ADR 0016](../adr/0016-dados-de-exemplo-e-dicas-de-primeiro-uso.md)) |
+| DAD-05 | Dados de exemplo | 3 meses de lançamentos da família, contas, cartões, plano, projetos e investimentos | P | Feito no Alicerce (Fase 4, [ADR 0016](../adr/0016-dados-de-exemplo-e-dicas-de-primeiro-uso.md)) |
 | DAD-06 | Migração de versão | Converte dados salvos com o nome antigo do projeto e atualiza as cores padrão | P | Protótipo |
 | DAD-07 | Importar a planilha atual | Trazer lançamentos, metas e subcategorias de `Financeiro 2026.xlsx` | X | Lacuna (previsto no roadmap) |
 

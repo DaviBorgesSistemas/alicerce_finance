@@ -37,6 +37,9 @@ dev_dependencies:
 flutter:
   uses-material-design: true
 
+  assets:
+    - assets/exemplo/
+
   # Fontes variáveis (licença OFL, em assets/fonts). O peso é aplicado pelo
   # tema com FontVariation, ver lib/app/theme/app_typography.dart.
   fonts:

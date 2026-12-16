@@ -94,6 +94,14 @@ final notificationSettingsRepositoryProvider =
       );
     });
 
+final firstUseTipsRepositoryProvider = Provider<FirstUseTipsRepository>((ref) {
+  final session = _unlockedSession(ref);
+  return DriftFirstUseTipsRepository(
+    database: session.connection.database,
+    now: ref.watch(clockProvider),
+  );
+});
+
 /// A proteção por senha do arquivo de backup; os testes trocam por uma de
 /// custo mínimo para não esperar a derivação de chave.
 final backupProtectionProvider = Provider<BackupProtection>(

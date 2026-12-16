@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../features/ajuda/destination_tip.dart';
 import '../../features/alertas/notifications_host.dart';
 import '../../features/backup/automatic_backup.dart';
 import '../../features/backup/backup_providers.dart';
@@ -9,6 +10,7 @@ import '../session/idle_lock.dart';
 import '../session/family_name.dart';
 import '../theme/app_sizes.dart';
 import 'app_shortcuts.dart';
+import 'example_banner.dart';
 import 'sidebar.dart';
 import 'top_bar.dart';
 
@@ -53,6 +55,8 @@ class AppShell extends ConsumerWidget {
                           title: _pageTitle(destination, familyName),
                           subtitle: destination?.subtitle ?? '',
                         ),
+                        const ExampleBanner(),
+                        DestinationTip(destination: destination),
                         Expanded(child: child),
                       ],
                     ),

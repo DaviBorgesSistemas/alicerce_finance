@@ -25,6 +25,8 @@ export 'src/repositories/drift_backup_repository.dart'
     show DriftBackupRepository;
 export 'src/repositories/drift_backup_settings_repository.dart'
     show DriftBackupSettingsRepository;
+export 'src/repositories/drift_first_use_tips_repository.dart'
+    show DriftFirstUseTipsRepository;
 export 'src/repositories/drift_notification_settings_repository.dart'
     show DriftNotificationSettingsRepository;
 export 'src/repositories/drift_budget_repository.dart'

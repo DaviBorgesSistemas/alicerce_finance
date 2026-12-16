@@ -1,0 +1,1904 @@
+{
+ "version": 1,
+ "profile": {
+  "household": "Ana, Davi e Elisa",
+  "user": "Davi",
+  "members": [
+   "Ana",
+   "Davi"
+  ],
+  "dependents": [
+   "Elisa"
+  ],
+  "age": 38
+ },
+ "groups": [
+  {
+   "id": "renda",
+   "name": "Renda",
+   "color": "#8cc63f",
+   "kind": "income"
+  },
+  {
+   "id": "obrig",
+   "name": "Despesas obrigatórias",
+   "color": "#1f6150",
+   "kind": "expense"
+  },
+  {
+   "id": "naoobrig",
+   "name": "Despesas não obrigatórias",
+   "color": "#e2833a",
+   "kind": "expense"
+  },
+  {
+   "id": "dizimo",
+   "name": "Dízimo e ofertas",
+   "color": "#9a7b5a",
+   "kind": "expense"
+  },
+  {
+   "id": "empresa",
+   "name": "Empresa e autônomo",
+   "color": "#5b63c9",
+   "kind": "expense"
+  },
+  {
+   "id": "financ",
+   "name": "Financiamentos",
+   "color": "#e2ad16",
+   "kind": "expense"
+  },
+  {
+   "id": "dividas",
+   "name": "Dívidas",
+   "color": "#c2577a",
+   "kind": "expense"
+  },
+  {
+   "id": "projetos",
+   "name": "Projetos",
+   "color": "#5aa469",
+   "kind": "expense"
+  },
+  {
+   "id": "invest",
+   "name": "Investimentos",
+   "color": "#2a9d8f",
+   "kind": "invest"
+  },
+  {
+   "id": "neutra",
+   "name": "Classificação neutra",
+   "color": "#9aa39e",
+   "kind": "neutral"
+  }
+ ],
+ "categories": [
+  {
+   "id": "renda",
+   "group": "renda",
+   "name": "Renda",
+   "icon": "money",
+   "desc": "Salário, VA/VR/VT, comissões, bônus"
+  },
+  {
+   "id": "renda_conj",
+   "group": "renda",
+   "name": "Renda cônjuge",
+   "icon": "money",
+   "desc": "Salário, VA/VR/VT, comissões, bônus"
+  },
+  {
+   "id": "renda_outras",
+   "group": "renda",
+   "name": "Outras fontes de renda",
+   "icon": "moneyBag",
+   "desc": "Aluguel, rendimentos, etc"
+  },
+  {
+   "id": "alimentacao",
+   "group": "obrig",
+   "name": "Alimentação",
+   "icon": "utensils",
+   "desc": "Dia a dia, marmitas"
+  },
+  {
+   "id": "casa",
+   "group": "obrig",
+   "name": "Casa",
+   "icon": "house",
+   "desc": "Água, energia, gás, internet, TV, telefone, condomínio"
+  },
+  {
+   "id": "veraneio",
+   "group": "obrig",
+   "name": "Casa de veraneio",
+   "icon": "beach",
+   "desc": "Água, energia, gás, internet, manutenção"
+  },
+  {
+   "id": "cuidados",
+   "group": "obrig",
+   "name": "Cuidados pessoais",
+   "icon": "scissors",
+   "desc": "Estética, salão de beleza, barbeiro"
+  },
+  {
+   "id": "medicas",
+   "group": "obrig",
+   "name": "Despesas médicas",
+   "icon": "stethoscope",
+   "desc": "Consultas, dentista, plano de saúde, psicólogo"
+  },
+  {
+   "id": "educacao",
+   "group": "obrig",
+   "name": "Educação",
+   "icon": "grad",
+   "desc": "Cursos, livros, idiomas, conteúdo"
+  },
+  {
+   "id": "filhos",
+   "group": "obrig",
+   "name": "Filhos e família",
+   "icon": "users",
+   "desc": "Creche, mesada, auxílio, brinquedos"
+  },
+  {
+   "id": "impostos",
+   "group": "obrig",
+   "name": "Impostos e taxas",
+   "icon": "scale",
+   "desc": "IPVA, IPTU, IR"
+  },
+  {
+   "id": "mercado",
+   "group": "obrig",
+   "name": "Mercado",
+   "icon": "cart",
+   "desc": "Padaria, feira, supermercado, açougue"
+  },
+  {
+   "id": "pets",
+   "group": "obrig",
+   "name": "Pets",
+   "icon": "paw",
+   "desc": "Banho, ração, veterinário"
+  },
+  {
+   "id": "prestadores",
+   "group": "obrig",
+   "name": "Prestadores de serviço",
+   "icon": "hanger",
+   "desc": "Diarista, babá"
+  },
+  {
+   "id": "profissional",
+   "group": "obrig",
+   "name": "Profissional",
+   "icon": "briefcase",
+   "desc": "Ferramentas de trabalho, CREA, anuidades"
+  },
+  {
+   "id": "saude",
+   "group": "obrig",
+   "name": "Saúde",
+   "icon": "heart",
+   "desc": "Remédios, tratamentos, fisioterapia"
+  },
+  {
+   "id": "seguros",
+   "group": "obrig",
+   "name": "Seguros",
+   "icon": "shieldCheck",
+   "desc": "Auto, vida, residencial"
+  },
+  {
+   "id": "servfin",
+   "group": "obrig",
+   "name": "Serviços financeiros",
+   "icon": "userTie",
+   "desc": "Mentor, planejador, contador"
+  },
+  {
+   "id": "transporte",
+   "group": "obrig",
+   "name": "Transporte",
+   "icon": "car",
+   "desc": "Combustível, metrô, ônibus, aplicativo"
+  },
+  {
+   "id": "assinaturas",
+   "group": "naoobrig",
+   "name": "Assinaturas e serviços",
+   "icon": "tv",
+   "desc": "Netflix, Spotify, Amazon Prime"
+  },
+  {
+   "id": "compras",
+   "group": "naoobrig",
+   "name": "Compras",
+   "icon": "gift",
+   "desc": "Eletrônicos, itens pessoais, compras internet"
+  },
+  {
+   "id": "esportes",
+   "group": "naoobrig",
+   "name": "Esportes",
+   "icon": "dumbbell",
+   "desc": "Academia, aulas, equipamentos"
+  },
+  {
+   "id": "lazer",
+   "group": "naoobrig",
+   "name": "Lazer",
+   "icon": "masks",
+   "desc": "Cinema, eventos, shows, hobbies"
+  },
+  {
+   "id": "outros_nao",
+   "group": "naoobrig",
+   "name": "Outros",
+   "icon": "box",
+   "desc": ""
+  },
+  {
+   "id": "presentes",
+   "group": "naoobrig",
+   "name": "Presentes e doações",
+   "icon": "gift",
+   "desc": ""
+  },
+  {
+   "id": "restaurantes",
+   "group": "naoobrig",
+   "name": "Restaurantes",
+   "icon": "burger",
+   "desc": "Lazer, confraternizações, delivery"
+  },
+  {
+   "id": "roupas",
+   "group": "naoobrig",
+   "name": "Roupas e acessórios",
+   "icon": "shirt",
+   "desc": ""
+  },
+  {
+   "id": "tarifas",
+   "group": "naoobrig",
+   "name": "Tarifas bancárias",
+   "icon": "landmark",
+   "desc": "Cesta de serviço, anuidade de cartão"
+  },
+  {
+   "id": "viagens",
+   "group": "naoobrig",
+   "name": "Viagens",
+   "icon": "plane",
+   "desc": "Passagem, hospedagem, turismo"
+  },
+  {
+   "id": "dizimo",
+   "group": "dizimo",
+   "name": "Dízimo",
+   "icon": "church",
+   "desc": "Dízimo mensal"
+  },
+  {
+   "id": "ofertas",
+   "group": "dizimo",
+   "name": "Ofertas",
+   "icon": "handHeart",
+   "desc": "Ofertas e contribuições"
+  },
+  {
+   "id": "emp_colab",
+   "group": "empresa",
+   "name": "Colaboradores",
+   "icon": "users",
+   "desc": "Salário, vale transporte, etc"
+  },
+  {
+   "id": "emp_ferr",
+   "group": "empresa",
+   "name": "Ferramentas",
+   "icon": "monitor",
+   "desc": "Office, PDV, ERP, CRM"
+  },
+  {
+   "id": "emp_infra",
+   "group": "empresa",
+   "name": "Infraestrutura",
+   "icon": "building",
+   "desc": "Aluguel, equipamentos, frota"
+  },
+  {
+   "id": "emp_insumos",
+   "group": "empresa",
+   "name": "Insumos e outros",
+   "icon": "paperclip",
+   "desc": "Materiais de escritório, café, limpeza"
+  },
+  {
+   "id": "emp_mkt",
+   "group": "empresa",
+   "name": "Marketing",
+   "icon": "megaphone",
+   "desc": "Agência, tráfego pago, divulgação"
+  },
+  {
+   "id": "emp_pag",
+   "group": "empresa",
+   "name": "Meios de pagamento",
+   "icon": "receipt",
+   "desc": "Máquinas de cartão, custos de recebimento"
+  },
+  {
+   "id": "emp_prest",
+   "group": "empresa",
+   "name": "Prestadores de serviço",
+   "icon": "userTie",
+   "desc": "Contabilidade, jurídico, limpeza"
+  },
+  {
+   "id": "emp_taxas",
+   "group": "empresa",
+   "name": "Taxas e impostos",
+   "icon": "scale",
+   "desc": "DAS, ISS, taxas"
+  },
+  {
+   "id": "fin_imovel",
+   "group": "financ",
+   "name": "Financiamento imobiliário",
+   "icon": "house",
+   "desc": ""
+  },
+  {
+   "id": "fin_veiculo",
+   "group": "financ",
+   "name": "Financiamento veículo",
+   "icon": "car",
+   "desc": ""
+  },
+  {
+   "id": "dividas",
+   "group": "dividas",
+   "name": "Dívidas e empréstimos",
+   "icon": "receipt",
+   "desc": "Empréstimos, cheque especial, acordos"
+  },
+  {
+   "id": "proj_casa",
+   "group": "projetos",
+   "name": "Casa",
+   "icon": "house",
+   "desc": ""
+  },
+  {
+   "id": "proj_educ",
+   "group": "projetos",
+   "name": "Educação",
+   "icon": "grad",
+   "desc": ""
+  },
+  {
+   "id": "proj_eletr",
+   "group": "projetos",
+   "name": "Eletrônicos",
+   "icon": "laptop",
+   "desc": ""
+  },
+  {
+   "id": "proj_familia",
+   "group": "projetos",
+   "name": "Família",
+   "icon": "users",
+   "desc": ""
+  },
+  {
+   "id": "proj_hobby",
+   "group": "projetos",
+   "name": "Hobby",
+   "icon": "walk",
+   "desc": ""
+  },
+  {
+   "id": "proj_outros",
+   "group": "projetos",
+   "name": "Outros",
+   "icon": "box",
+   "desc": ""
+  },
+  {
+   "id": "proj_prof",
+   "group": "projetos",
+   "name": "Profissional",
+   "icon": "briefcase",
+   "desc": ""
+  },
+  {
+   "id": "proj_saude",
+   "group": "projetos",
+   "name": "Saúde",
+   "icon": "heart",
+   "desc": ""
+  },
+  {
+   "id": "proj_veiculo",
+   "group": "projetos",
+   "name": "Veículo",
+   "icon": "car",
+   "desc": ""
+  },
+  {
+   "id": "proj_viagem",
+   "group": "projetos",
+   "name": "Viagem",
+   "icon": "plane",
+   "desc": ""
+  },
+  {
+   "id": "aplicacao",
+   "group": "invest",
+   "name": "Aplicação em investimentos",
+   "icon": "trending",
+   "desc": ""
+  },
+  {
+   "id": "reembolsaveis",
+   "group": "neutra",
+   "name": "Despesas reembolsáveis",
+   "icon": "money",
+   "desc": "Viagens a trabalho, divisões de conta"
+  },
+  {
+   "id": "fatura",
+   "group": "neutra",
+   "name": "Pagamento fatura de cartão",
+   "icon": "card",
+   "desc": "Valor total ou parcial"
+  },
+  {
+   "id": "reembolsos",
+   "group": "neutra",
+   "name": "Reembolsos",
+   "icon": "handCoin",
+   "desc": "Viagens a trabalho, divisões de conta"
+  },
+  {
+   "id": "resgate",
+   "group": "neutra",
+   "name": "Resgate de investimentos",
+   "icon": "trending",
+   "desc": ""
+  },
+  {
+   "id": "transf",
+   "group": "neutra",
+   "name": "Transferência de mesma titularidade",
+   "icon": "transfer",
+   "desc": "Entre contas da família"
+  }
+ ],
+ "accounts": [
+  {
+   "id": "nu_davi",
+   "bank": "Nubank",
+   "owner": "Davi",
+   "color": "#820ad1",
+   "initials": "NU",
+   "checking": 0,
+   "updatedAt": "2026-12-10"
+  },
+  {
+   "id": "nu_emp",
+   "bank": "Nubank Empresas",
+   "owner": "Davi",
+   "color": "#5b0a96",
+   "initials": "NU",
+   "checking": 3318.39,
+   "updatedAt": "2026-12-10"
+  },
+  {
+   "id": "nu_ana",
+   "bank": "Nubank",
+   "owner": "Ana",
+   "color": "#820ad1",
+   "initials": "NU",
+   "checking": 124.05,
+   "updatedAt": "2026-12-10"
+  },
+  {
+   "id": "c6_davi",
+   "bank": "C6 Bank",
+   "owner": "Davi",
+   "color": "#1f1f1f",
+   "initials": "C6",
+   "checking": 0,
+   "updatedAt": "2026-12-11"
+  },
+  {
+   "id": "sant_ana",
+   "bank": "Santander",
+   "owner": "Ana",
+   "color": "#e30613",
+   "initials": "SA",
+   "checking": 0.01,
+   "updatedAt": "2026-12-10"
+  },
+  {
+   "id": "rico_davi",
+   "bank": "Rico Investimentos",
+   "owner": "Davi",
+   "color": "#f2600c",
+   "initials": "RI",
+   "checking": 0.06,
+   "updatedAt": "2026-12-10"
+  }
+ ],
+ "cards": [
+  {
+   "id": "card_7772",
+   "name": "Nubank Platinum",
+   "last4": "7772",
+   "owner": "Davi",
+   "color": "#820ad1",
+   "limit": 8850,
+   "closingDay": 5,
+   "dueDay": 12
+  },
+  {
+   "id": "card_2541",
+   "name": "Nubank Empresas",
+   "last4": "2541",
+   "owner": "Davi",
+   "color": "#5b0a96",
+   "limit": 8800,
+   "closingDay": 5,
+   "dueDay": 12
+  },
+  {
+   "id": "card_3048",
+   "name": "Nubank Gold",
+   "last4": "3048",
+   "owner": "Ana",
+   "color": "#9b3fe0",
+   "limit": 6750,
+   "closingDay": 5,
+   "dueDay": 12
+  },
+  {
+   "id": "card_1122",
+   "name": "C6 Platinum",
+   "last4": "1122",
+   "owner": "Davi",
+   "color": "#2a2a2a",
+   "limit": 10000,
+   "closingDay": 3,
+   "dueDay": 10
+  }
+ ],
+ "transactions": [
+  {
+   "id": "seed0_0",
+   "date": "2026-10-01",
+   "categoryId": "renda",
+   "merchant": "Empresa",
+   "description": "Salário Davi",
+   "payment": "nu_davi",
+   "tag": "",
+   "amount": 8000
+  },
+  {
+   "id": "seed0_1",
+   "date": "2026-10-05",
+   "categoryId": "renda_conj",
+   "merchant": "Empregador",
+   "description": "Salário Ana",
+   "payment": "sant_ana",
+   "tag": "",
+   "amount": 4632.95
+  },
+  {
+   "id": "seed0_2",
+   "date": "2026-10-15",
+   "categoryId": "renda_outras",
+   "merchant": "Cliente PJ",
+   "description": "Serviço prestado",
+   "payment": "nu_emp",
+   "tag": "",
+   "amount": 3231.55
+  },
+  {
+   "id": "seed0_3",
+   "date": "2026-10-01",
+   "categoryId": "dizimo",
+   "merchant": "Igreja",
+   "description": "Dízimo Ana",
+   "payment": "nu_ana",
+   "tag": "",
+   "amount": -464
+  },
+  {
+   "id": "seed0_4",
+   "date": "2026-10-02",
+   "categoryId": "filhos",
+   "merchant": "Creche",
+   "description": "Mensalidade Elisa",
+   "payment": "nu_davi",
+   "tag": "",
+   "amount": -2000
+  },
+  {
+   "id": "seed0_5",
+   "date": "2026-10-03",
+   "categoryId": "casa",
+   "merchant": "TIM",
+   "description": "Telefone Davi",
+   "payment": "card_7772",
+   "tag": "",
+   "amount": -47.99
+  },
+  {
+   "id": "seed0_6",
+   "date": "2026-10-03",
+   "categoryId": "casa",
+   "merchant": "Saneamento",
+   "description": "Água",
+   "payment": "nu_davi",
+   "tag": "",
+   "amount": -152.42
+  },
+  {
+   "id": "seed0_7",
+   "date": "2026-10-03",
+   "categoryId": "compras",
+   "merchant": "C&A",
+   "description": "Roupa Elisa",
+   "payment": "card_3048",
+   "tag": "",
+   "amount": -121.39
+  },
+  {
+   "id": "seed0_8",
+   "date": "2026-10-05",
+   "categoryId": "saude",
+   "merchant": "Fisio de bebês",
+   "description": "Fisioterapia Elisa",
+   "payment": "nu_ana",
+   "tag": "",
+   "amount": -270
+  },
+  {
+   "id": "seed0_9",
+   "date": "2026-10-05",
+   "categoryId": "restaurantes",
+   "merchant": "Peixe na Rede",
+   "description": "Almoço família",
+   "payment": "card_7772",
+   "tag": "",
+   "amount": -98.1
+  },
+  {
+   "id": "seed0_10",
+   "date": "2026-10-06",
+   "categoryId": "transporte",
+   "merchant": "Posto Shell",
+   "description": "Combustível",
+   "payment": "card_1122",
+   "tag": "",
+   "amount": -333.69
+  },
+  {
+   "id": "seed0_11",
+   "date": "2026-10-07",
+   "categoryId": "alimentacao",
+   "merchant": "Marmitaria",
+   "description": "Marmitas Davi",
+   "payment": "nu_davi",
+   "tag": "",
+   "amount": -420
+  },
+  {
+   "id": "seed0_12",
+   "date": "2026-10-08",
+   "categoryId": "mercado",
+   "merchant": "Supermercado Bom Preço",
+   "description": "Compra do mês",
+   "payment": "card_1122",
+   "tag": "",
+   "amount": -475.81
+  },
+  {
+   "id": "seed0_13",
+   "date": "2026-10-10",
+   "categoryId": "casa",
+   "merchant": "Condomínio",
+   "description": "Condomínio",
+   "payment": "nu_davi",
+   "tag": "",
+   "amount": -644.18
+  },
+  {
+   "id": "seed0_14",
+   "date": "2026-10-10",
+   "categoryId": "casa",
+   "merchant": "Energia",
+   "description": "Conta de luz",
+   "payment": "nu_davi",
+   "tag": "",
+   "amount": -179.2
+  },
+  {
+   "id": "seed0_15",
+   "date": "2026-10-10",
+   "categoryId": "casa",
+   "merchant": "Provedor",
+   "description": "Internet",
+   "payment": "card_7772",
+   "tag": "",
+   "amount": -134.9
+  },
+  {
+   "id": "seed0_16",
+   "date": "2026-10-11",
+   "categoryId": "saude",
+   "merchant": "Fisio de bebês",
+   "description": "Fisioterapia Elisa",
+   "payment": "nu_ana",
+   "tag": "",
+   "amount": -270
+  },
+  {
+   "id": "seed0_17",
+   "date": "2026-10-12",
+   "categoryId": "restaurantes",
+   "merchant": "iFood",
+   "description": "Delivery",
+   "payment": "card_3048",
+   "tag": "",
+   "amount": -54.76
+  },
+  {
+   "id": "seed0_18",
+   "date": "2026-10-12",
+   "categoryId": "fatura",
+   "merchant": "Nubank",
+   "description": "Fatura Nubank Gold",
+   "payment": "nu_ana",
+   "tag": "",
+   "amount": -1638.51
+  },
+  {
+   "id": "seed0_19",
+   "date": "2026-10-12",
+   "categoryId": "fatura",
+   "merchant": "C6 Bank",
+   "description": "Fatura C6",
+   "payment": "c6_davi",
+   "tag": "",
+   "amount": -2021.75
+  },
+  {
+   "id": "seed0_20",
+   "date": "2026-10-13",
+   "categoryId": "dizimo",
+   "merchant": "Igreja",
+   "description": "Dízimo Davi",
+   "payment": "nu_davi",
+   "tag": "",
+   "amount": -800
+  },
+  {
+   "id": "seed0_21",
+   "date": "2026-10-13",
+   "categoryId": "fatura",
+   "merchant": "Nubank",
+   "description": "Fatura Nubank Platinum",
+   "payment": "nu_davi",
+   "tag": "",
+   "amount": -2315.13
+  },
+  {
+   "id": "seed0_22",
+   "date": "2026-10-14",
+   "categoryId": "cuidados",
+   "merchant": "Barbearia Nunes",
+   "description": "Corte de cabelo",
+   "payment": "card_7772",
+   "tag": "",
+   "amount": -50
+  },
+  {
+   "id": "seed0_23",
+   "date": "2026-10-14",
+   "categoryId": "cuidados",
+   "merchant": "Studio Kelly",
+   "description": "Sobrancelha",
+   "payment": "card_3048",
+   "tag": "",
+   "amount": -60
+  },
+  {
+   "id": "seed0_24",
+   "date": "2026-10-14",
+   "categoryId": "pets",
+   "merchant": "Pet shop",
+   "description": "Banho",
+   "payment": "card_3048",
+   "tag": "",
+   "amount": -56.13
+  },
+  {
+   "id": "seed0_25",
+   "date": "2026-10-15",
+   "categoryId": "assinaturas",
+   "merchant": "Netflix",
+   "description": "Assinatura",
+   "payment": "card_7772",
+   "tag": "",
+   "amount": -52
+  },
+  {
+   "id": "seed0_26",
+   "date": "2026-10-15",
+   "categoryId": "assinaturas",
+   "merchant": "Amazon",
+   "description": "Prime",
+   "payment": "card_1122",
+   "tag": "",
+   "amount": -19.9
+  },
+  {
+   "id": "seed0_27",
+   "date": "2026-10-16",
+   "categoryId": "emp_ferr",
+   "merchant": "Software",
+   "description": "Licença ferramenta",
+   "payment": "card_2541",
+   "tag": "",
+   "amount": -118.4
+  },
+  {
+   "id": "seed0_28",
+   "date": "2026-10-18",
+   "categoryId": "mercado",
+   "merchant": "Supermercado Bom Preço",
+   "description": "Reposição",
+   "payment": "card_1122",
+   "tag": "",
+   "amount": -213.76
+  },
+  {
+   "id": "seed0_29",
+   "date": "2026-10-20",
+   "categoryId": "esportes",
+   "merchant": "Academia",
+   "description": "Mensalidade",
+   "payment": "card_7772",
+   "tag": "",
+   "amount": -199.9
+  },
+  {
+   "id": "seed0_30",
+   "date": "2026-10-22",
+   "categoryId": "transporte",
+   "merchant": "Posto Shell",
+   "description": "Combustível",
+   "payment": "card_1122",
+   "tag": "",
+   "amount": -178.15
+  },
+  {
+   "id": "seed0_31",
+   "date": "2026-10-24",
+   "categoryId": "mercado",
+   "merchant": "Padaria",
+   "description": "Pães e frios",
+   "payment": "card_7772",
+   "tag": "",
+   "amount": -36.05
+  },
+  {
+   "id": "seed0_32",
+   "date": "2026-10-27",
+   "categoryId": "seguros",
+   "merchant": "Seguradora",
+   "description": "Seguro auto",
+   "payment": "card_1122",
+   "tag": "",
+   "amount": -267
+  },
+  {
+   "id": "seed0_33",
+   "date": "2026-10-27",
+   "categoryId": "dividas",
+   "merchant": "Empréstimo",
+   "description": "Parcela empréstimo",
+   "payment": "nu_ana",
+   "tag": "",
+   "amount": -200.48
+  },
+  {
+   "id": "seed0_34",
+   "date": "2026-10-29",
+   "categoryId": "casa",
+   "merchant": "TIM",
+   "description": "Telefone Ana",
+   "payment": "card_3048",
+   "tag": "",
+   "amount": -91.05
+  },
+  {
+   "id": "seed0_35",
+   "date": "2026-10-30",
+   "categoryId": "fin_veiculo",
+   "merchant": "Banco",
+   "description": "Parcela do carro",
+   "payment": "nu_davi",
+   "tag": "",
+   "amount": -2087.56
+  },
+  {
+   "id": "seed0_36",
+   "date": "2026-10-30",
+   "categoryId": "presentes",
+   "merchant": "Cacau Show",
+   "description": "Presente",
+   "payment": "card_3048",
+   "tag": "",
+   "amount": -34.07
+  },
+  {
+   "id": "seed1_0",
+   "date": "2026-11-01",
+   "categoryId": "renda",
+   "merchant": "Empresa",
+   "description": "Salário Davi",
+   "payment": "nu_davi",
+   "tag": "",
+   "amount": 8000
+  },
+  {
+   "id": "seed1_1",
+   "date": "2026-11-05",
+   "categoryId": "renda_conj",
+   "merchant": "Empregador",
+   "description": "Salário Ana",
+   "payment": "sant_ana",
+   "tag": "",
+   "amount": 4632.95
+  },
+  {
+   "id": "seed1_2",
+   "date": "2026-11-15",
+   "categoryId": "renda_outras",
+   "merchant": "Cliente PJ",
+   "description": "Serviço prestado",
+   "payment": "nu_emp",
+   "tag": "",
+   "amount": 2993.88
+  },
+  {
+   "id": "seed1_3",
+   "date": "2026-11-01",
+   "categoryId": "dizimo",
+   "merchant": "Igreja",
+   "description": "Dízimo Ana",
+   "payment": "nu_ana",
+   "tag": "",
+   "amount": -464
+  },
+  {
+   "id": "seed1_4",
+   "date": "2026-11-02",
+   "categoryId": "filhos",
+   "merchant": "Creche",
+   "description": "Mensalidade Elisa",
+   "payment": "nu_davi",
+   "tag": "",
+   "amount": -2000
+  },
+  {
+   "id": "seed1_5",
+   "date": "2026-11-03",
+   "categoryId": "casa",
+   "merchant": "TIM",
+   "description": "Telefone Davi",
+   "payment": "card_7772",
+   "tag": "",
+   "amount": -47.99
+  },
+  {
+   "id": "seed1_6",
+   "date": "2026-11-03",
+   "categoryId": "casa",
+   "merchant": "Saneamento",
+   "description": "Água",
+   "payment": "nu_davi",
+   "tag": "",
+   "amount": -173.13
+  },
+  {
+   "id": "seed1_7",
+   "date": "2026-11-03",
+   "categoryId": "compras",
+   "merchant": "C&A",
+   "description": "Roupa Elisa",
+   "payment": "card_3048",
+   "tag": "",
+   "amount": -155.4
+  },
+  {
+   "id": "seed1_8",
+   "date": "2026-11-05",
+   "categoryId": "saude",
+   "merchant": "Fisio de bebês",
+   "description": "Fisioterapia Elisa",
+   "payment": "nu_ana",
+   "tag": "",
+   "amount": -270
+  },
+  {
+   "id": "seed1_9",
+   "date": "2026-11-05",
+   "categoryId": "restaurantes",
+   "merchant": "Peixe na Rede",
+   "description": "Almoço família",
+   "payment": "card_7772",
+   "tag": "",
+   "amount": -137
+  },
+  {
+   "id": "seed1_10",
+   "date": "2026-11-06",
+   "categoryId": "transporte",
+   "merchant": "Posto Shell",
+   "description": "Combustível",
+   "payment": "card_1122",
+   "tag": "",
+   "amount": -327.53
+  },
+  {
+   "id": "seed1_11",
+   "date": "2026-11-07",
+   "categoryId": "alimentacao",
+   "merchant": "Marmitaria",
+   "description": "Marmitas Davi",
+   "payment": "nu_davi",
+   "tag": "",
+   "amount": -420
+  },
+  {
+   "id": "seed1_12",
+   "date": "2026-11-08",
+   "categoryId": "mercado",
+   "merchant": "Supermercado Bom Preço",
+   "description": "Compra do mês",
+   "payment": "card_1122",
+   "tag": "",
+   "amount": -454.38
+  },
+  {
+   "id": "seed1_13",
+   "date": "2026-11-10",
+   "categoryId": "casa",
+   "merchant": "Condomínio",
+   "description": "Condomínio",
+   "payment": "nu_davi",
+   "tag": "",
+   "amount": -644.18
+  },
+  {
+   "id": "seed1_14",
+   "date": "2026-11-10",
+   "categoryId": "casa",
+   "merchant": "Energia",
+   "description": "Conta de luz",
+   "payment": "nu_davi",
+   "tag": "",
+   "amount": -239.38
+  },
+  {
+   "id": "seed1_15",
+   "date": "2026-11-10",
+   "categoryId": "casa",
+   "merchant": "Provedor",
+   "description": "Internet",
+   "payment": "card_7772",
+   "tag": "",
+   "amount": -134.9
+  },
+  {
+   "id": "seed1_16",
+   "date": "2026-11-11",
+   "categoryId": "saude",
+   "merchant": "Fisio de bebês",
+   "description": "Fisioterapia Elisa",
+   "payment": "nu_ana",
+   "tag": "",
+   "amount": -270
+  },
+  {
+   "id": "seed1_17",
+   "date": "2026-11-12",
+   "categoryId": "restaurantes",
+   "merchant": "iFood",
+   "description": "Delivery",
+   "payment": "card_3048",
+   "tag": "",
+   "amount": -41.39
+  },
+  {
+   "id": "seed1_18",
+   "date": "2026-11-12",
+   "categoryId": "fatura",
+   "merchant": "Nubank",
+   "description": "Fatura Nubank Gold",
+   "payment": "nu_ana",
+   "tag": "",
+   "amount": -1558.22
+  },
+  {
+   "id": "seed1_19",
+   "date": "2026-11-12",
+   "categoryId": "fatura",
+   "merchant": "C6 Bank",
+   "description": "Fatura C6",
+   "payment": "c6_davi",
+   "tag": "",
+   "amount": -1603.8
+  },
+  {
+   "id": "seed1_20",
+   "date": "2026-11-13",
+   "categoryId": "dizimo",
+   "merchant": "Igreja",
+   "description": "Dízimo Davi",
+   "payment": "nu_davi",
+   "tag": "",
+   "amount": -800
+  },
+  {
+   "id": "seed1_21",
+   "date": "2026-11-13",
+   "categoryId": "fatura",
+   "merchant": "Nubank",
+   "description": "Fatura Nubank Platinum",
+   "payment": "nu_davi",
+   "tag": "",
+   "amount": -2585.98
+  },
+  {
+   "id": "seed1_22",
+   "date": "2026-11-14",
+   "categoryId": "cuidados",
+   "merchant": "Barbearia Nunes",
+   "description": "Corte de cabelo",
+   "payment": "card_7772",
+   "tag": "",
+   "amount": -50
+  },
+  {
+   "id": "seed1_23",
+   "date": "2026-11-14",
+   "categoryId": "cuidados",
+   "merchant": "Studio Kelly",
+   "description": "Sobrancelha",
+   "payment": "card_3048",
+   "tag": "",
+   "amount": -60
+  },
+  {
+   "id": "seed1_24",
+   "date": "2026-11-14",
+   "categoryId": "pets",
+   "merchant": "Pet shop",
+   "description": "Banho",
+   "payment": "card_3048",
+   "tag": "",
+   "amount": -58.43
+  },
+  {
+   "id": "seed1_25",
+   "date": "2026-11-15",
+   "categoryId": "assinaturas",
+   "merchant": "Netflix",
+   "description": "Assinatura",
+   "payment": "card_7772",
+   "tag": "",
+   "amount": -52
+  },
+  {
+   "id": "seed1_26",
+   "date": "2026-11-15",
+   "categoryId": "assinaturas",
+   "merchant": "Amazon",
+   "description": "Prime",
+   "payment": "card_1122",
+   "tag": "",
+   "amount": -19.9
+  },
+  {
+   "id": "seed1_27",
+   "date": "2026-11-16",
+   "categoryId": "emp_ferr",
+   "merchant": "Software",
+   "description": "Licença ferramenta",
+   "payment": "card_2541",
+   "tag": "",
+   "amount": -118.4
+  },
+  {
+   "id": "seed1_28",
+   "date": "2026-11-18",
+   "categoryId": "mercado",
+   "merchant": "Supermercado Bom Preço",
+   "description": "Reposição",
+   "payment": "card_1122",
+   "tag": "",
+   "amount": -299.75
+  },
+  {
+   "id": "seed1_29",
+   "date": "2026-11-20",
+   "categoryId": "esportes",
+   "merchant": "Academia",
+   "description": "Mensalidade",
+   "payment": "card_7772",
+   "tag": "",
+   "amount": -199.9
+  },
+  {
+   "id": "seed1_30",
+   "date": "2026-11-22",
+   "categoryId": "transporte",
+   "merchant": "Posto Shell",
+   "description": "Combustível",
+   "payment": "card_1122",
+   "tag": "",
+   "amount": -161.45
+  },
+  {
+   "id": "seed1_31",
+   "date": "2026-11-24",
+   "categoryId": "mercado",
+   "merchant": "Padaria",
+   "description": "Pães e frios",
+   "payment": "card_7772",
+   "tag": "",
+   "amount": -56.63
+  },
+  {
+   "id": "seed1_32",
+   "date": "2026-11-27",
+   "categoryId": "seguros",
+   "merchant": "Seguradora",
+   "description": "Seguro auto",
+   "payment": "card_1122",
+   "tag": "",
+   "amount": -267
+  },
+  {
+   "id": "seed1_33",
+   "date": "2026-11-27",
+   "categoryId": "dividas",
+   "merchant": "Empréstimo",
+   "description": "Parcela empréstimo",
+   "payment": "nu_ana",
+   "tag": "",
+   "amount": -200.48
+  },
+  {
+   "id": "seed1_34",
+   "date": "2026-11-29",
+   "categoryId": "casa",
+   "merchant": "TIM",
+   "description": "Telefone Ana",
+   "payment": "card_3048",
+   "tag": "",
+   "amount": -91.05
+  },
+  {
+   "id": "seed1_35",
+   "date": "2026-11-30",
+   "categoryId": "fin_veiculo",
+   "merchant": "Banco",
+   "description": "Parcela do carro",
+   "payment": "nu_davi",
+   "tag": "",
+   "amount": -2087.56
+  },
+  {
+   "id": "seed1_36",
+   "date": "2026-11-30",
+   "categoryId": "presentes",
+   "merchant": "Cacau Show",
+   "description": "Presente",
+   "payment": "card_3048",
+   "tag": "",
+   "amount": -34.94
+  },
+  {
+   "id": "seed2_0",
+   "date": "2026-12-01",
+   "categoryId": "renda",
+   "merchant": "Empresa",
+   "description": "Salário Davi",
+   "payment": "nu_davi",
+   "tag": "",
+   "amount": 8000
+  },
+  {
+   "id": "seed2_1",
+   "date": "2026-12-05",
+   "categoryId": "renda_conj",
+   "merchant": "Empregador",
+   "description": "Salário Ana",
+   "payment": "sant_ana",
+   "tag": "",
+   "amount": 4632.95
+  },
+  {
+   "id": "seed2_2",
+   "date": "2026-12-15",
+   "categoryId": "renda_outras",
+   "merchant": "Cliente PJ",
+   "description": "Serviço prestado",
+   "payment": "nu_emp",
+   "tag": "",
+   "amount": 2655.44
+  },
+  {
+   "id": "seed2_3",
+   "date": "2026-12-01",
+   "categoryId": "dizimo",
+   "merchant": "Igreja",
+   "description": "Dízimo Ana",
+   "payment": "nu_ana",
+   "tag": "",
+   "amount": -464
+  },
+  {
+   "id": "seed2_4",
+   "date": "2026-12-02",
+   "categoryId": "filhos",
+   "merchant": "Creche",
+   "description": "Mensalidade Elisa",
+   "payment": "nu_davi",
+   "tag": "",
+   "amount": -2000
+  },
+  {
+   "id": "seed2_5",
+   "date": "2026-12-03",
+   "categoryId": "casa",
+   "merchant": "TIM",
+   "description": "Telefone Davi",
+   "payment": "card_7772",
+   "tag": "",
+   "amount": -47.99
+  },
+  {
+   "id": "seed2_6",
+   "date": "2026-12-03",
+   "categoryId": "casa",
+   "merchant": "Saneamento",
+   "description": "Água",
+   "payment": "nu_davi",
+   "tag": "",
+   "amount": -150.26
+  },
+  {
+   "id": "seed2_7",
+   "date": "2026-12-03",
+   "categoryId": "compras",
+   "merchant": "C&A",
+   "description": "Roupa Elisa",
+   "payment": "card_3048",
+   "tag": "",
+   "amount": -115.57
+  },
+  {
+   "id": "seed2_8",
+   "date": "2026-12-05",
+   "categoryId": "saude",
+   "merchant": "Fisio de bebês",
+   "description": "Fisioterapia Elisa",
+   "payment": "nu_ana",
+   "tag": "",
+   "amount": -270
+  },
+  {
+   "id": "seed2_9",
+   "date": "2026-12-05",
+   "categoryId": "restaurantes",
+   "merchant": "Peixe na Rede",
+   "description": "Almoço família",
+   "payment": "card_7772",
+   "tag": "",
+   "amount": -131.24
+  },
+  {
+   "id": "seed2_10",
+   "date": "2026-12-06",
+   "categoryId": "transporte",
+   "merchant": "Posto Shell",
+   "description": "Combustível",
+   "payment": "card_1122",
+   "tag": "",
+   "amount": -254.59
+  },
+  {
+   "id": "seed2_11",
+   "date": "2026-12-07",
+   "categoryId": "alimentacao",
+   "merchant": "Marmitaria",
+   "description": "Marmitas Davi",
+   "payment": "nu_davi",
+   "tag": "",
+   "amount": -420
+  },
+  {
+   "id": "seed2_12",
+   "date": "2026-12-08",
+   "categoryId": "mercado",
+   "merchant": "Supermercado Bom Preço",
+   "description": "Compra do mês",
+   "payment": "card_1122",
+   "tag": "",
+   "amount": -449.17
+  },
+  {
+   "id": "seed2_13",
+   "date": "2026-12-10",
+   "categoryId": "casa",
+   "merchant": "Condomínio",
+   "description": "Condomínio",
+   "payment": "nu_davi",
+   "tag": "",
+   "amount": -644.18
+  },
+  {
+   "id": "seed2_14",
+   "date": "2026-12-10",
+   "categoryId": "casa",
+   "merchant": "Energia",
+   "description": "Conta de luz",
+   "payment": "nu_davi",
+   "tag": "",
+   "amount": -220.46
+  },
+  {
+   "id": "seed2_15",
+   "date": "2026-12-10",
+   "categoryId": "casa",
+   "merchant": "Provedor",
+   "description": "Internet",
+   "payment": "card_7772",
+   "tag": "",
+   "amount": -134.9
+  },
+  {
+   "id": "seed2_16",
+   "date": "2026-12-11",
+   "categoryId": "saude",
+   "merchant": "Fisio de bebês",
+   "description": "Fisioterapia Elisa",
+   "payment": "nu_ana",
+   "tag": "",
+   "amount": -270
+  },
+  {
+   "id": "seed2_17",
+   "date": "2026-12-12",
+   "categoryId": "restaurantes",
+   "merchant": "iFood",
+   "description": "Delivery",
+   "payment": "card_3048",
+   "tag": "",
+   "amount": -61.02
+  },
+  {
+   "id": "seed2_18",
+   "date": "2026-12-12",
+   "categoryId": "fatura",
+   "merchant": "Nubank",
+   "description": "Fatura Nubank Gold",
+   "payment": "nu_ana",
+   "tag": "",
+   "amount": -1734.93
+  },
+  {
+   "id": "seed2_19",
+   "date": "2026-12-12",
+   "categoryId": "fatura",
+   "merchant": "C6 Bank",
+   "description": "Fatura C6",
+   "payment": "c6_davi",
+   "tag": "",
+   "amount": -1699.54
+  },
+  {
+   "id": "seed2_20",
+   "date": "2026-12-13",
+   "categoryId": "dizimo",
+   "merchant": "Igreja",
+   "description": "Dízimo Davi",
+   "payment": "nu_davi",
+   "tag": "",
+   "amount": -800
+  },
+  {
+   "id": "seed2_21",
+   "date": "2026-12-13",
+   "categoryId": "fatura",
+   "merchant": "Nubank",
+   "description": "Fatura Nubank Platinum",
+   "payment": "nu_davi",
+   "tag": "",
+   "amount": -3103.77
+  },
+  {
+   "id": "seed2_22",
+   "date": "2026-12-14",
+   "categoryId": "cuidados",
+   "merchant": "Barbearia Nunes",
+   "description": "Corte de cabelo",
+   "payment": "card_7772",
+   "tag": "",
+   "amount": -50
+  },
+  {
+   "id": "seed2_23",
+   "date": "2026-12-14",
+   "categoryId": "cuidados",
+   "merchant": "Studio Kelly",
+   "description": "Sobrancelha",
+   "payment": "card_3048",
+   "tag": "",
+   "amount": -60
+  },
+  {
+   "id": "seed2_24",
+   "date": "2026-12-14",
+   "categoryId": "pets",
+   "merchant": "Pet shop",
+   "description": "Banho",
+   "payment": "card_3048",
+   "tag": "",
+   "amount": -95.1
+  },
+  {
+   "id": "seed2_25",
+   "date": "2026-12-15",
+   "categoryId": "assinaturas",
+   "merchant": "Netflix",
+   "description": "Assinatura",
+   "payment": "card_7772",
+   "tag": "",
+   "amount": -52
+  },
+  {
+   "id": "seed2_26",
+   "date": "2026-12-15",
+   "categoryId": "assinaturas",
+   "merchant": "Amazon",
+   "description": "Prime",
+   "payment": "card_1122",
+   "tag": "",
+   "amount": -19.9
+  },
+  {
+   "id": "seed2_27",
+   "date": "2026-12-16",
+   "categoryId": "emp_ferr",
+   "merchant": "Software",
+   "description": "Licença ferramenta",
+   "payment": "card_2541",
+   "tag": "",
+   "amount": -118.4
+  },
+  {
+   "id": "x1",
+   "date": "2026-11-04",
+   "categoryId": "outros_nao",
+   "merchant": "Detran",
+   "description": "Renovação CNH Ana",
+   "payment": "nu_ana",
+   "tag": "",
+   "amount": -265
+  },
+  {
+   "id": "x2",
+   "date": "2026-11-28",
+   "categoryId": "renda_conj",
+   "merchant": "Empregador",
+   "description": "13º salário (1ª parcela)",
+   "payment": "sant_ana",
+   "tag": "13º",
+   "amount": 2374.04
+  },
+  {
+   "id": "x3",
+   "date": "2026-10-18",
+   "categoryId": "viagens",
+   "merchant": "Pousada",
+   "description": "Fim de semana",
+   "payment": "card_7772",
+   "tag": "Férias",
+   "amount": -680
+  },
+  {
+   "id": "u1",
+   "date": "2026-12-02",
+   "categoryId": null,
+   "merchant": "",
+   "description": "PIX ENVIADO",
+   "payment": "sant_ana",
+   "tag": "",
+   "amount": -72
+  },
+  {
+   "id": "u2",
+   "date": "2026-12-04",
+   "categoryId": null,
+   "merchant": "",
+   "description": "Transferência recebida",
+   "payment": "nu_ana",
+   "tag": "",
+   "amount": 456
+  },
+  {
+   "id": "u3",
+   "date": "2026-12-09",
+   "categoryId": null,
+   "merchant": "Amazon",
+   "description": "Compra online",
+   "payment": "card_7772",
+   "tag": "",
+   "amount": -189.48
+  },
+  {
+   "id": "u4",
+   "date": "2026-12-11",
+   "categoryId": null,
+   "merchant": "",
+   "description": "PIX ENVIADO",
+   "payment": "nu_davi",
+   "tag": "",
+   "amount": -104.04
+  }
+ ],
+ "plan": {
+  "renda": {
+   "avg": 8000,
+   "goal": 8000
+  },
+  "renda_conj": {
+   "avg": 4200,
+   "goal": 4200
+  },
+  "filhos": {
+   "avg": 2600,
+   "goal": 2600
+  },
+  "fin_veiculo": {
+   "avg": 2500,
+   "goal": 2500
+  },
+  "compras": {
+   "avg": 1660.41,
+   "goal": 350
+  },
+  "mercado": {
+   "avg": 1200,
+   "goal": 1200
+  },
+  "presentes": {
+   "avg": 1200,
+   "goal": 200
+  },
+  "casa": {
+   "avg": 1120,
+   "goal": 1120
+  },
+  "medicas": {
+   "avg": 1080,
+   "goal": 0
+  },
+  "transporte": {
+   "avg": 943.66,
+   "goal": 600
+  },
+  "restaurantes": {
+   "avg": 845.93,
+   "goal": 250
+  },
+  "roupas": {
+   "avg": 606.46,
+   "goal": 250
+  },
+  "saude": {
+   "avg": 522.45,
+   "goal": 600
+  },
+  "alimentacao": {
+   "avg": 420,
+   "goal": 420
+  },
+  "servfin": {
+   "avg": 399.9,
+   "goal": 0
+  },
+  "seguros": {
+   "avg": 350,
+   "goal": 350
+  },
+  "cuidados": {
+   "avg": 345,
+   "goal": 120
+  },
+  "pets": {
+   "avg": 270,
+   "goal": 270
+  },
+  "esportes": {
+   "avg": 199.9,
+   "goal": 199.9
+  },
+  "assinaturas": {
+   "avg": 187.76,
+   "goal": 71.9
+  },
+  "emp_ferr": {
+   "avg": 155,
+   "goal": 120
+  },
+  "emp_taxas": {
+   "avg": 83,
+   "goal": 83
+  },
+  "lazer": {
+   "avg": 68,
+   "goal": 0
+  },
+  "tarifas": {
+   "avg": 50,
+   "goal": 0
+  },
+  "dividas": {
+   "avg": 200.49,
+   "goal": 200.49
+  },
+  "dizimo": {
+   "avg": 1264,
+   "goal": 1264
+  }
+ },
+ "projects": [
+  {
+   "id": "p1",
+   "name": "Troca do carro (sedã 2026)",
+   "categoryId": "proj_veiculo",
+   "date": "2027-03-01",
+   "priority": "essencial",
+   "target": 30000,
+   "allocated": 0,
+   "active": true
+  },
+  {
+   "id": "p2",
+   "name": "Chegada da Elisa",
+   "categoryId": "proj_familia",
+   "date": "2026-07-03",
+   "priority": "essencial",
+   "target": 4000,
+   "allocated": 4818.48,
+   "active": false
+  },
+  {
+   "id": "p3",
+   "name": "Novo aporte em investimentos",
+   "categoryId": "proj_outros",
+   "date": "2027-01-01",
+   "priority": "sonho",
+   "target": 2000,
+   "allocated": 0,
+   "active": true
+  },
+  {
+   "id": "p4",
+   "name": "Viagem em família",
+   "categoryId": "proj_viagem",
+   "date": "2027-07-15",
+   "priority": "desejo",
+   "target": 8000,
+   "allocated": 0,
+   "active": true
+  }
+ ],
+ "retirement": {
+  "currentAge": 38,
+  "retireAge": 65,
+  "lifeExpectancy": 95,
+  "income": 12000,
+  "otherIncome": 0,
+  "monthly": 0,
+  "realRate": 4
+ },
+ "investments": [
+  {
+   "id": "i1",
+   "product": "CDB Liquidez diária",
+   "assetClass": "CDB",
+   "category": "Renda fixa",
+   "liquidity": "Diária",
+   "accountId": "nu_davi",
+   "balance": 2373.28,
+   "goal": "reserva"
+  },
+  {
+   "id": "i2",
+   "product": "Caixinha Nubank",
+   "assetClass": "CDB",
+   "category": "Renda fixa",
+   "liquidity": "Diária",
+   "accountId": "nu_davi",
+   "balance": 4818.48,
+   "goal": "livre"
+  },
+  {
+   "id": "i3",
+   "product": "Tesouro Selic 2031 (LFT)",
+   "assetClass": "Título público",
+   "category": "Renda fixa",
+   "liquidity": "D+1",
+   "accountId": "rico_davi",
+   "balance": 30885.38,
+   "goal": "livre"
+  }
+ ],
+ "investGoal": 0,
+ "emergencyMonths": 6,
+ "assets": [],
+ "debts": [
+  {
+   "id": "d1",
+   "type": "financiamento",
+   "name": "Financiamento do carro",
+   "institution": "Banco",
+   "balance": 0,
+   "installment": 2087.56,
+   "remaining": 0,
+   "dueDay": 30
+  },
+  {
+   "id": "d2",
+   "type": "emprestimo",
+   "name": "Empréstimo familiar",
+   "institution": "Particular",
+   "balance": 0,
+   "installment": 200.48,
+   "remaining": 0,
+   "dueDay": 27
+  }
+ ],
+ "protection": {
+  "policies": [],
+  "coverage": {
+   "Ana": {
+    "education": 0,
+    "lifestyleYears": 0,
+    "succession": 0
+   },
+   "Davi": {
+    "education": 0,
+    "lifestyleYears": 0,
+    "succession": 0
+   }
+  }
+ }
+}

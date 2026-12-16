@@ -7,9 +7,11 @@ import '../../features/backup/automatic_backup_dialog.dart';
 import '../../features/backup/backup_actions.dart';
 import '../../features/busca/key_cap.dart';
 import '../../features/busca/search_palette.dart';
+import '../../features/exemplo/example_actions.dart';
 import '../../features/familia/family_profile_panel.dart';
 import '../../features/senha/change_password_dialog.dart';
 import '../session/family_name.dart';
+import '../session/repositories.dart';
 import '../session/session.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_sizes.dart';
@@ -102,11 +104,42 @@ class _SearchButton extends StatelessWidget {
 class _FamilyMenu extends ConsumerWidget {
   const _FamilyMenu();
 
+  /// Exportar, importar e copiar o backup: só valem para os dados da família.
+  static List<Widget> _backupItems(BuildContext context, WidgetRef ref) => [
+    MenuItemButton(
+      leadingIcon: const Icon(LucideIcons.download, size: 18),
+      onPressed: () => BackupActions(ref).exportBackup(context),
+      child: const Text('Exportar backup'),
+    ),
+    MenuItemButton(
+      leadingIcon: const Icon(LucideIcons.folderSync, size: 18),
+      onPressed: () => showAutomaticBackupDialog(context),
+      child: const Text('Backup automático'),
+    ),
+    MenuItemButton(
+      leadingIcon: const Icon(LucideIcons.upload, size: 18),
+      onPressed: () => BackupActions(ref).restoreBackup(context),
+      child: const Text('Importar backup'),
+    ),
+    MenuItemButton(
+      leadingIcon: const Icon(LucideIcons.fileInput, size: 18),
+      onPressed: () => BackupActions(ref).restorePrototypeBackup(context),
+      child: const Text('Importar backup do protótipo'),
+    ),
+    MenuItemButton(
+      leadingIcon: const Icon(LucideIcons.fileSpreadsheet, size: 18),
+      onPressed: () => BackupActions(ref).exportTransactionsCsv(context),
+      child: const Text('Exportar lançamentos (CSV)'),
+    ),
+  ];
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.colors;
     final familyName = ref.watch(familyNameProvider);
     final initial = familyName.isEmpty ? '?' : familyName.characters.first;
+    final session = ref.watch(sessionProvider);
+    final isExample = session is Unlocked && session.isExample;
 
     return MenuAnchor(
       alignmentOffset: const Offset(0, 8),
@@ -117,37 +150,33 @@ class _FamilyMenu extends ConsumerWidget {
           child: const Text('Perfil da família'),
         ),
         const Divider(height: 1),
-        MenuItemButton(
-          leadingIcon: const Icon(LucideIcons.download, size: 18),
-          onPressed: () => BackupActions(ref).exportBackup(context),
-          child: const Text('Exportar backup'),
-        ),
-        MenuItemButton(
-          leadingIcon: const Icon(LucideIcons.folderSync, size: 18),
-          onPressed: () => showAutomaticBackupDialog(context),
-          child: const Text('Backup automático'),
-        ),
-        MenuItemButton(
-          leadingIcon: const Icon(LucideIcons.upload, size: 18),
-          onPressed: () => BackupActions(ref).restoreBackup(context),
-          child: const Text('Importar backup'),
-        ),
-        MenuItemButton(
-          leadingIcon: const Icon(LucideIcons.fileInput, size: 18),
-          onPressed: () => BackupActions(ref).restorePrototypeBackup(context),
-          child: const Text('Importar backup do protótipo'),
-        ),
-        MenuItemButton(
-          leadingIcon: const Icon(LucideIcons.fileSpreadsheet, size: 18),
-          onPressed: () => BackupActions(ref).exportTransactionsCsv(context),
-          child: const Text('Exportar lançamentos (CSV)'),
-        ),
-        const Divider(height: 1),
-        MenuItemButton(
-          leadingIcon: const Icon(LucideIcons.keyRound, size: 18),
-          onPressed: () => showChangePasswordDialog(context),
-          child: const Text('Trocar senha'),
-        ),
+        if (isExample)
+          MenuItemButton(
+            leadingIcon: const Icon(LucideIcons.undo2, size: 18),
+            onPressed: () => ExampleActions(ref).backToMyData(),
+            child: const Text('Voltar aos meus dados'),
+          )
+        else ...[
+          ..._backupItems(context, ref),
+          const Divider(height: 1),
+          MenuItemButton(
+            leadingIcon: const Icon(LucideIcons.flaskConical, size: 18),
+            onPressed: () => ExampleActions(ref).showExample(context),
+            child: const Text('Ver dados de exemplo'),
+          ),
+          MenuItemButton(
+            leadingIcon: const Icon(LucideIcons.lightbulb, size: 18),
+            onPressed: () =>
+                ref.read(firstUseTipsRepositoryProvider).showAllAgain(),
+            child: const Text('Rever dicas de uso'),
+          ),
+          const Divider(height: 1),
+          MenuItemButton(
+            leadingIcon: const Icon(LucideIcons.keyRound, size: 18),
+            onPressed: () => showChangePasswordDialog(context),
+            child: const Text('Trocar senha'),
+          ),
+        ],
         MenuItemButton(
           leadingIcon: const Icon(LucideIcons.lock, size: 18),
           onPressed: () => ref.read(sessionProvider.notifier).lock(),

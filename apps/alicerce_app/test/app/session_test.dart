@@ -125,6 +125,78 @@ void main() {
     },
   );
 
+  group('dados de exemplo', () {
+    late BackupDocument exampleDocument;
+
+    setUp(() {
+      exampleDocument = PrototypeBackup.convert(
+        File('assets/exemplo/familia-exemplo.json').readAsStringSync(),
+        schemaVersion: currentSchemaVersion,
+        now: DateTime.utc(2026, 12, 16),
+      ).document;
+    });
+
+    Future<void> openFamilyApp() async {
+      await controller().createPassword('senha da família');
+      await controller().createFamily(family);
+    }
+
+    test('abre a família de exemplo sem tocar nos dados reais', () async {
+      await openFamilyApp();
+
+      await controller().startExample(exampleDocument);
+
+      final example = state() as Unlocked;
+      expect(example.isExample, isTrue);
+      expect(example.household.name, 'Ana, Davi e Elisa');
+      expect(
+        File('${tempDir.path}/Alicerce/alicerce-exemplo.db').existsSync(),
+        isTrue,
+      );
+    });
+
+    test('voltar traz a família real de volta e descarta o exemplo', () async {
+      await openFamilyApp();
+      final realHouseholdId = (state() as Unlocked).household.id;
+      await controller().startExample(exampleDocument);
+
+      await controller().leaveExample();
+
+      final back = state() as Unlocked;
+      expect(back.isExample, isFalse);
+      expect(back.household.id, realHouseholdId);
+      expect(
+        File('${tempDir.path}/Alicerce/alicerce-exemplo.db').existsSync(),
+        isFalse,
+      );
+    });
+
+    test('bloquear com o exemplo aberto descarta o exemplo', () async {
+      await openFamilyApp();
+      await controller().startExample(exampleDocument);
+
+      await controller().lock();
+
+      expect(state(), isA<Locked>());
+      expect(
+        File('${tempDir.path}/Alicerce/alicerce-exemplo.db').existsSync(),
+        isFalse,
+      );
+      await controller().unlock('senha da família');
+      expect((state() as Unlocked).isExample, isFalse);
+    });
+
+    test('não abre o exemplo duas vezes seguidas', () async {
+      await openFamilyApp();
+      await controller().startExample(exampleDocument);
+
+      await expectLater(
+        controller().startExample(exampleDocument),
+        throwsStateError,
+      );
+    });
+  });
+
   test('senha curta é recusada antes de criar o banco', () async {
     await expectLater(
       controller().createPassword('curta'),

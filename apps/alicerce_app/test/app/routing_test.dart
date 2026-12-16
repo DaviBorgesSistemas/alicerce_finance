@@ -1,6 +1,7 @@
 import 'package:alicerce_app/app/alicerce_app.dart';
 import 'package:alicerce_app/app/session/session.dart';
 import 'package:alicerce_app/features/agenda/agenda_providers.dart';
+import 'package:alicerce_app/features/ajuda/first_use_tip_providers.dart';
 import 'package:alicerce_app/features/alertas/alert_providers.dart';
 import 'package:alicerce_app/features/categorias/categories_provider.dart';
 import 'package:alicerce_app/features/familia/family_providers.dart';
@@ -31,6 +32,7 @@ class _FixedSession extends SessionController {
 /// A tela Início com dados prontos: os streams do banco em memória não
 /// emitem dentro do relógio falso dos testes de widget.
 final _emptyHomeOverrides = [
+  dismissedTipIdsProvider.overrideWith((_) => Stream.value(<String>{})),
   financialHealthProvider.overrideWithValue(
     AsyncData(
       FinancialHealth.assess(

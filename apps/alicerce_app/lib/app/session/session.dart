@@ -29,10 +29,14 @@ final class NeedsFamily extends SessionState {
 
 /// Tudo pronto: o app mostra as telas.
 final class Unlocked extends SessionState {
-  const Unlocked(this.connection, this.household);
+  const Unlocked(this.connection, this.household, {this.isExample = false});
 
   final OpenConnection connection;
   final Household household;
+
+  /// Verdadeiro enquanto o app mostra os dados de exemplo, num banco à parte:
+  /// nada do que se faz aí chega aos dados da família.
+  final bool isExample;
 }
 
 /// O banco aberto e o que é preciso para gravar nele.
@@ -61,6 +65,10 @@ class SessionController extends Notifier<SessionState> {
   String? _openPassword;
 
   File get _file => ref.read(databaseFileProvider);
+
+  /// A sessão com os dados reais, guardada enquanto os dados de exemplo
+  /// estão na tela.
+  Unlocked? _sessionBeforeExample;
 
   /// A senha do app, se o banco está aberto agora.
   String? get openPassword => _openPassword;
@@ -146,23 +154,101 @@ class SessionController extends Notifier<SessionState> {
     _openPassword = newPassword;
   }
 
-  /// Fecha o banco e volta para a tela de senha.
-  Future<void> lock() async {
-    final connection = switch (state) {
-      NeedsFamily(:final connection) ||
-      Unlocked(:final connection) => connection,
-      _ => null,
-    };
-    if (connection == null) return;
-    _openPassword = null;
-    state = const Locked();
-    await connection.database.close();
+  /// Mostra os dados de exemplo ([document]) num banco à parte, criado de
+  /// novo a cada vez e protegido pela senha do app. Os dados da família não
+  /// são tocados nem fechados: [leaveExample] volta a eles na hora.
+  Future<void> startExample(BackupDocument document) async {
+    final current = state;
+    final password = _openPassword;
+    if (current is! Unlocked || current.isExample || password == null) {
+      throw StateError('Os dados de exemplo só abrem com o app desbloqueado.');
+    }
+    await _deleteExampleFile();
+    final connection = await _open(
+      password,
+      file: _exampleFile,
+      keepsPassword: false,
+    );
+    try {
+      final householdId = await data.createFamily(
+        database: connection.database,
+        writer: connection.writer,
+        ids: _ids,
+        draft: FamilyDraft(
+          householdName: 'Exemplo',
+          holders: const ['Exemplo'],
+        ),
+      );
+      await DriftBackupRepository(
+        database: connection.database,
+        writer: connection.writer,
+        householdId: householdId,
+      ).restore(document);
+      final household = await findHousehold(connection.database);
+      _sessionBeforeExample = current;
+      state = Unlocked(connection, household!, isExample: true);
+    } on Object {
+      await connection.database.close();
+      await _deleteExampleFile();
+      rethrow;
+    }
   }
 
-  Future<OpenConnection> _open(String password) async {
-    final database = AppDatabase(await openEncryptedDatabase(_file, password));
+  /// Sai dos dados de exemplo, descarta o banco deles e volta para os dados
+  /// da família.
+  Future<void> leaveExample() async {
+    final current = state;
+    final realSession = _sessionBeforeExample;
+    if (current is! Unlocked || !current.isExample || realSession == null) {
+      throw StateError('Os dados de exemplo não estão abertos.');
+    }
+    _sessionBeforeExample = null;
+    state = realSession;
+    await current.connection.database.close();
+    await _deleteExampleFile();
+  }
+
+  /// Fecha o banco e volta para a tela de senha. Se os dados de exemplo
+  /// estão abertos, fecha também o banco da família e descarta o de exemplo.
+  Future<void> lock() async {
+    final connections = [
+      for (final session in [state, _sessionBeforeExample])
+        switch (session) {
+          NeedsFamily(:final connection) ||
+          Unlocked(:final connection) => connection,
+          _ => null,
+        },
+    ].nonNulls.toList();
+    if (connections.isEmpty) return;
+    final hadExample = _sessionBeforeExample != null;
+    _openPassword = null;
+    _sessionBeforeExample = null;
+    state = const Locked();
+    for (final connection in connections) {
+      await connection.database.close();
+    }
+    if (hadExample) await _deleteExampleFile();
+  }
+
+  File get _exampleFile =>
+      File('${_file.parent.path}${Platform.pathSeparator}alicerce-exemplo.db');
+
+  Future<void> _deleteExampleFile() async {
+    if (await _exampleFile.exists()) await _exampleFile.delete();
+  }
+
+  /// Abre o banco em [file] (o da família, se omitido). [keepsPassword]
+  /// guarda a senha na memória; o banco de exemplo não mexe nela.
+  Future<OpenConnection> _open(
+    String password, {
+    File? file,
+    bool keepsPassword = true,
+  }) async {
+    final database = AppDatabase(
+      await openEncryptedDatabase(file ?? _file, password),
+    );
     final writer = await SyncedWriter.open(database);
-    _openPassword = password;
+    if (keepsPassword) _openPassword = password;
     return OpenConnection(database: database, writer: writer);
   }
 }

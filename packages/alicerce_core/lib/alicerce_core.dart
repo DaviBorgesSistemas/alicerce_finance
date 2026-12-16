@@ -7,6 +7,7 @@ export 'src/agenda/agenda_event.dart';
 export 'src/agenda/cash_outlook.dart';
 export 'src/agenda/expected_transaction.dart';
 export 'src/agenda/recurring_forecast.dart';
+export 'src/ajuda/first_use_tips_repository.dart';
 export 'src/alertas/app_alert.dart';
 export 'src/alertas/build_app_alerts.dart';
 export 'src/alertas/notification_settings.dart';
