@@ -42,9 +42,9 @@ List<PlannedTransaction> planTransactions(
   if (!draft.isValid) throw ArgumentError('Rascunho do lançamento inválido');
   final purchaseDate = draft.date!;
   final firstStatement = switch (draft.means!) {
-    CardMeans() => _requireBillingDays(
-      billingDays,
-    ).statementMonthOf(purchaseDate),
+    CardMeans() =>
+      draft.statementMonth ??
+          _requireBillingDays(billingDays).statementMonthOf(purchaseDate),
     AccountMeans() => null,
   };
 

@@ -23,8 +23,9 @@ class PaymentMeansField extends StatelessWidget {
   final String label;
   final String? errorText;
 
-  /// Ex.: "Entra na fatura de janeiro de 2027".
+  /// Explicação embaixo do campo.
   final String? helperText;
+
   final bool enabled;
 
   @override

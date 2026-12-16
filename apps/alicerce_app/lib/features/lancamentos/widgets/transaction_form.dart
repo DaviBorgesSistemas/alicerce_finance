@@ -7,7 +7,6 @@ import '../../../ui/category_field.dart';
 import '../../../ui/date_field.dart';
 import '../../../ui/field_pair.dart';
 import '../../../ui/form_actions.dart';
-import '../../../ui/format/formatters.dart';
 import '../../../ui/money_field.dart';
 import '../../categorias/categories_provider.dart';
 import '../../familia/people_provider.dart';
@@ -17,6 +16,7 @@ import '../payment_means_option.dart';
 import 'editing_actions.dart';
 import 'means_and_installments_fields.dart';
 import 'merchant_and_description_fields.dart';
+import 'statement_month_field.dart';
 import 'subcategory_field.dart';
 import 'transaction_extra_fields.dart';
 
@@ -62,6 +62,10 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
   late PaymentMethod? _paymentMethod = _initial.paymentMethod;
   late String? _personId = _initial.personId;
   late int _installmentCount = _initial.installmentCount;
+
+  /// A fatura do lançamento em edição ou a escolhida à mão. Só vale se for
+  /// diferente da calculada pela data (ver [_manualStatementMonth]).
+  late Month? _statementMonth = widget.existing?.statementMonth;
   late final _merchant = TextEditingController(text: _initial.merchant);
   late final _description = TextEditingController(text: _initial.description);
   late final _tags = TextEditingController(text: _initial.tags.join(', '));
@@ -114,7 +118,27 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
     personId: _personId,
     tags: _tags.text.split(','),
     installmentCount: _canBeInstallments ? _installmentCount : 1,
+    statementMonth: _manualStatementMonth(),
   );
+
+  BillingDays? _billingDays() {
+    final means = _means;
+    if (means is! CardMeans) return null;
+    final options = ref.read(paymentMeansOptionsProvider).value ?? const [];
+    return findPaymentMeansOption(options, means)?.billingDays;
+  }
+
+  /// A fatura que a família escolheu, ou `null` quando é a que a data da
+  /// compra já dá.
+  Month? _manualStatementMonth() {
+    final (chosen, billingDays, date) = (
+      _statementMonth,
+      _billingDays(),
+      _date,
+    );
+    if (chosen == null || billingDays == null || date == null) return null;
+    return chosen == billingDays.statementMonthOf(date) ? null : chosen;
+  }
 
   void _selectCategory(Category category) {
     setState(() {
@@ -161,16 +185,17 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
     }
   }
 
-  /// "Entra na fatura de janeiro de 2027", para lançamentos de cartão.
-  String? _statementHint(List<PaymentMeansOption> options) {
-    final (means, date) = (_means, _date);
-    if (means == null || date == null) return null;
-    final billingDays = findPaymentMeansOption(options, means)?.billingDays;
-    if (billingDays == null) return null;
-    final month = Formatters.month(billingDays.statementMonthOf(date));
-    return _installmentCount > 1 && _canBeInstallments
-        ? '1ª parcela na fatura de $month'
-        : 'Entra na fatura de $month';
+  /// A escolha da fatura, para lançamentos de cartão.
+  Widget? _statementField() {
+    final (billingDays, date) = (_billingDays(), _date);
+    if (billingDays == null || date == null) return null;
+    return StatementMonthField(
+      automaticMonth: billingDays.statementMonthOf(date),
+      manualMonth: _manualStatementMonth(),
+      isInstallmentPurchase: _installmentCount > 1 && _canBeInstallments,
+      enabled: !_isSaving,
+      onChanged: (month) => setState(() => _statementMonth = month),
+    );
   }
 
   @override
@@ -209,7 +234,10 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
               initialValue: _initial.date,
               enabled: !_isSaving,
               errorText: _problems[TransactionField.date],
-              onChanged: (date) => setState(() => _date = date),
+              onChanged: (date) => setState(() {
+                _date = date;
+                _statementMonth = null;
+              }),
               onSubmitted: _submit,
             ),
           ),
@@ -243,8 +271,11 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
             options: options,
             means: _means,
             meansError: _problems[TransactionField.means],
-            statementHint: _statementHint(options),
-            onMeansChanged: (means) => setState(() => _means = means),
+            statementField: _statementField(),
+            onMeansChanged: (means) => setState(() {
+              _means = means;
+              _statementMonth = null;
+            }),
             showsInstallments: _canBeInstallments,
             installmentCount: _installmentCount,
             total: _amount,

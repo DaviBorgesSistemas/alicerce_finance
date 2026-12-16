@@ -12,7 +12,7 @@ class MeansAndInstallmentsFields extends StatelessWidget {
     required this.options,
     required this.means,
     required this.meansError,
-    required this.statementHint,
+    required this.statementField,
     required this.onMeansChanged,
     required this.showsInstallments,
     required this.installmentCount,
@@ -26,8 +26,8 @@ class MeansAndInstallmentsFields extends StatelessWidget {
   final PaymentMeans? means;
   final String? meansError;
 
-  /// "Entra na fatura de janeiro de 2027".
-  final String? statementHint;
+  /// A escolha da fatura, nos lançamentos de cartão.
+  final Widget? statementField;
   final ValueChanged<PaymentMeans?> onMeansChanged;
   final bool showsInstallments;
   final int installmentCount;
@@ -47,9 +47,9 @@ class MeansAndInstallmentsFields extends StatelessWidget {
           selected: means,
           enabled: enabled,
           errorText: meansError,
-          helperText: statementHint,
           onChanged: onMeansChanged,
         ),
+        ?statementField,
         if (showsInstallments)
           InstallmentsField(
             count: installmentCount,

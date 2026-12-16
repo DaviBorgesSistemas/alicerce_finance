@@ -47,7 +47,7 @@ Proibido aqui: Flutter, drift e `dart:io`.
 | Arquivo | O que é |
 |---|---|
 | `transaction.dart` | `Transaction`: o lançamento (valor, data, mês, categoria, conta ou cartão, tags) |
-| `transaction_draft.dart` | Os dados de um lançamento **antes** de salvar (formulário) |
+| `transaction_draft.dart` | Os dados de um lançamento **antes** de salvar (formulário); `statementMonth` traz a fatura escolhida à mão |
 | `transfer_draft.dart` | Transferência entre contas: vira duas linhas ligadas por `transfer_id` |
 | `installment_plan.dart` | Divisão de parcelas: o total é dividido e o **resto vai na primeira** |
 | `payment_means.dart` | "Meio de pagamento": **uma conta ou um cartão** (exatamente um dos dois) |

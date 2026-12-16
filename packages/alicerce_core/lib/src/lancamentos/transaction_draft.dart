@@ -1,4 +1,5 @@
 import '../shared/money.dart';
+import '../shared/month.dart';
 import '../shared/search_text.dart';
 import '../shared/stored_date.dart';
 import 'payment_means.dart';
@@ -25,6 +26,7 @@ final class TransactionDraft {
     this.personId,
     Iterable<String> tags = const [],
     this.installmentCount = 1,
+    this.statementMonth,
   }) : date = date == null ? null : dateOnly(date),
        merchant = merchant.trim(),
        description = description.trim(),
@@ -52,6 +54,12 @@ final class TransactionDraft {
   /// Em quantas parcelas a compra é dividida (1 = à vista). Só vale ao
   /// criar; ao editar, cada parcela é um lançamento.
   final int installmentCount;
+
+  /// Fatura escolhida à mão para um lançamento de cartão (ex.: o banco pôs a
+  /// compra na fatura seguinte). `null` = a fatura sai da data da compra e
+  /// dos dias do cartão. Numa compra parcelada vale para a 1ª parcela e as
+  /// outras vêm nos meses seguintes. Ignorado em conta.
+  final Month? statementMonth;
 
   /// Valor com o sinal do lançamento: saída negativa, entrada positiva.
   /// Só chame com o rascunho válido.

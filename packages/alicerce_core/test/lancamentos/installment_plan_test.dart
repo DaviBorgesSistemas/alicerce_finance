@@ -12,6 +12,7 @@ void main() {
     required DateTime date,
     PaymentMeans means = platinum,
     int installmentCount = 1,
+    Month? statementMonth,
   }) => TransactionDraft(
     direction: TransactionDirection.expense,
     amount: Money.fromCents(cents),
@@ -19,6 +20,7 @@ void main() {
     means: means,
     merchant: 'Loja de móveis',
     installmentCount: installmentCount,
+    statementMonth: statementMonth,
   );
 
   test('compra à vista na conta vira um lançamento, sem fatura', () {
@@ -39,6 +41,19 @@ void main() {
     );
 
     expect(planned.single.statementMonth, Month(2027, 1));
+  });
+
+  test('a fatura escolhida à mão vale no lugar da calculada', () {
+    final planned = planTransactions(
+      purchase(
+        cents: 45990,
+        date: DateTime(2026, 12, 10),
+        statementMonth: Month(2027, 2),
+      ),
+      billingDays: closesOn5DueOn15,
+    );
+
+    expect(planned.single.statementMonth, Month(2027, 2));
   });
 
   test('R\$ 100,00 em 3 vezes: os centavos que sobram vão na primeira', () {

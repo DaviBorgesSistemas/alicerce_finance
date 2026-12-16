@@ -199,9 +199,7 @@ final class DriftTransactionRepository implements TransactionRepository {
         editableColumns(draft).copyWith(
           date: Value(toStoredDate(date)),
           amountCents: Value(draft.signedAmount.cents),
-          statementMonth: Value(
-            _statementMonthAfterEdit(current, draft, billingDays),
-          ),
+          statementMonth: Value(_statementMonthOf(draft, billingDays)),
         ),
       );
       await _tags.replace(id, draft.tags);
@@ -332,23 +330,16 @@ final class DriftTransactionRepository implements TransactionRepository {
     });
   }
 
-  /// Fatura do lançamento editado: a gravada vale enquanto o cartão e a data
-  /// não mudarem (ela pode ter sido ajustada à mão, ADR 0010); senão, é
-  /// recalculada pela data.
-  static String? _statementMonthAfterEdit(
-    TransactionRow current,
+  /// Fatura do lançamento editado: a escolhida à mão no [draft] ou, sem
+  /// escolha, a que sai da data e dos dias do cartão (ADR 0010).
+  static String? _statementMonthOf(
     TransactionDraft draft,
     BillingDays? billingDays,
   ) {
-    final means = draft.means!;
-    if (means is! CardMeans || billingDays == null) return null;
-    final isSameCardAndDate =
-        current.cardId == means.cardId &&
-        current.date == toStoredDate(draft.date!);
-    if (isSameCardAndDate && current.statementMonth != null) {
-      return current.statementMonth;
-    }
-    return billingDays.statementMonthOf(draft.date!).toString();
+    if (draft.means is! CardMeans || billingDays == null) return null;
+    final month =
+        draft.statementMonth ?? billingDays.statementMonthOf(draft.date!);
+    return month.toString();
   }
 
   /// Saída na conta de origem e entrada na de destino.

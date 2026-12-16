@@ -73,6 +73,7 @@ void main() {
     String? categoryId,
     List<String> tags = const [],
     int installmentCount = 1,
+    Month? statementMonth,
     TransactionDirection direction = TransactionDirection.expense,
   }) => TransactionDraft(
     direction: direction,
@@ -83,6 +84,7 @@ void main() {
     categoryId: categoryId,
     tags: tags,
     installmentCount: installmentCount,
+    statementMonth: statementMonth,
   );
 
   Future<List<Transaction>> listed([Month? month]) =>
@@ -171,6 +173,57 @@ void main() {
     expect(edited.merchant, 'Feira');
     expect(edited.statementMonth, Month(2026, 12));
     expect(edited.tags, ['Férias', 'Reembolso']);
+  });
+
+  test(
+    'a fatura escolhida à mão vale no lugar da calculada pela data',
+    () async {
+      await transactions.create(
+        purchase(means: CardMeans(platinumId), statementMonth: Month(2027, 2)),
+      );
+
+      expect((await listed()).single.statementMonth, Month(2027, 2));
+    },
+  );
+
+  test(
+    'compra parcelada com fatura escolhida: as parcelas seguem dela',
+    () async {
+      await transactions.create(
+        purchase(
+          cents: 10000,
+          means: CardMeans(platinumId),
+          installmentCount: 3,
+          statementMonth: Month(2027, 2),
+        ),
+      );
+
+      final first = (await listed()).single;
+      final third = (await listed(Month(2027, 2))).single;
+      expect(first.statementMonth, Month(2027, 2));
+      expect(third.statementMonth, Month(2027, 4));
+    },
+  );
+
+  test('editar troca a fatura à mão e, sem escolha, volta à da data', () async {
+    final [id] = await transactions.create(
+      purchase(means: CardMeans(platinumId)),
+    );
+
+    await transactions.update(
+      id,
+      purchase(means: CardMeans(platinumId), statementMonth: Month(2027, 2)),
+    );
+    expect((await listed()).single.statementMonth, Month(2027, 2));
+
+    await transactions.update(id, purchase(means: CardMeans(platinumId)));
+    expect((await listed()).single.statementMonth, Month(2027, 1));
+  });
+
+  test('fatura escolhida é ignorada em lançamento de conta', () async {
+    await transactions.create(purchase(statementMonth: Month(2027, 2)));
+
+    expect((await listed()).single.statementMonth, isNull);
   });
 
   test('trocar o cartão pela conta apaga o mês da fatura', () async {

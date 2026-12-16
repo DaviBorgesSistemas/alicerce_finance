@@ -82,6 +82,7 @@ Os IDs (`LAN-01`, `PLA-03`…) servem para citar o item no roadmap e nas tarefas
 | LAN-16 | Distribuição das saídas | Rosca por categoria ou por classificação, com valor e %. Ignora entradas e neutras. Categorias da mesma classificação variam o tom da cor | P, R | Protótipo |
 | LAN-17 | Importar extrato CSV | Detecta o separador (`,` ou `;`), datas `dd/mm/aaaa` ou `aaaa-mm-dd` e valor; pede a conta ou o cartão; mostra uma prévia (quantidade e período) | P | Protótipo |
 | LAN-18 | Categorização automática na importação | Usa a categoria de um lançamento anterior com a mesma descrição | P | Protótipo |
+| LAN-28 | Fatura escolhida à mão | No lançamento de cartão, o campo Fatura permite pôr a compra em outro mês quando o banco a lançou lá; vale também para a 1ª parcela | Alicerce | Feito na Fase 4 |
 | LAN-27 | Regras de categorização | Tela (Categorias › Regras de categorização) para criar, editar e excluir regras "contém", "começa com" e "é igual a"; a importação as aplica, valendo a mais específica | Alicerce | Feito na Fase 4 |
 | LAN-19 | Engrenagem na barra de Lançamentos | Ícone de configurações ao lado de distribuição e filtro | R | A confirmar |
 | LAN-20 | Subcategoria no lançamento | Cada lançamento tem classificação → categoria → subcategoria (listas encadeadas na planilha) | X | Pronto (Fase 4): campo opcional no formulário, só quando a categoria tem subcategorias |
