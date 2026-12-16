@@ -1,6 +1,10 @@
 import 'package:alicerce_app/app/session/repositories.dart';
 import 'package:alicerce_app/app/theme/app_theme.dart';
 import 'package:alicerce_app/features/plano/plano_page.dart';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:alicerce_app/features/lancamentos/importacao/statement_file_picker.dart';
 import 'package:alicerce_core/alicerce_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -72,6 +76,7 @@ void main() {
     FakeHouseholdRepository? household,
     List<Subcategory> subcategories = const [],
     FakeSubcategoryBudgetRepository? subcategoryBudgets,
+    StatementFilePicker? filePicker,
   }) async {
     tester.view.physicalSize = const Size(1440, 1000);
     tester.view.devicePixelRatio = 1;
@@ -101,6 +106,8 @@ void main() {
             subcategoryBudgets ?? FakeSubcategoryBudgetRepository(),
           ),
           clockProvider.overrideWithValue(() => DateTime(2026, 12, 14)),
+          if (filePicker != null)
+            statementFilePickerProvider.overrideWithValue(filePicker),
         ],
         child: MaterialApp(
           theme: buildAppTheme(),
@@ -520,5 +527,67 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Tentar de novo'), findsNWidgets(3));
+  });
+
+  group('importar metas da planilha', () {
+    Future<PickedStatementFile?> spreadsheetPicker() async =>
+        PickedStatementFile(
+          name: 'Financeiro 2026.xlsx',
+          bytes: File(
+            '../../docs/referencia/Financeiro 2026.xlsx',
+          ).readAsBytesSync(),
+        );
+
+    testWidgets('mostra o que vai mudar e grava as metas ao confirmar', (
+      tester,
+    ) async {
+      final budgets = FakeBudgetRepository();
+      await pumpPage(tester, budgets: budgets, filePicker: spreadsheetPicker);
+
+      await tester.tap(find.byTooltip('Importar metas da planilha'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Importar metas da planilha?'), findsOneWidget);
+      expect(find.textContaining('metas no plano deste mês'), findsOneWidget);
+
+      await tester.tap(find.text('Importar metas'));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('metas importadas'), findsOneWidget);
+    });
+
+    testWidgets('cancelar a escolha do arquivo não muda nada', (tester) async {
+      await pumpPage(
+        tester,
+        budgets: FakeBudgetRepository(),
+        filePicker: () async => null,
+      );
+
+      await tester.tap(find.byTooltip('Importar metas da planilha'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Importar metas da planilha?'), findsNothing);
+    });
+
+    testWidgets('arquivo que não é a planilha explica o problema', (
+      tester,
+    ) async {
+      await pumpPage(
+        tester,
+        budgets: FakeBudgetRepository(),
+        filePicker: () async => PickedStatementFile(
+          name: 'qualquer.xlsx',
+          bytes: Uint8List.fromList([1, 2, 3]),
+        ),
+      );
+
+      await tester.tap(find.byTooltip('Importar metas da planilha'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.textContaining('Não consegui abrir esta planilha'),
+        findsOneWidget,
+      );
+    });
   });
 }

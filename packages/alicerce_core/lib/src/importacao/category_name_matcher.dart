@@ -60,6 +60,14 @@ Category? matchCategoryByName(
   return null;
 }
 
+/// O [name] é o de uma classificação (a da planilha ou uma das [categories])?
+bool isClassificationName(Iterable<Category> categories, String name) {
+  final key = _key(name);
+  if (key.isEmpty) return false;
+  return _groupCodeByName.containsKey(key) ||
+      categories.any((category) => _key(category.group.name) == key);
+}
+
 bool _isInGroup(Category category, String? groupCode, String groupName) =>
     (groupCode != null && category.group.code == groupCode) ||
     _key(category.group.name) == groupName;

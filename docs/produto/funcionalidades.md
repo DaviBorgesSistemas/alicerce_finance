@@ -27,7 +27,7 @@ Os IDs (`LAN-01`, `PLA-03`…) servem para citar o item no roadmap e nas tarefas
 | GER-02 | Saudação no Início | "Bom dia / Boa tarde / Boa noite, {nome da família}!", conforme a hora | P, R | Protótipo |
 | GER-03 | Sino de alertas | Mostra a contagem de alertas e, no clique, a lista: lançamentos sem categoria no mês, metas estouradas, cartão acima de 80% do limite, faturas, parcelas e renovações dos próximos 7 dias e saldos desatualizados; cada um abre a tela do problema. Os mesmos alertas vão para o Centro de Notificações do Windows | P, R | Feito no Alicerce (Fase 4, [ADR 0015](../adr/0015-notificacoes-locais.md)) |
 | GER-04 | Menu do usuário | Avatar com a inicial, nome da família e nº de membros. Opções: perfil da família, exportar backup, importar backup, restaurar dados de exemplo | P, R | Protótipo |
-| GER-05 | Segundo ícone no cabeçalho | Ícone ao lado do sino no app de referência (parece novidades ou tutoriais) | R | A confirmar |
+| GER-05 | Segundo ícone no cabeçalho | Ícone ao lado do sino no app de referência (parece novidades ou tutoriais) | R | Não faremos (decidido em 16/12/2026: nunca se soube o que o ícone faz no app de referência) |
 | GER-06 | Dicas de primeiro uso | Balões explicativos, ex.: "Acompanhe a distribuição dos lançamentos por categorias aqui" | R | Feito no Alicerce (Fase 4, [ADR 0016](../adr/0016-dados-de-exemplo-e-dicas-de-primeiro-uso.md)) |
 | GER-07 | Componentes base | Modal (fecha com Esc ou clique fora), diálogo de confirmação, toast de sucesso/erro, estado vazio com ação, máscara de moeda (R$ 1.234,56) | P | Protótipo |
 | GER-08 | Layout responsivo | Menu lateral recolhível (botão hambúrguer) em telas pequenas | P | Protótipo |
@@ -57,7 +57,7 @@ Os IDs (`LAN-01`, `PLA-03`…) servem para citar o item no roadmap e nas tarefas
 | SAU-08 | Pilar Rumo à independência | Patrimônio projetado na aposentadoria ÷ patrimônio necessário. Mostra o aporte mensal que falta | P, R | Feito na Fase 3: sem data de nascimento ou sem renda desejada, o pilar fica sem nota e pede o dado |
 | SAU-09 | Pilar Reservas e objetivos | 60% pela reserva de emergência alocada ÷ meta e 40% pelo valor alocado ÷ necessário dos projetos de curto prazo (até 24 meses) | P, R | Feito na Fase 3: sem meta de reserva ou sem projetos de curto prazo, a parte vale 100% |
 | SAU-10 | Mensagem de projetos × poupança | "Vocês pouparão mais do que os projetos consumirão nos próximos 6 anos" | R | Lacuna |
-| SAU-11 | Ação "Falar com planejador" | Botão nas mensagens de alerta para contatar um consultor | R | Lacuna (depende do perfil "Planejador", previsto para o futuro) |
+| SAU-11 | Ação "Falar com planejador" | Botão nas mensagens de alerta para contatar um consultor | R | Não faremos (decidido em 16/12/2026: sem o perfil "Planejador" não há para quem encaminhar) |
 | SAU-12 | Cartões rápidos | Entradas e saídas do mês, saldo nas contas, total investido | P | Feito na Fase 2, menos o total investido (Fase 3) |
 
 ## 4. Lançamentos (LAN)
@@ -84,7 +84,7 @@ Os IDs (`LAN-01`, `PLA-03`…) servem para citar o item no roadmap e nas tarefas
 | LAN-18 | Categorização automática na importação | Usa a categoria de um lançamento anterior com a mesma descrição | P | Protótipo |
 | LAN-28 | Fatura escolhida à mão | No lançamento de cartão, o campo Fatura permite pôr a compra em outro mês quando o banco a lançou lá; vale também para a 1ª parcela | Alicerce | Feito na Fase 4 |
 | LAN-27 | Regras de categorização | Tela (Categorias › Regras de categorização) para criar, editar e excluir regras "contém", "começa com" e "é igual a"; a importação as aplica, valendo a mais específica | Alicerce | Feito na Fase 4 |
-| LAN-19 | Engrenagem na barra de Lançamentos | Ícone de configurações ao lado de distribuição e filtro | R | A confirmar |
+| LAN-19 | Engrenagem na barra de Lançamentos | Ícone de configurações ao lado de distribuição e filtro | R | Não faremos (decidido em 16/12/2026: nunca se soube o que a engrenagem faz no app de referência) |
 | LAN-20 | Subcategoria no lançamento | Cada lançamento tem classificação → categoria → subcategoria (listas encadeadas na planilha) | X | Pronto (Fase 4): campo opcional no formulário, só quando a categoria tem subcategorias |
 | LAN-21 | Forma de pagamento | A planilha registra a forma (ex.: "pix"), além da conta ou cartão | X | Lacuna |
 | LAN-22 | Resumo por classificação no mês | Soma das saídas por classificação e "seguindo metas" (meta − gasto) | X | Lacuna (parcialmente coberto pelo Plano) |
@@ -169,7 +169,7 @@ Os IDs (`LAN-01`, `PLA-03`…) servem para citar o item no roadmap e nas tarefas
 | INV-09 | Carteira: resumo | Roscas por categoria, por classe e por objetivo | P, R | Protótipo |
 | INV-10 | Cadastro de ativo | Produto; classe (CDB, LCI/LCA, título público, fundo, ações, FII, ETF, previdência, cripto, poupança, outro); categoria (renda fixa, variável, multimercado, internacional, previdência, outros); liquidez (diária, D+1, D+30, no vencimento); instituição; saldo; objetivo. Salvar atualiza a data da conta | P | Protótipo |
 | INV-11 | Carteira: seleção, filtro e ordenação | Caixas de seleção, filtro e ordenação por coluna | R | Lacuna |
-| INV-12 | Vínculo com a instituição | Ícone de link na coluna Instituição | R | A confirmar |
+| INV-12 | Vínculo com a instituição | Ícone de link na coluna Instituição | R | Não faremos (decidido em 16/12/2026: nunca se soube o que o vínculo faz no app de referência) |
 
 ## 10. Proteção (PRO)
 
@@ -208,7 +208,7 @@ Os IDs (`LAN-01`, `PLA-03`…) servem para citar o item no roadmap e nas tarefas
 | DAD-04 | Restaurar dados de exemplo | Volta ao estado inicial, com confirmação | P | Feito no Alicerce (Fase 4, [ADR 0016](../adr/0016-dados-de-exemplo-e-dicas-de-primeiro-uso.md)) |
 | DAD-05 | Dados de exemplo | 3 meses de lançamentos da família, contas, cartões, plano, projetos e investimentos | P | Feito no Alicerce (Fase 4, [ADR 0016](../adr/0016-dados-de-exemplo-e-dicas-de-primeiro-uso.md)) |
 | DAD-06 | Migração de versão | Converte dados salvos com o nome antigo do projeto e atualiza as cores padrão | P | Protótipo |
-| DAD-07 | Importar a planilha atual | Trazer lançamentos, metas e subcategorias de `Financeiro 2026.xlsx` | X | Lacuna (previsto no roadmap) |
+| DAD-07 | Importar a planilha atual | Trazer lançamentos, metas e subcategorias de `Financeiro 2026.xlsx` | X | Feito: lançamentos pela importação de extrato (Fase 1) e metas e subcategorias pelo botão "Importar metas da planilha" no Plano (Fase 4) |
 
 ## 13. Ideias dos dashboards de inspiração (D)
 

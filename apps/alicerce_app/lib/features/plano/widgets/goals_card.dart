@@ -12,6 +12,7 @@ import '../../../ui/load_error.dart';
 import '../../../ui/notice_banner.dart';
 import '../../../ui/skeleton_lines.dart';
 import '../../categorias/categories_provider.dart';
+import '../goals_import_actions.dart';
 import '../plano_controller.dart';
 import '../plano_providers.dart';
 import 'category_budget_form.dart';
@@ -48,6 +49,9 @@ class GoalsCard extends ConsumerWidget {
             onPeriodChanged: controller.showPeriod,
             onNextSort: controller.showNextSort,
             onAdd: onAdd,
+            onImport: view.isReadOnly
+                ? null
+                : () => GoalsImportActions(ref).importFromSpreadsheet(context),
           ),
           if (view.isReadOnly)
             const NoticeBanner(

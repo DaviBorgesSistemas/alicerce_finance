@@ -18,6 +18,7 @@ class GoalsToolbar extends StatelessWidget {
     required this.onPeriodChanged,
     required this.onNextSort,
     required this.onAdd,
+    this.onImport,
   });
 
   final PlanoView view;
@@ -26,6 +27,9 @@ class GoalsToolbar extends StatelessWidget {
   final ValueChanged<PlanPeriod> onPeriodChanged;
   final VoidCallback onNextSort;
   final VoidCallback? onAdd;
+
+  /// "Importar metas da planilha"; `null` esconde o botão (mês passado).
+  final VoidCallback? onImport;
 
   @override
   Widget build(BuildContext context) {
@@ -94,6 +98,12 @@ class GoalsToolbar extends StatelessWidget {
                   icon: const Icon(LucideIcons.arrowDownUp),
                   onPressed: onNextSort,
                 ),
+                if (onImport != null)
+                  IconButton(
+                    tooltip: 'Importar metas da planilha',
+                    icon: const Icon(LucideIcons.fileSpreadsheet),
+                    onPressed: onImport,
+                  ),
                 IconButton(
                   tooltip: onAdd == null
                       ? 'Meses passados são só para consulta'

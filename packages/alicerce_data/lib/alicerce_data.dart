@@ -16,6 +16,7 @@ export 'src/db/encrypted_database.dart'
         openEncryptedDatabase,
         unlockDatabase;
 export 'src/familia/family_setup.dart' show createFamily, findHousehold;
+export 'src/importacao/spreadsheet_goals_reader.dart' show readSpreadsheetGoals;
 export 'src/importacao/file_statement_reader.dart'
     show FileStatementReader, maxStatementBytes, statementFileSha256;
 export 'src/repositories/drift_account_repository.dart'

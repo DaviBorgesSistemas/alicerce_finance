@@ -116,6 +116,8 @@ export 'src/plano/emergency_reserve.dart';
 export 'src/plano/income_expense_bars.dart';
 export 'src/plano/plan_period.dart';
 export 'src/plano/plan_summary.dart';
+export 'src/plano/apply_goals_import.dart';
+export 'src/plano/spreadsheet_goals.dart';
 export 'src/plano/subcategory_budget.dart';
 export 'src/plano/subcategory_budget_repository.dart';
 export 'src/relatorios/annual_report.dart';
