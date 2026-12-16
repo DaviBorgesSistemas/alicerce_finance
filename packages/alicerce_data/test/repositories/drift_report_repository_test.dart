@@ -81,6 +81,27 @@ void main() {
     return id;
   }
 
+  group('anos com lançamentos', () {
+    test('lista cada ano uma vez, do mais novo ao mais antigo', () async {
+      await launch(-1000, DateTime(2024, 5, 1), category: mercado);
+      await launch(-2000, DateTime(2026, 1, 10), category: mercado);
+      await launch(-3000, DateTime(2026, 12, 20), category: mercado);
+
+      expect(await reports.watchYearsWithTransactions().first, [2026, 2024]);
+    });
+
+    test('sem lançamentos não há anos', () async {
+      expect(await reports.watchYearsWithTransactions().first, isEmpty);
+    });
+
+    test('lançamento excluído não conta', () async {
+      final id = await launch(-1000, DateTime(2023, 3, 1), category: mercado);
+      await transactions.delete([id]);
+
+      expect(await reports.watchYearsWithTransactions().first, isEmpty);
+    });
+  });
+
   group('renda por titular', () {
     late String anaId;
     late String daviId;

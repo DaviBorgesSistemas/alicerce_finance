@@ -8,10 +8,11 @@ import '../../ui/format/formatters.dart';
 import '../backup/backup_dialogs.dart';
 import '../backup/backup_files.dart';
 import '../lancamentos/lancamentos_controller.dart';
+import 'annual_providers.dart';
 import 'relatorios_providers.dart';
 
 /// O que os botões e as linhas da tela Relatórios fazem: exportar o
-/// relatório em CSV e abrir os lançamentos por trás de um número.
+/// relatório (do período ou do ano) em CSV e abrir os lançamentos por trás de um número.
 final class RelatoriosActions {
   const RelatoriosActions(this._context, this._ref);
 
@@ -76,6 +77,46 @@ final class RelatoriosActions {
     await showFileSavedDialog(
       _context,
       title: 'Relatório exportado',
+      path: path,
+    );
+  }
+
+  /// Pergunta onde salvar e grava o relatório do ano escolhido em CSV:
+  /// resumo, mês a mês, categorias, renda por titular, patrimônio e
+  /// investimentos em 31/12.
+  Future<void> exportAnnualCsv() async {
+    final messenger = ScaffoldMessenger.of(_context);
+    final files = _ref.read(backupFilesProvider);
+    final report = _ref.read(annualReportProvider).value;
+    final wealth = _ref.read(annualWealthProvider).value;
+    // O botão só fica ativo com tudo carregado (veja [canExportAnnualProvider]).
+    if (report == null || wealth == null) return;
+
+    final String? path;
+    try {
+      path = await files.saveText(
+        suggestedName: AnnualReportCsv.fileName(report),
+        content: AnnualReportCsv.build(
+          report: report,
+          wealth: wealth,
+          monthLabel: Formatters.month,
+        ),
+        type: csvType,
+      );
+    } on Object {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text('Não foi possível salvar o arquivo. Tente de novo.'),
+          ),
+        );
+      return;
+    }
+    if (path == null || !_context.mounted) return;
+    await showFileSavedDialog(
+      _context,
+      title: 'Relatório anual exportado',
       path: path,
     );
   }

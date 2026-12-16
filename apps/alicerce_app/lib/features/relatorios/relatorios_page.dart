@@ -10,9 +10,11 @@ import '../../ui/app_card.dart';
 import '../../ui/empty_state.dart';
 import '../../ui/load_error.dart';
 import '../../ui/skeleton_lines.dart';
+import 'annual_providers.dart';
 import 'relatorios_actions.dart';
 import 'relatorios_controller.dart';
 import 'relatorios_providers.dart';
+import 'widgets/annual/annual_report_section.dart';
 import 'widgets/cash_flow_card.dart';
 import 'widgets/cash_flow_table_card.dart';
 import 'widgets/category_trend_section.dart';
@@ -21,10 +23,11 @@ import 'widgets/report_kpis.dart';
 import 'widgets/report_toolbar.dart';
 import 'widgets/tag_spending_card.dart';
 
-/// Relatórios: "como o dinheiro andou nos últimos meses?". Período e
-/// exportação no alto; indicadores do período; o fluxo de caixa em gráfico
-/// e em tabela; a renda por pessoa; a tendência por categoria; os gastos por
-/// tag.
+/// Relatórios: "como o dinheiro andou?". Duas abas: **Período** ("nos
+/// últimos meses": indicadores, fluxo de caixa em gráfico e em tabela, renda
+/// por pessoa, tendência por categoria e gastos por tag) e **Anual** ("o que
+/// declarar do ano?", em [AnnualReportSection]). A aba, o período ou o ano e
+/// a exportação ficam no alto.
 ///
 /// O gráfico e a tabela ficam lado a lado (proporção do protótipo,
 /// 1,55 : 1) quando a tabela cabe inteira; senão, um embaixo do outro.
@@ -33,11 +36,18 @@ class RelatoriosPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final range = ref.watch(
-      relatoriosControllerProvider.select((view) => view.range),
+    final (tab, range) = ref.watch(
+      relatoriosControllerProvider.select((view) => (view.tab, view.range)),
     );
+    final controller = ref.read(relatoriosControllerProvider.notifier);
     final cashFlow = ref.watch(cashFlowReportProvider);
-    final canExport = ref.watch(canExportProvider);
+    final canExport = switch (tab) {
+      ReportTab.period => ref.watch(canExportProvider),
+      ReportTab.annual => ref.watch(canExportAnnualProvider),
+    };
+    final year = ref.watch(selectedReportYearProvider);
+    final years = ref.watch(reportYearsProvider).value ?? [year];
+    final yearIndex = years.indexOf(year);
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(
         AppSizes.pagePadding,
@@ -54,39 +64,59 @@ class RelatoriosPage extends ConsumerWidget {
             spacing: AppSizes.gridGap,
             children: [
               ReportToolbar(
+                tab: tab,
+                onTabChanged: controller.showTab,
                 range: range,
-                onRangeChanged: ref
-                    .read(relatoriosControllerProvider.notifier)
-                    .showRange,
+                onRangeChanged: controller.showRange,
+                year: year,
+                onPreviousYear: yearIndex > 0
+                    ? () => controller.showYear(years[yearIndex - 1])
+                    : null,
+                onNextYear: yearIndex >= 0 && yearIndex < years.length - 1
+                    ? () => controller.showYear(years[yearIndex + 1])
+                    : null,
                 onExport: canExport
-                    ? () => RelatoriosActions(context, ref).exportCsv()
+                    ? () => switch (tab) {
+                        ReportTab.period => RelatoriosActions(
+                          context,
+                          ref,
+                        ).exportCsv(),
+                        ReportTab.annual => RelatoriosActions(
+                          context,
+                          ref,
+                        ).exportAnnualCsv(),
+                      }
                     : null,
               ),
-              ReportKpis(report: cashFlow.value),
-              ...switch (cashFlow) {
-                AsyncValue(hasError: true) => [
-                  AppCard(
-                    child: LoadError(
-                      message: 'Não foi possível carregar os relatórios.',
-                      onRetry: () => retryReports(ref),
+              if (tab == ReportTab.annual)
+                const AnnualReportSection()
+              else ...[
+                ReportKpis(report: cashFlow.value),
+                ...switch (cashFlow) {
+                  AsyncValue(hasError: true) => [
+                    AppCard(
+                      child: LoadError(
+                        message: 'Não foi possível carregar os relatórios.',
+                        onRetry: () => retryReports(ref),
+                      ),
                     ),
-                  ),
-                ],
-                AsyncData(:final value) when value.isEmpty => [
-                  const _NoTransactionsCard(),
-                ],
-                AsyncData(:final value) => [
-                  _CashFlowArea(report: value),
-                  const PersonIncomeCard(),
-                  const CategoryTrendSection(),
-                  const TagSpendingCard(),
-                ],
-                _ => [
-                  const AppCard(
-                    child: SkeletonLines(count: 1, lineHeight: 300),
-                  ),
-                ],
-              },
+                  ],
+                  AsyncData(:final value) when value.isEmpty => [
+                    const _NoTransactionsCard(),
+                  ],
+                  AsyncData(:final value) => [
+                    _CashFlowArea(report: value),
+                    const PersonIncomeCard(),
+                    const CategoryTrendSection(),
+                    const TagSpendingCard(),
+                  ],
+                  _ => [
+                    const AppCard(
+                      child: SkeletonLines(count: 1, lineHeight: 300),
+                    ),
+                  ],
+                },
+              ],
             ],
           ),
         ),

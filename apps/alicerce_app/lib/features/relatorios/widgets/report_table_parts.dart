@@ -70,6 +70,7 @@ class ReportAmount extends StatelessWidget {
     this.isSigned = false,
     this.isBold = false,
     this.showsSymbol = true,
+    this.isRounded = true,
   });
 
   final Money value;
@@ -78,6 +79,10 @@ class ReportAmount extends StatelessWidget {
 
   /// Sem o "R$" nas colunas de meses, onde não cabe.
   final bool showsSymbol;
+
+  /// Arredondado ao real (padrão); `false` mostra os centavos, para os
+  /// números que a declaração do imposto de renda pede.
+  final bool isRounded;
 
   @override
   Widget build(BuildContext context) {
@@ -105,7 +110,9 @@ class ReportAmount extends StatelessWidget {
 
   String get _text {
     if (value.isZero) return '—';
-    final rounded = Formatters.moneyRounded(value);
-    return showsSymbol ? rounded : rounded.replaceFirst(r'R$ ', '');
+    final text = isRounded
+        ? Formatters.moneyRounded(value)
+        : Formatters.money(value);
+    return showsSymbol ? text : text.replaceFirst(r'R$ ', '');
   }
 }

@@ -29,6 +29,13 @@ final class _FakeReportRepository implements ReportRepository {
   final requestedFrom = <Month>[];
 
   @override
+  Stream<List<int>> watchYearsWithTransactions() {
+    if (fails) return Stream.error(StateError('banco indisponível'));
+    final years = {for (final total in totals) total.month.year};
+    return Stream.value(years.toList()..sort((a, b) => b.compareTo(a)));
+  }
+
+  @override
   Stream<List<CategoryMonthTotal>> watchCategoryTotals({
     required Month from,
     required Month to,

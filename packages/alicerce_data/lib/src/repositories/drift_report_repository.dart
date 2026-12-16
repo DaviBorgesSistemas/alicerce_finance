@@ -19,6 +19,22 @@ final class DriftReportRepository implements ReportRepository {
   final String _householdId;
 
   @override
+  Stream<List<int>> watchYearsWithTransactions() {
+    final query = _database.customSelect(
+      'SELECT DISTINCT CAST(substr(date, 1, 4) AS INTEGER) AS year '
+      'FROM transactions '
+      'WHERE household_id = ?1 AND deleted_at IS NULL '
+      '  AND transfer_id IS NULL '
+      'ORDER BY year DESC',
+      variables: [Variable(_householdId)],
+      readsFrom: {_database.transactions},
+    );
+    return query.watch().map(
+      (rows) => [for (final row in rows) row.read<int>('year')],
+    );
+  }
+
+  @override
   Stream<List<CategoryMonthTotal>> watchCategoryTotals({
     required Month from,
     required Month to,

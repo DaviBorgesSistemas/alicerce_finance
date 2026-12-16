@@ -83,7 +83,7 @@ Toda tabela também se liga a `households` por `household_id` (omitido no diagra
 |---|---|---|
 | Lançamentos | Lançamentos do mês, ordenados por data | `transactions_household_date_idx` (parcial, sem excluídos) |
 | Plano | Soma por categoria num período | `transactions_household_category_date_idx` |
-| Relatórios | Entradas e saídas por mês e categoria, sem transferências (`GROUP BY` mês, categoria); totais por tag | `transactions_household_date_idx`; nas tags, também o único `(transaction_id, tag_id)` de `transaction_tags` |
+| Relatórios | Entradas e saídas por mês e categoria, sem transferências (`GROUP BY` mês, categoria); totais por tag; anos com lançamentos (`SELECT DISTINCT` do ano, aba Anual) | `transactions_household_date_idx`; nas tags, também o único `(transaction_id, tag_id)` de `transaction_tags` |
 | Contas | Total e pago de cada fatura (`GROUP BY card_id, statement_month`), uso do limite | `transactions_card_statement_idx` |
 | Alerta "sem categoria" | Contagem de pendentes | `transactions_uncategorized_idx` |
 | Importação | Deduplicação | Únicos `(account_id, external_id)` e `(card_id, external_id)` + `dedup_hash` |

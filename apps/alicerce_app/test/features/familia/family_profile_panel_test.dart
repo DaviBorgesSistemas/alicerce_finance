@@ -23,6 +23,9 @@ final class _FakeReportRepository implements ReportRepository {
   }) => Stream.value(incomes);
 
   @override
+  Stream<List<int>> watchYearsWithTransactions() => Stream.value(const []);
+
+  @override
   Stream<List<CategoryMonthTotal>> watchCategoryTotals({
     required Month from,
     required Month to,

@@ -47,7 +47,7 @@ List<MonthlyPortfolioTotal> portfolioEvolution(
         month: month,
         total: Money.sum([
           for (final points in pointsByInvestment.values)
-            _balanceAt(points, month.lastDay) ?? Money.zero,
+            balanceOnOrBefore(points, month.lastDay) ?? Money.zero,
         ]),
       ),
     );
@@ -57,8 +57,10 @@ List<MonthlyPortfolioTotal> portfolioEvolution(
 
 DateTime _earlier(DateTime a, DateTime b) => a.isBefore(b) ? a : b;
 
-/// O último saldo até [day] (inclusive); `null` se ainda não havia.
-Money? _balanceAt(List<InvestmentBalance> sortedPoints, DateTime day) {
+/// O último saldo até [day] (inclusive) de um ativo, dado o histórico dele
+/// em [sortedPoints] (do dia mais antigo ao mais novo); `null` se ainda não
+/// havia.
+Money? balanceOnOrBefore(List<InvestmentBalance> sortedPoints, DateTime day) {
   Money? latest;
   for (final point in sortedPoints) {
     if (point.date.isAfter(day)) break;

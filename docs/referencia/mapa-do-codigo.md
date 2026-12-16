@@ -126,6 +126,7 @@ Aqui ficam só os **contratos**; quem lê os arquivos está no `alicerce_data`.
 ### Os demais
 - `familia/`: `Person` (titular ou dependente), `PersonDraft` (cadastro e edição de uma pessoa), `PersonRemovalBlocked` (por que não dá para remover), cadastro da família e as interfaces `PersonRepository` e `HouseholdRepository` (nome da família, meses da reserva de emergência e meta de investimento).
 - `relatorios/person_income_report.dart`: a renda média de cada titular nos meses fechados (`PersonMonthIncome` vem do banco), usada no Perfil e em Relatórios.
+- `relatorios/annual_report.dart`, `annual_wealth_report.dart`, `annual_report_csv.dart`: o relatório anual (aba Anual de Relatórios): mês a mês, totais por classificação e categoria, renda por titular, patrimônio e investimentos em 31/12, e o CSV.
 - `seguranca/`: `password_policy.dart` (força da senha) e `unlock_throttle.dart` (espera crescente após senhas erradas).
 - `sync/`: `sync_clock.dart`, o relógio lógico. O resto da sincronização é da Fase 6.
 
