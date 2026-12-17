@@ -1,5 +1,5 @@
 ; Instalador do Alicerce para Windows (Inno Setup 6).
-; Gere com installer\build-installer.ps1: ele faz o build de release, copia as DLLs
+; Gere com scripts\build_installer.py: ele faz o build de release, copia as DLLs
 ; do Visual C++ e passa a versão do pubspec.yaml do app (/DAppVersion=X.Y.Z).
 ; Os caminhos abaixo são relativos a esta pasta (installer\).
 

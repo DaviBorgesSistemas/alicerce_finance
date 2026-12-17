@@ -1,0 +1,92 @@
+# Atalhos do dia a dia: rode `rps <nome>` na raiz; `rps ls` lista todos.
+# Argumentos extras vão para o fim do comando: `rps test-core --name fatura`.
+# - `fvm flutter` e `fvm dart` usam a versão do .fvmrc, não a do PATH.
+# - O que tem lógica própria fica num script em Python, em scripts/.
+# - Script com `$script` não aceita filhos (o nome viraria argumento): use `test-core`.
+
+# O PowerShell 5.1, padrão do rps, não conhece o `&&`, que para na primeira falha.
+windows:
+  interpreter: cmd
+
+scripts:
+  # Do projeto recém-baixado ao instalador, nesta ordem (passo a passo no README.md)
+  setup:
+    $script: >-
+      fvm use --skip-pub-get
+      && fvm flutter pub get
+      && cd packages/alicerce_data
+      && fvm dart run build_runner build
+    $description: "1. Instala o Flutter do projeto e as dependências e gera o código"
+  check:
+    $script: python scripts/check.py
+    $description: "2. Confere tudo: formato, análise e testes, uma linha por etapa"
+  installer:
+    $script: python scripts/build_installer.py
+    $description: "3. Gera o instalador, installer/dist/Alicerce-Setup.exe"
+
+  # Dependências e código gerado
+  get:
+    $script: fvm flutter pub get
+    $description: Baixa as dependências do workspace
+  clean:
+    $script: >-
+      cd apps/alicerce_app
+      && fvm flutter clean
+      && cd ../..
+      && fvm flutter clean
+      && fvm flutter pub get
+    $description: Apaga os arquivos de build e baixa as dependências
+  gen:
+    $script: cd packages/alicerce_data && fvm dart run build_runner build
+    $description: Gera o código do drift (*.g.dart)
+  gen-watch:
+    $script: cd packages/alicerce_data && fvm dart run build_runner watch
+    $description: Gera o código do drift a cada arquivo salvo
+  gen-reference:
+    $script: cd packages/alicerce_data && fvm dart run tool/reference_files.dart
+    $description: Atualiza as cópias de schema.sql e categorias-padrao.json
+
+  # App. Não se chama "run" porque esse nome é um comando do próprio rps.
+  start:
+    $script: cd apps/alicerce_app && fvm flutter run -d windows
+    $description: Abre o app no Windows
+
+  # Qualidade
+  format:
+    $script: fvm dart format .
+    $description: Formata todo o código
+  analyze:
+    $script: >-
+      fvm dart analyze packages
+      && cd apps/alicerce_app
+      && fvm flutter analyze
+    $description: Analisa os pacotes e o app
+  test:
+    $script: >-
+      cd packages/alicerce_core
+      && fvm dart test
+      && cd ../alicerce_data
+      && fvm dart test
+      && cd ../../apps/alicerce_app
+      && fvm flutter test
+    $description: Roda todos os testes e para no primeiro pacote que falhar
+  test-core:
+    $script: cd packages/alicerce_core && fvm dart test
+    $description: Testes das regras de negócio
+  test-data:
+    $script: cd packages/alicerce_data && fvm dart test
+    $description: Testes do banco e dos repositórios
+  test-app:
+    $script: cd apps/alicerce_app && fvm flutter test
+    $description: Testes das telas
+  benchmark:
+    $script: cd packages/alicerce_data && fvm dart run tool/performance_benchmark.dart
+    $description: Mede as consultas das telas com 36 mil lançamentos
+
+  # Versão e dados
+  bump:
+    $script: python scripts/bump_version.py
+    $description: Aumenta a versão do app (rps bump patch, minor ou major)
+  reset-data:
+    $script: python scripts/reset_data.py
+    $description: Volta o app à tela de cadastro, guardando uma cópia dos dados

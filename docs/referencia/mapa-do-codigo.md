@@ -233,12 +233,12 @@ Cerca de 500 casos em 64 arquivos:
 
 Comandos (na raiz):
 ```powershell
-dart format .
-dart analyze packages; cd apps/alicerce_app; flutter analyze
-cd packages/alicerce_core; dart test        # idem alicerce_data
-cd apps/alicerce_app; flutter test
+rps format
+rps analyze
+rps test        # um pacote só: test-core, test-data, test-app
 ```
-Use o Flutter 3.44.4 do projeto (`.fvmrc`), não o do PATH.
+São atalhos do [rps](https://pub.dev/packages/rps), definidos no `rps.yaml`; os que têm lógica própria são scripts em Python em `scripts/`.
+Os atalhos usam o Flutter 3.44.4 do projeto (`.fvmrc`), não o do PATH.
 
 ## 8. Onde mexer para…
 | Quero… | Mexa em |

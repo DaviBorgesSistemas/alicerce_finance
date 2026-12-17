@@ -12,6 +12,10 @@ String importResultMessage(StatementImportResult result) {
       result.duplicateCount == 1
           ? '1 já existia'
           : '${result.duplicateCount} já existiam',
+    if (result.correctedCount > 0)
+      result.correctedCount == 1
+          ? '1 com a fatura corrigida'
+          : '${result.correctedCount} com a fatura corrigida',
     if (uncategorizedCount > 0) '$uncategorizedCount sem categoria',
   ].join(' · ');
 }

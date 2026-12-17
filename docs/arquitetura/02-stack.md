@@ -47,6 +47,9 @@
 | Análise estática | `flutter_lints` + regras de import entre pacotes | Proposto |
 | Geração de código | `build_runner` (drift, Riverpod) | — |
 | Formatação | `dart format` | Aceito |
+| Atalhos de comandos | **rps** (`rps.yaml` na raiz; ferramenta global, fora das dependências do app) | Aceito |
+| Versão do Flutter | **fvm**, com a versão no `.fvmrc` | Aceito |
+| Scripts com lógica própria (verificação, versão, instalador) | **Python** 3.10 ou mais novo, em `scripts/` (multiplataforma; só a biblioteca padrão, sem `pip install`) | Aceito |
 
 ## Distribuição
 Ver [Build e distribuição](06-build-e-distribuicao.md): CI no GitHub Actions **Aceito**; instalador com Inno Setup **Aceito** ([ADR 0011](../adr/0011-instalador-inno-setup.md)).

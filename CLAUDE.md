@@ -52,14 +52,21 @@ Uma tela nova costuma pedir os quatro ao mesmo tempo.
 ## Versão do Flutter
 Use **Flutter 3.44 ou mais novo** (Dart 3.12+), o mesmo no terminal e no VS Code: SDKs diferentes dão avisos e erros diferentes. Detalhes em [stack](docs/arquitetura/02-stack.md#plataforma-e-linguagem). O app usa `package:material_ui/material_ui.dart`, não `flutter/material.dart` (obsoleto desde o Flutter 3.47).
 
-## Comandos (na raiz, salvo indicação)
+## Comandos (na raiz)
+Atalhos do [rps](https://pub.dev/packages/rps), definidos no [`rps.yaml`](rps.yaml). Instalar uma vez: `dart pub global activate rps` (0.11 ou mais novo). Comando novo do dia a dia entra lá, não solto nos documentos; comando de Flutter ou Dart vai direto (`fvm flutter …`, passos ligados por `&&`), e só o que tem lógica própria vira script em Python em [`scripts/`](scripts/) (Python 3.10+, só a biblioteca padrão). O `fvm` usa o Flutter do `.fvmrc`, não o do PATH.
 ```powershell
-flutter pub get                                   # dependências do workspace
-cd packages/alicerce_data; dart run build_runner build   # gera o código do drift (*.g.dart não vai para o git)
-dart format .                                     # formatação
-dart analyze packages; cd apps/alicerce_app; flutter analyze   # análise
-cd packages/alicerce_core; dart test              # testes do core (idem alicerce_data)
-cd apps/alicerce_app; flutter test                # testes do app
-cd apps/alicerce_app; flutter run -d windows      # rodar
-cd packages/alicerce_data; dart run tool/reference_files.dart   # depois de mudar docs/banco/schema.sql ou categorias-padrao.json
+rps ls              # lista todos, com descrição
+rps setup           # máquina nova: baixa o Flutter do projeto, as dependências e gera o código
+rps get             # dependências do workspace
+rps clean           # flutter clean + flutter pub get
+rps gen             # gera o código do drift (*.g.dart não vai para o git); gen-watch fica observando
+rps gen-reference   # depois de mudar docs/banco/schema.sql ou categorias-padrao.json
+rps format          # formatação
+rps analyze         # análise dos pacotes e do app
+rps test            # todos os testes; um pacote só: test-core, test-data, test-app
+rps start           # abre o app no Windows
+rps check           # verificação completa, uma linha por etapa
+rps bump minor      # aumenta a versão do app (patch, minor ou major)
+rps reset-data      # volta o app à tela de cadastro, guardando cópia do banco (só quando o Davi pedir)
 ```
+Argumentos extras vão para o fim do comando: `rps test-core --name "fatura"`.

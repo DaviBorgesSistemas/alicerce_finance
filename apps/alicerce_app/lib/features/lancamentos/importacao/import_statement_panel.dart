@@ -2,16 +2,16 @@ import 'package:alicerce_core/alicerce_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../app/navigation/destinations.dart';
-import '../../../ui/empty_state.dart';
 import '../../../ui/load_error.dart';
 import '../../../ui/side_panel.dart';
 import '../../../ui/skeleton_lines.dart';
 import '../lancamentos_controller.dart';
 import '../lancamentos_providers.dart';
+import '../payment_means_option.dart';
 import 'statement_import_controller.dart';
+import 'widgets/import_accounts_dialog.dart';
 import 'widgets/import_choose_step.dart';
 import 'widgets/import_result_message.dart';
 import 'widgets/import_review_step.dart';
@@ -40,19 +40,22 @@ class _ImportPanelBody extends ConsumerWidget {
     }
     final loaded = options.value;
     if (loaded == null) return const SkeletonLines(count: 3, lineHeight: 44);
-    if (loaded.isEmpty) return const _NoMeansYet();
 
     final state = ref.watch(statementImportControllerProvider);
     final controller = ref.read(statementImportControllerProvider.notifier);
     return switch (state.step) {
-      ChoosingFile() => ImportChooseStep(
+      ChoosingFile() || MissingAccounts() => ImportChooseStep(
         options: loaded,
         means: state.means,
         errorMessage: state.errorMessage,
         onMeansChanged: (means) {
           if (means != null) controller.selectMeans(means).ignore();
         },
-        onPickFile: () => controller.pickFile().ignore(),
+        onPickFile: () => _pickFile(context, ref, loaded).ignore(),
+        onOpenAccounts: () {
+          Navigator.of(context).pop();
+          context.go(Destination.contas.path);
+        },
       ),
       ReadingFile() => const _ReadingFile(),
       final ReviewingFile review => ImportReviewStep(
@@ -71,6 +74,31 @@ class _ImportPanelBody extends ConsumerWidget {
         onImport: () => _import(context, ref, review),
       ),
     };
+  }
+
+  /// Lê o arquivo escolhido e, se faltar alguma conta, pergunta por ela
+  /// antes de seguir para a prévia.
+  Future<void> _pickFile(
+    BuildContext context,
+    WidgetRef ref,
+    List<PaymentMeansOption> options,
+  ) async {
+    final controller = ref.read(statementImportControllerProvider.notifier);
+    await controller.pickFile();
+    if (!context.mounted) return;
+    final state = ref.read(statementImportControllerProvider);
+    final missing = state.step;
+    if (missing is! MissingAccounts) return;
+
+    final choice = await showImportAccountsDialog(
+      context,
+      missing: missing,
+      options: options,
+      defaultMeans: state.means,
+    );
+    if (!context.mounted) return;
+    if (choice == null) return controller.discardFile();
+    await controller.useAccounts(choice);
   }
 
   /// Grava, fecha o painel, abre na tabela o mês importado e avisa o
@@ -119,28 +147,6 @@ class _ReadingFile extends StatelessWidget {
           spacing: 16,
           children: [CircularProgressIndicator(), Text('Lendo o extrato…')],
         ),
-      ),
-    );
-  }
-}
-
-class _NoMeansYet extends StatelessWidget {
-  const _NoMeansYet();
-
-  @override
-  Widget build(BuildContext context) {
-    return EmptyState(
-      icon: LucideIcons.wallet,
-      message:
-          'Para importar, cadastre primeiro a conta ou o cartão do extrato.\n'
-          'Os lançamentos importados entram nele.',
-      action: FilledButton.icon(
-        onPressed: () {
-          Navigator.of(context).pop();
-          context.go(Destination.contas.path);
-        },
-        icon: const Icon(LucideIcons.wallet, size: 18),
-        label: const Text('Ir para Contas e cartões'),
       ),
     );
   }

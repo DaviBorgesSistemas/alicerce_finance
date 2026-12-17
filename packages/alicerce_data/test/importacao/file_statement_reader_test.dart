@@ -67,4 +67,26 @@ void main() {
     expect(a, isNot(statementFileSha256(bytesOf('abd'))));
     expect(a, hasLength(64));
   });
+
+  test('fatura do Nubank em CSV: o nome do arquivo diz o vencimento', () {
+    StatementReading readNamed(String fileName) =>
+        const FileStatementReader().read(
+          Uint8List.fromList(
+            utf8.encode(
+              'date,title,amount\n'
+              '2026-12-11,Pagamento recebido,"- 1.180,85"\n'
+              '2026-12-08,Loja - Parcela 2/2,"78,47"\n',
+            ),
+          ),
+          fileName: fileName,
+          isForCreditCard: true,
+        );
+    const billingDays = BillingDays(closingDay: 8, dueDay: 15);
+
+    final reading = readNamed('Nubank_2027-01-15 (1).csv');
+
+    expect(reading.entries.map((entry) => entry.amount.cents), [118085, -7847]);
+    expect(reading.cardPeriod?.statementMonthFor(billingDays), Month(2027, 1));
+    expect(readNamed('fatura.csv').cardPeriod, isNull);
+  });
 }

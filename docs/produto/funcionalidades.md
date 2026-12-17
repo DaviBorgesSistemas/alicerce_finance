@@ -80,7 +80,7 @@ Os IDs (`LAN-01`, `PLA-03`…) servem para citar o item no roadmap e nas tarefas
 | LAN-14 | Excluir | Pela linha, pelo formulário ou em massa, sempre com confirmação | P | Protótipo |
 | LAN-15 | Rodapé da tabela | Quantidade de lançamentos e total exibido | P | Protótipo |
 | LAN-16 | Distribuição das saídas | Rosca por categoria ou por classificação, com valor e %. Ignora entradas e neutras. Categorias da mesma classificação variam o tom da cor | P, R | Protótipo |
-| LAN-17 | Importar extrato CSV | Detecta o separador (`,` ou `;`), datas `dd/mm/aaaa` ou `aaaa-mm-dd` e valor; pede a conta ou o cartão; mostra uma prévia (quantidade e período) | P | Protótipo |
+| LAN-17 | Importar extrato CSV | Detecta o separador (`,` ou `;`), datas `dd/mm/aaaa` ou `aaaa-mm-dd` e valor; pede a conta ou o cartão (sem nenhum cadastrado, um formulário cria a conta depois de ler o arquivo, já com o banco do extrato quando dá para saber); mostra uma prévia (quantidade e período) | P | Protótipo |
 | LAN-18 | Categorização automática na importação | Usa a categoria de um lançamento anterior com a mesma descrição | P | Protótipo |
 | LAN-28 | Fatura escolhida à mão | No lançamento de cartão, o campo Fatura permite pôr a compra em outro mês quando o banco a lançou lá; vale também para a 1ª parcela | Alicerce | Feito na Fase 4 |
 | LAN-27 | Regras de categorização | Tela (Categorias › Regras de categorização) para criar, editar e excluir regras "contém", "começa com" e "é igual a"; a importação as aplica, valendo a mais específica | Alicerce | Feito na Fase 4 |
@@ -208,7 +208,7 @@ Os IDs (`LAN-01`, `PLA-03`…) servem para citar o item no roadmap e nas tarefas
 | DAD-04 | Restaurar dados de exemplo | Volta ao estado inicial, com confirmação | P | Feito no Alicerce (Fase 4, [ADR 0016](../adr/0016-dados-de-exemplo-e-dicas-de-primeiro-uso.md)) |
 | DAD-05 | Dados de exemplo | 3 meses de lançamentos da família, contas, cartões, plano, projetos e investimentos | P | Feito no Alicerce (Fase 4, [ADR 0016](../adr/0016-dados-de-exemplo-e-dicas-de-primeiro-uso.md)) |
 | DAD-06 | Migração de versão | Converte dados salvos com o nome antigo do projeto e atualiza as cores padrão | P | Protótipo |
-| DAD-07 | Importar a planilha atual | Trazer lançamentos, metas e subcategorias de `Financeiro 2026.xlsx` | X | Feito: lançamentos pela importação de extrato (Fase 1) e metas e subcategorias pelo botão "Importar metas da planilha" no Plano (Fase 4) |
+| DAD-07 | Importar a planilha atual | Trazer lançamentos, metas e subcategorias de `Financeiro 2026.xlsx` | X | Feito: lançamentos pela importação de extrato (Fase 1), com um formulário para as contas identificadas na planilha (linha sem classificação com o banco em Estabelecimento e o titular em Descrição) e a escolha da conta dos demais lançamentos, e metas e subcategorias pelo botão "Importar metas da planilha" no Plano (Fase 4) |
 
 ## 13. Ideias dos dashboards de inspiração (D)
 

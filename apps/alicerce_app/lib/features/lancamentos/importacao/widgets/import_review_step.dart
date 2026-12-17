@@ -12,6 +12,7 @@ import '../../../../ui/summary_box.dart';
 import '../../payment_means_option.dart';
 import '../../widgets/payment_means_field.dart';
 import '../statement_import_controller.dart';
+import 'import_destinations_summary.dart';
 import 'import_issues_notice.dart';
 import 'import_sample_entries.dart';
 
@@ -47,6 +48,7 @@ class ImportReviewStep extends StatelessWidget {
   Widget build(BuildContext context) {
     final reading = review.reading;
     final preview = review.preview;
+    final hasAccountsInFile = reading.accountHints.isNotEmpty;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 16,
@@ -56,13 +58,21 @@ class ImportReviewStep extends StatelessWidget {
           profileName: reading.profileName,
           onChangeFile: isImporting ? null : onChangeFile,
         ),
-        PaymentMeansField(
-          label: 'Importar para',
-          options: options,
-          selected: means,
-          onChanged: onMeansChanged,
-          enabled: !isImporting,
-        ),
+        if (hasAccountsInFile)
+          ImportDestinationsSummary(
+            entriesByMeans: review.entriesByMeans,
+            options: options,
+          ),
+        if (reading.entriesWithoutAccountCount > 0)
+          PaymentMeansField(
+            label: hasAccountsInFile
+                ? 'Lançamentos sem conta no arquivo'
+                : 'Importar para',
+            options: options,
+            selected: means,
+            onChanged: onMeansChanged,
+            enabled: !isImporting,
+          ),
         if (preview.isFileAlreadyImported)
           const NoticeBanner(
             icon: LucideIcons.info,
@@ -80,7 +90,7 @@ class ImportReviewStep extends StatelessWidget {
           )
         else ...[
           _Summary(review: review),
-          if (preview.newCount == 0)
+          if (!review.canImport)
             const NoticeBanner(
               icon: LucideIcons.info,
               message:
@@ -102,6 +112,7 @@ class ImportReviewStep extends StatelessWidget {
           ImportIssuesNotice(issues: reading.issues),
         FormActions(
           saveLabel: switch (preview.newCount) {
+            0 when preview.correctedCount > 0 => 'Corrigir faturas',
             0 => 'Nada novo para importar',
             1 => 'Importar 1 lançamento',
             final count => 'Importar $count lançamentos',
@@ -184,9 +195,17 @@ class _Summary extends StatelessWidget {
         ),
         if (preview.duplicateCount > 0)
           (
-            label: 'Já importados (serão ignorados)',
+            label: 'Já importados (não se repetem)',
             value: Text(
               '${preview.duplicateCount}',
+              style: AppTypography.number(size: 15, weight: FontWeight.w700),
+            ),
+          ),
+        if (preview.correctedCount > 0)
+          (
+            label: 'Já importados, na fatura errada (serão corrigidos)',
+            value: Text(
+              '${preview.correctedCount}',
               style: AppTypography.number(size: 15, weight: FontWeight.w700),
             ),
           ),

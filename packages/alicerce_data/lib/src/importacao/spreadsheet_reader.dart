@@ -14,6 +14,9 @@ import 'xlsx_workbook.dart';
 ///   guarda o valor **sem sinal**; o sinal vem da classificação (renda e
 ///   reembolso entram, o resto sai).
 ///
+/// Uma linha sem classificação e com um banco no estabelecimento ("Nubanck",
+/// "Ana") cita a conta dela: vira o [StatementEntry.accountHint].
+///
 /// Uma aba "Lançamentos - mês" cujas datas são de outro mês (cópia do mês
 /// anterior, ainda sem as datas ajustadas) não é lida: importá-la repetiria
 /// os lançamentos do outro mês. Isso aparece em [StatementReading.issues].
@@ -287,7 +290,23 @@ final class _SheetReader {
         tagName: _nullIfEmpty(_clean(row[layout.tagColumn ?? ''])),
         classificationName: _nullIfEmpty(classification),
         categoryName: _nullIfEmpty(categoryName),
+        accountHint: _accountHintOf(row),
       ),
+    );
+  }
+
+  /// Com classificação, o banco é só quem recebeu (ex.: financiamento pago à
+  /// Caixa), não a conta da família.
+  StatementAccountHint? _accountHintOf(XlsxRow row) {
+    if (layout.isIncomeSheet) return null;
+    if (_clean(row[layout.classificationColumn]).isNotEmpty) return null;
+    final institution = knownInstitutionName(
+      _clean(row[layout.merchantColumn]),
+    );
+    if (institution == null) return null;
+    return StatementAccountHint(
+      institution: institution,
+      holderName: _clean(row[layout.descriptionColumn]),
     );
   }
 

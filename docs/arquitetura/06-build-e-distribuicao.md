@@ -3,20 +3,28 @@
 ## 6.1 Ambiente de desenvolvimento
 | Ferramenta | Versão mínima | Situação na máquina de desenvolvimento |
 |---|---|---|
-| Flutter (stable) | 3.41 | Instalado (3.41.7) |
-| Dart | 3.11 | Instalado (3.11.5) |
+| Flutter do projeto (`.fvmrc`) | 3.44.4 | Instalado pelo [fvm](https://fvm.app), que o `rps setup` chama |
+| Dart no PATH (vem com o Flutter 3.41 ou mais novo), para rodar o rps | 3.11 | Instalado (3.11.5) |
+| Python, para rodar os scripts | 3.10 | Instalado (3.13.3) |
 | Visual Studio 2022, carga "Desenvolvimento para desktop com C++" | — | Instalado |
 | Git | — | Instalado |
 | VS Code com extensões Dart e Flutter | — | Recomendado |
+| [rps](https://pub.dev/packages/rps) (`dart pub global activate rps`) | 0.11 | Instalado (0.10.1; atualizar) |
 
-Comandos do dia a dia (na raiz do workspace):
-```bash
-flutter pub get                                        # dependências de todos os pacotes
-dart run build_runner watch -d                         # geração de código (drift, Riverpod)
-flutter run -d windows                                 # roda o app
-flutter test                                           # testes
-flutter build windows --release                        # gera o executável
+Comandos do dia a dia (na raiz do workspace), com o rps. Os comandos completos estão no [`rps.yaml`](../../rps.yaml); `rps ls` lista todos.
+```powershell
+rps setup        # máquina nova: Flutter do projeto, dependências e código gerado
+rps get          # dependências de todos os pacotes
+rps clean        # apaga os arquivos de build e baixa as dependências
+rps gen          # geração de código do drift (rps gen-watch fica observando)
+rps start        # roda o app
+rps test         # todos os testes (um pacote só: test-core, test-data, test-app)
+rps check        # verificação completa antes de entregar
+rps bump minor   # aumenta a versão do app (patch, minor ou major)
+rps installer    # gera o executável e o instalador
+rps reset-data   # volta o app à tela de cadastro, guardando uma cópia do banco
 ```
+Os comandos chamam `fvm flutter` e `fvm dart`, que usam a versão do `.fvmrc`, não a do PATH. O que tem lógica própria fica em [`scripts/`](../../scripts/), em Python. A CI não usa o rps: chama os comandos direto.
 
 ## 6.2 Instalador
 | Opção | Prós | Contras | Status |
@@ -27,7 +35,7 @@ flutter build windows --release                        # gera o executável
 
 **Assinatura de código:** sem certificado, o Windows mostra um aviso na primeira execução. Para uso da família isso é aceitável. Um certificado de assinatura (custo anual) só se justifica se o app for distribuído a terceiros.
 
-O instalador sai com um comando, na raiz: `.\installer\build-installer.ps1` (build de release, DLLs do Visual C++ e compilação do [`installer/alicerce.iss`](../../installer/alicerce.iss) com a versão do `pubspec.yaml`). Passo a passo e problemas comuns: [Como gerar o instalador do Alicerce](../referencia/gerar-instalador-windows.md).
+O instalador sai com um comando, na raiz: `rps installer` (build de release, DLLs do Visual C++ e compilação do [`installer/alicerce.iss`](../../installer/alicerce.iss) com a versão do `pubspec.yaml`). Passo a passo e problemas comuns: [Como gerar o instalador do Alicerce](../referencia/gerar-instalador-windows.md).
 
 ## 6.3 Versionamento e atualização
 - Identificador do app: **`br.com.dcbsys.alicerce`** (organização `br.com.dcbsys`). No Windows aparece como empresa no executável `alicerce.exe`; será o `applicationId` do Android, o bundle id do iOS e a identidade do MSIX quando essas plataformas entrarem.
@@ -37,7 +45,7 @@ O instalador sai com um comando, na raiz: `.\installer\build-installer.ps1` (bui
 - Atualização na v1: baixar e rodar o novo instalador. Os dados ficam em `%APPDATA%\Alicerce` e não são tocados.
 
 ## 6.4 Integração contínua
-Workflow em [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml), num runner Windows com o Flutter 3.41.7.
+Workflow em [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml), num runner Windows com o Flutter 3.44.4.
 
 | Item | Proposta | Status |
 |---|---|---|

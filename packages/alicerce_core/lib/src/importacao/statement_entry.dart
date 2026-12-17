@@ -1,4 +1,5 @@
 import '../shared/money.dart';
+import 'statement_account_hint.dart';
 
 /// Uma linha lida de um extrato (CSV ou OFX), ainda não gravada.
 final class StatementEntry {
@@ -11,6 +12,7 @@ final class StatementEntry {
     this.tagName,
     this.classificationName,
     this.categoryName,
+    this.accountHint,
   });
 
   /// Dia do lançamento, sem hora.
@@ -38,4 +40,7 @@ final class StatementEntry {
   /// que não bater fica sem categoria. Extratos de banco não trazem.
   final String? classificationName;
   final String? categoryName;
+
+  /// A conta que o arquivo cita para este lançamento; `null` se não cita.
+  final StatementAccountHint? accountHint;
 }

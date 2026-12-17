@@ -82,7 +82,7 @@ class CreditCardEntry extends StatelessWidget {
         LimitMeter(usage: usage),
         EntryLine(
           label: 'Fatura aberta',
-          value: MoneyText(openStatement.charged, size: 15),
+          value: MoneyText(openStatement.remaining, size: 15),
         ),
         EntryMeta(
           start:

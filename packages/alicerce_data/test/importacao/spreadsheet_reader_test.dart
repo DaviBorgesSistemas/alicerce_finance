@@ -262,4 +262,29 @@ void main() {
     expect(reading.source, StatementSource.spreadsheet);
     expect(reading.entries, hasLength(1));
   });
+
+  test('linha sem classificação com um banco cita a conta dela', () {
+    final reading = read([
+      const FixtureSheet('Lançamentos - nov', [
+        monthHeader,
+        {'D': november1, 'E': 'Nubanck ', 'F': 'Ana', 'I': 1553.79},
+        {'D': november5, 'E': 'C6', 'F': 'Davi', 'I': 1727.77},
+        {'D': november5, 'E': 'Nubank', 'F': 'Ana', 'I': 10},
+        {'D': november5, 'E': 'Amazon', 'F': 'celular', 'I': 189.48},
+        {
+          'A': 'Financiamento',
+          'D': november5,
+          'E': 'Caixa',
+          'F': 'Parcela',
+          'I': 900,
+        },
+      ]),
+    ]);
+
+    expect(reading.accountHints, {
+      const StatementAccountHint(institution: 'Nubank', holderName: 'Ana'),
+      const StatementAccountHint(institution: 'C6 Bank', holderName: 'Davi'),
+    });
+    expect(reading.entriesWithoutAccountCount, 2);
+  });
 }

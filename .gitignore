@@ -10,5 +10,8 @@ build/
 
 # FVM Version Cache
 .fvm/
-# Instalador gerado por installer/build-installer.ps1
+# Python (scripts/)
+__pycache__/
+
+# Instalador gerado por scripts/build_installer.py
 installer/dist/

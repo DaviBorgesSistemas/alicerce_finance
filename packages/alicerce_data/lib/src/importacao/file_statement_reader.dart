@@ -33,6 +33,7 @@ final class FileStatementReader implements StatementReader {
       return readCsvStatement(
         _decodeText(bytes),
         isForCreditCard: isForCreditCard,
+        cardDueMonth: isForCreditCard ? _dueMonthOfFileName(fileName) : null,
         invertSigns: invertSigns,
       );
     }
@@ -59,6 +60,20 @@ String _decodeText(Uint8List bytes) {
   } on FormatException {
     return latin1.decode(bytes);
   }
+}
+
+/// O Nubank põe o vencimento no nome da fatura: `Nubank_2027-01-15.csv`.
+final _nubankStatementName = RegExp(
+  r'^nubank_(\d{4})-(\d{2})-\d{2}',
+  caseSensitive: false,
+);
+
+Month? _dueMonthOfFileName(String fileName) {
+  final match = _nubankStatementName.firstMatch(fileName);
+  if (match == null) return null;
+  final month = int.parse(match.group(2)!);
+  if (month < DateTime.january || month > DateTime.december) return null;
+  return Month(int.parse(match.group(1)!), month);
 }
 
 String _extensionOf(String fileName) {

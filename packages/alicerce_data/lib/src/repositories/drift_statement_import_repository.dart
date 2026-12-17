@@ -49,57 +49,109 @@ final class DriftStatementImportRepository
 
   @override
   Future<StatementImportPreview> preview(
-    PaymentMeans means,
-    List<StatementEntry> entries, {
+    EntriesByMeans entriesByMeans, {
+    StatementFilePeriod? cardPeriod,
     String? fileSha256,
   }) async {
-    await _references.billingDaysOf(means);
-    final candidates = await _classify(means, entries);
+    var newCount = 0;
+    var duplicateCount = 0;
+    var correctedCount = 0;
+    var isFileAlreadyImported = false;
+    for (final MapEntry(key: means, value: entries) in entriesByMeans.entries) {
+      final candidates = await _classify(
+        means,
+        entries,
+        cardPeriod: cardPeriod,
+      );
+      for (final candidate in candidates) {
+        candidate.isDuplicate ? duplicateCount++ : newCount++;
+        if (candidate.needsCorrection) correctedCount++;
+      }
+      isFileAlreadyImported =
+          isFileAlreadyImported ||
+          fileSha256 != null && await _isFileImported(means, fileSha256);
+    }
     return StatementImportPreview(
-      newCount: candidates.where((candidate) => !candidate.isDuplicate).length,
-      duplicateCount: candidates.where((c) => c.isDuplicate).length,
-      isFileAlreadyImported:
-          fileSha256 != null && await _isFileImported(means, fileSha256),
+      newCount: newCount,
+      duplicateCount: duplicateCount,
+      correctedCount: correctedCount,
+      isFileAlreadyImported: isFileAlreadyImported,
     );
   }
 
   @override
   Future<StatementImportResult> import({
-    required PaymentMeans means,
+    required EntriesByMeans entriesByMeans,
     required StatementSource source,
-    required List<StatementEntry> entries,
+    StatementFilePeriod? cardPeriod,
     String? fileName,
     String? fileSha256,
   }) async {
     // Lidas antes da transação: só a planilha traz nomes de categoria.
-    final categories = entries.any(_hasCategoryNames)
+    final categories =
+        entriesByMeans.values.any((entries) => entries.any(_hasCategoryNames))
         ? await DriftCategoryRepository(
             database: _database,
             householdId: _householdId,
           ).watchAll().first
         : const <Category>[];
-    return _database.transaction(
-      () => _import(
-        means: means,
-        source: source,
-        entries: entries,
-        categories: categories,
-        fileName: fileName,
-        fileSha256: fileSha256,
-      ),
-    );
+    return _database.transaction(() async {
+      final results = [
+        for (final MapEntry(key: means, value: entries)
+            in entriesByMeans.entries)
+          await _import(
+            means: means,
+            source: source,
+            entries: entries,
+            categories: categories,
+            cardPeriod: cardPeriod,
+            fileName: fileName,
+            fileSha256: fileSha256,
+          ),
+      ];
+      return _totalOf(results);
+    });
   }
 
+  static StatementImportResult _totalOf(List<StatementImportResult> results) =>
+      StatementImportResult(
+        batchIds: [for (final result in results) ...result.batchIds],
+        insertedCount: results.fold(0, (sum, r) => sum + r.insertedCount),
+        duplicateCount: results.fold(0, (sum, r) => sum + r.duplicateCount),
+        categorizedCount: results.fold(0, (sum, r) => sum + r.categorizedCount),
+        correctedCount: results.fold(0, (sum, r) => sum + r.correctedCount),
+      );
+
+  /// Grava um lote: os lançamentos de um só destino.
   Future<StatementImportResult> _import({
     required PaymentMeans means,
     required StatementSource source,
     required List<StatementEntry> entries,
     required List<Category> categories,
+    required StatementFilePeriod? cardPeriod,
     String? fileName,
     String? fileSha256,
   }) async {
-    final billingDays = await _references.billingDaysOf(means);
-    final candidates = await _classify(means, entries);
+    final candidates = await _classify(means, entries, cardPeriod: cardPeriod);
+    final paymentCategoryId = candidates.any((c) => c.isPayment)
+        ? await _references.statementPaymentCategoryId()
+        : null;
+    final toCorrect = [
+      for (final candidate in candidates)
+        if (candidate.needsCorrection) candidate,
+    ];
+    for (final candidate in toCorrect) {
+      final storedId = candidate.stored!.id;
+      await _writer.update(
+        _database.transactions,
+        storedId,
+        _statementColumns(
+          candidate.placement,
+          transactionId: storedId,
+          paymentCategoryId: paymentCategoryId,
+        ),
+      );
+    }
     final newOnes = [
       for (final candidate in candidates)
         if (!candidate.isDuplicate) candidate,
@@ -128,17 +180,22 @@ final class DriftStatementImportRepository
     var categorizedCount = 0;
     for (final candidate in newOnes) {
       final entry = candidate.entry;
-      final categoryId =
-          _categoryNamedInFile(entry, categories)?.id ??
-          categorizationRules.categoryIdFor(
-            merchant: entry.merchant,
-            description: entry.description,
-          );
+      final categoryId = candidate.isPayment
+          ? paymentCategoryId
+          : _categoryNamedInFile(entry, categories)?.id ??
+                categorizationRules.categoryIdFor(
+                  merchant: entry.merchant,
+                  description: entry.description,
+                );
       if (categoryId != null) categorizedCount++;
       final transactionId = _ids.newId();
       await _writer.insert(
         _database.transactions,
-        TransactionsCompanion(
+        _statementColumns(
+          candidate.placement,
+          transactionId: transactionId,
+          paymentCategoryId: paymentCategoryId,
+        ).copyWith(
           id: Value(transactionId),
           householdId: Value(_householdId),
           date: Value(toStoredDate(entry.date)),
@@ -148,9 +205,6 @@ final class DriftStatementImportRepository
           description: Value(entry.description),
           accountId: Value(means is AccountMeans ? means.accountId : null),
           cardId: Value(means is CardMeans ? means.cardId : null),
-          statementMonth: Value(
-            billingDays?.statementMonthOf(entry.date).toString(),
-          ),
           externalId: Value(entry.externalId),
           dedupHash: Value(candidate.hash),
           importBatchId: Value(batchId),
@@ -164,10 +218,11 @@ final class DriftStatementImportRepository
       );
     }
     return StatementImportResult(
-      batchId: batchId,
+      batchIds: [batchId],
       insertedCount: newOnes.length,
       duplicateCount: entries.length - newOnes.length,
       categorizedCount: categorizedCount,
+      correctedCount: toCorrect.length,
     );
   }
 
@@ -187,22 +242,31 @@ final class DriftStatementImportRepository
         )
       : null;
 
-  /// Marca cada lançamento do arquivo como novo ou repetido.
+  /// Marca cada lançamento do arquivo como novo ou repetido e diz em que
+  /// fatura ele entra.
   Future<List<_Candidate>> _classify(
     PaymentMeans means,
-    List<StatementEntry> entries,
-  ) async {
+    List<StatementEntry> entries, {
+    required StatementFilePeriod? cardPeriod,
+  }) async {
+    final billingDays = await _references.billingDaysOf(means);
+    final placements = billingDays == null
+        ? null
+        : placeOnCardStatements(
+            entries,
+            billingDays: billingDays,
+            period: cardPeriod,
+          );
+    final isStatementKnown =
+        billingDays != null &&
+        cardPeriod?.statementMonthFor(billingDays) != null;
     final hashes = statementDedupHashes(entries);
-    final externalIds = [
-      for (final entry in entries)
-        if (entry.externalId != null) entry.externalId!,
-    ];
-    final knownExternalIds = await _storedValues(
+    final storedByExternalId = await _storedEntries(
       means,
       column: 'external_id',
-      values: externalIds,
+      values: [for (final entry in entries) ?entry.externalId],
     );
-    final knownHashes = await _storedValues(
+    final storedByHash = await _storedEntries(
       means,
       column: 'dedup_hash',
       values: hashes,
@@ -212,39 +276,25 @@ final class DriftStatementImportRepository
     // se o próprio arquivo o repete, só o primeiro entra.
     final seenExternalIds = <String>{};
     return [
-      for (var index = 0; index < entries.length; index++)
+      for (final (index, entry) in entries.indexed)
         _Candidate(
-          entry: entries[index],
+          entry: entry,
           hash: hashes[index],
-          isDuplicate: _isDuplicate(
-            entries[index],
-            hashes[index],
-            knownExternalIds: knownExternalIds,
-            knownHashes: knownHashes,
-            seenExternalIds: seenExternalIds,
-          ),
+          placement: placements?[index],
+          isRepeatedInFile:
+              entry.externalId != null &&
+              !seenExternalIds.add(entry.externalId!),
+          stored:
+              storedByExternalId[entry.externalId] ??
+              storedByHash[hashes[index]],
+          isStatementKnown: isStatementKnown,
         ),
     ];
   }
 
-  static bool _isDuplicate(
-    StatementEntry entry,
-    String hash, {
-    required Set<String> knownExternalIds,
-    required Set<String> knownHashes,
-    required Set<String> seenExternalIds,
-  }) {
-    final externalId = entry.externalId;
-    if (externalId != null && !seenExternalIds.add(externalId)) return true;
-    if (externalId != null && knownExternalIds.contains(externalId)) {
-      return true;
-    }
-    return knownHashes.contains(hash);
-  }
-
-  /// Dos [values] da [column] (`external_id` ou `dedup_hash`), os que já
-  /// estão gravados neste destino, inclusive em lançamentos excluídos.
-  Future<Set<String>> _storedValues(
+  /// Os lançamentos já gravados neste destino, inclusive os excluídos, cuja
+  /// [column] (`external_id` ou `dedup_hash`) está em [values].
+  Future<Map<String, _StoredEntry>> _storedEntries(
     PaymentMeans means, {
     required String column,
     required List<String> values,
@@ -253,7 +303,7 @@ final class DriftStatementImportRepository
       AccountMeans() => 'account_id',
       CardMeans() => 'card_id',
     };
-    final found = <String>{};
+    final found = <String, _StoredEntry>{};
     for (var start = 0; start < values.length; start += _lookupChunkSize) {
       final end = start + _lookupChunkSize;
       final chunk = values.sublist(
@@ -263,7 +313,8 @@ final class DriftStatementImportRepository
       final marks = List.filled(chunk.length, '?').join(', ');
       final rows = await _database
           .customSelect(
-            'SELECT $column AS value FROM transactions '
+            'SELECT $column AS value, id, statement_month, transfer_id, '
+            'deleted_at FROM transactions '
             'WHERE household_id = ? AND $meansColumn = ? '
             'AND $column IN ($marks)',
             variables: [
@@ -274,9 +325,38 @@ final class DriftStatementImportRepository
             readsFrom: {_database.transactions},
           )
           .get();
-      found.addAll(rows.map((row) => row.read<String>('value')));
+      for (final row in rows) {
+        found[row.read<String>('value')] = _StoredEntry(
+          id: row.read<String>('id'),
+          statementMonth: row.read<String?>('statement_month'),
+          isPayment: row.read<String?>('transfer_id') != null,
+          isDeleted: row.read<String?>('deleted_at') != null,
+        );
+      }
     }
     return found;
+  }
+
+  /// Fatura e, num pagamento, a marca que o tira das compras.
+  ///
+  /// O pagamento feito pelo app é um par ligado por `transfer_id`; o que vem
+  /// do extrato só tem o lado do cartão, e o `transfer_id` aponta para ele
+  /// mesmo.
+  static TransactionsCompanion _statementColumns(
+    CardStatementPlacement? placement, {
+    required String transactionId,
+    required String? paymentCategoryId,
+  }) {
+    if (placement == null) return const TransactionsCompanion();
+    final month = Value(placement.month.toString());
+    if (!placement.isPayment) {
+      return TransactionsCompanion(statementMonth: month);
+    }
+    return TransactionsCompanion(
+      statementMonth: month,
+      transferId: Value(transactionId),
+      categoryId: Value(paymentCategoryId),
+    );
   }
 
   Future<bool> _isFileImported(PaymentMeans means, String fileSha256) async {
@@ -340,10 +420,50 @@ final class _Candidate {
   const _Candidate({
     required this.entry,
     required this.hash,
-    required this.isDuplicate,
+    required this.placement,
+    required this.isRepeatedInFile,
+    required this.stored,
+    required this.isStatementKnown,
   });
 
   final StatementEntry entry;
   final String hash;
-  final bool isDuplicate;
+
+  /// A fatura do lançamento; `null` numa conta.
+  final CardStatementPlacement? placement;
+  final bool isRepeatedInFile;
+
+  /// O mesmo lançamento, se já foi importado antes.
+  final _StoredEntry? stored;
+
+  /// O arquivo diz de que fatura são os lançamentos.
+  final bool isStatementKnown;
+
+  bool get isDuplicate => isRepeatedInFile || stored != null;
+
+  bool get isPayment => placement?.isPayment ?? false;
+
+  /// O que está gravado difere da fatura que o banco informa.
+  bool get needsCorrection {
+    final (stored, placement) = (this.stored, this.placement);
+    if (stored == null || placement == null) return false;
+    if (!isStatementKnown || isRepeatedInFile || stored.isDeleted) return false;
+    return stored.statementMonth != placement.month.toString() ||
+        placement.isPayment && !stored.isPayment;
+  }
+}
+
+/// O que interessa de um lançamento já gravado.
+final class _StoredEntry {
+  const _StoredEntry({
+    required this.id,
+    required this.statementMonth,
+    required this.isPayment,
+    required this.isDeleted,
+  });
+
+  final String id;
+  final String? statementMonth;
+  final bool isPayment;
+  final bool isDeleted;
 }

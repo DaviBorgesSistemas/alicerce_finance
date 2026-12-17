@@ -30,7 +30,8 @@ final class DriftCardStatementRepository implements CardStatementRepository {
   final TransactionReferences _references;
 
   /// Compras (e estornos) são os lançamentos sem `transfer_id`; os
-  /// pagamentos são os créditos ligados a uma saída da conta. Usa o índice
+  /// pagamentos são os créditos com `transfer_id` (ligados a uma saída da
+  /// conta ou vindos do extrato do cartão). Usa o índice
   /// `transactions_card_statement_idx`.
   @override
   Stream<List<StatementTotals>> watchTotals() {

@@ -1,10 +1,13 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:alicerce_app/app/session/repositories.dart';
 import 'package:alicerce_app/app/theme/app_theme.dart';
 import 'package:alicerce_app/features/lancamentos/importacao/statement_file_picker.dart';
+import 'package:alicerce_app/features/lancamentos/importacao/widgets/import_default_destination_field.dart';
 import 'package:alicerce_app/features/lancamentos/lancamentos_page.dart';
+import 'package:alicerce_app/features/lancamentos/widgets/payment_means_field.dart';
 import 'package:alicerce_core/alicerce_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -62,6 +65,7 @@ void main() {
     required FakeStatementImportRepository imports,
     PickedStatementFile? picked,
     List<Account>? accounts,
+    FakeAccountRepository? accountRepository,
   }) async {
     tester.view.physicalSize = const Size(1440, 1000);
     tester.view.devicePixelRatio = 1;
@@ -73,7 +77,7 @@ void main() {
             FakePersonRepository([ana]),
           ),
           accountRepositoryProvider.overrideWithValue(
-            FakeAccountRepository(accounts ?? [nubank]),
+            accountRepository ?? FakeAccountRepository(accounts ?? [nubank]),
           ),
           creditCardRepositoryProvider.overrideWithValue(
             FakeCreditCardRepository(),
@@ -141,7 +145,7 @@ void main() {
 
     await openPanelAndPickFile(tester);
 
-    expect(find.text('Já importados (serão ignorados)'), findsOneWidget);
+    expect(find.text('Já importados (não se repetem)'), findsOneWidget);
     await tester.tap(find.text('Importar 1 lançamento'));
     await tester.pumpAndSettle();
     expect(imports.importedEntries.single.description, 'Salário');
@@ -271,19 +275,146 @@ Data,Valor,Identificador,Descrição
     expect(pickButton.onPressed, isNull);
   });
 
-  testWidgets('sem conta nem cartão, leva ao cadastro deles', (tester) async {
+  PickedStatementFile spreadsheet() => PickedStatementFile(
+    name: 'Financeiro 2026.xlsx',
+    bytes: File('../../docs/referencia/Financeiro 2026.xlsx').readAsBytesSync(),
+  );
+
+  const nubankOfAna = 'Nubank · Ana';
+  const nubankOfDavi = 'Nubank · Davi';
+  const c6OfDavi = 'C6 Bank · Davi';
+
+  testWidgets('planilha sem contas cadastradas: mostra as identificadas, cria '
+      'e põe cada lançamento na sua', (tester) async {
+    final imports = FakeStatementImportRepository();
+    final accounts = FakeAccountRepository();
+    await pumpPage(
+      tester,
+      imports: imports,
+      picked: spreadsheet(),
+      accountRepository: accounts,
+    );
+
+    await openPanelAndPickFile(tester);
+    expect(find.text('Contas encontradas no arquivo'), findsOneWidget);
+    expect(find.text(nubankOfAna), findsOneWidget);
+    expect(find.text(nubankOfDavi), findsOneWidget);
+    expect(find.text(c6OfDavi), findsOneWidget);
+
+    // Os lançamentos que não dizem a conta precisam de uma escolha.
+    await tester.tap(find.text('Salvar contas e continuar'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Escolha a conta destes lançamentos.').hitTestable(),
+      findsOneWidget,
+    );
+    expect(accounts.accounts, isEmpty);
+
+    final defaultField = find.byType(ImportDefaultDestinationField);
+    await tester.ensureVisible(defaultField);
+    await tester.pumpAndSettle();
+    await tester.tap(defaultField);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(nubankOfDavi).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Salvar contas e continuar'));
+    await tester.pumpAndSettle();
+
+    expect(accounts.accounts.map((account) => account.displayName), [
+      nubankOfAna,
+      nubankOfDavi,
+      c6OfDavi,
+    ]);
+    expect(accounts.accounts.first.ownerPersonId, ana.id);
+
+    final importButton = find.text('Importar 34 lançamentos');
+    await tester.ensureVisible(importButton);
+    await tester.tap(importButton);
+    await tester.pumpAndSettle();
+    final countByAccount = {
+      for (final account in accounts.accounts)
+        account.displayName:
+            imports.importedByMeans[AccountMeans(account.id)]?.length,
+    };
+    expect(countByAccount, {nubankOfAna: 1, nubankOfDavi: 32, c6OfDavi: 1});
+  });
+
+  testWidgets('planilha com as contas já cadastradas vai direto à prévia', (
+    tester,
+  ) async {
+    Account registered(String id, String institution, String nickname) =>
+        Account(
+          id: id,
+          institution: institution,
+          nickname: nickname,
+          type: AccountType.checking,
+          colorHex: '#820ad1',
+          initials: 'XX',
+          balance: Money.zero,
+        );
     await pumpPage(
       tester,
       imports: FakeStatementImportRepository(),
-      accounts: const [],
+      picked: spreadsheet(),
+      accounts: [
+        registered('a-1', 'Nubank', 'Ana'),
+        registered('a-2', 'Nubank', 'Davi'),
+        registered('a-3', 'C6', 'Davi'),
+      ],
     );
 
     await tester.tap(find.text('Importar extrato'));
     await tester.pumpAndSettle();
+    await tester.tap(find.byType(PaymentMeansField));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(nubankOfDavi).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Escolher arquivo'));
+    await tester.pumpAndSettle();
 
-    expect(
-      find.textContaining('cadastre primeiro a conta ou o cartão do extrato'),
-      findsOneWidget,
+    expect(find.text('Contas encontradas no arquivo'), findsNothing);
+    expect(find.text('Financeiro 2026.xlsx'), findsOneWidget);
+    expect(find.text('32 lançamentos'), findsOneWidget);
+  });
+
+  testWidgets('extrato sem conta cadastrada: sugere o banco e cria a conta', (
+    tester,
+  ) async {
+    final imports = FakeStatementImportRepository();
+    final accounts = FakeAccountRepository();
+    await pumpPage(
+      tester,
+      imports: imports,
+      picked: file(_nubankCsv),
+      accountRepository: accounts,
     );
+
+    await openPanelAndPickFile(tester);
+    expect(find.text('De qual conta é este arquivo?'), findsOneWidget);
+    await tester.tap(find.text('Salvar contas e continuar'));
+    await tester.pumpAndSettle();
+
+    expect(accounts.accounts.single.institution, 'Nubank');
+    await tester.tap(find.text('Importar 2 lançamentos'));
+    await tester.pumpAndSettle();
+    expect(imports.importedInto, AccountMeans(accounts.accounts.single.id));
+  });
+
+  testWidgets('cancelar o formulário de contas não cria nada', (tester) async {
+    final accounts = FakeAccountRepository();
+    await pumpPage(
+      tester,
+      imports: FakeStatementImportRepository(),
+      picked: spreadsheet(),
+      accountRepository: accounts,
+    );
+
+    await openPanelAndPickFile(tester);
+    await tester.tap(find.text('Cancelar'));
+    await tester.pumpAndSettle();
+
+    expect(accounts.accounts, isEmpty);
+    expect(find.text('Contas encontradas no arquivo'), findsNothing);
+    expect(find.text('Escolher arquivo'), findsOneWidget);
   });
 }

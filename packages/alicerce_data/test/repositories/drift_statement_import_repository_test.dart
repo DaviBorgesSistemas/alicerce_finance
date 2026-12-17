@@ -81,9 +81,8 @@ void main() {
     List<StatementEntry> entries, {
     String? fileSha256,
   }) => imports.import(
-    means: means,
+    entriesByMeans: {means: entries},
     source: StatementSource.csv,
-    entries: entries,
     fileName: 'extrato.csv',
     fileSha256: fileSha256,
   );
@@ -105,7 +104,7 @@ void main() {
     final batch = await database
         .customSelect('SELECT * FROM import_batches')
         .getSingle();
-    expect(batch.read<String>('id'), result.batchId);
+    expect(batch.read<String>('id'), result.batchIds.single);
     expect(batch.read<String>('source'), 'csv');
     expect(batch.read<String>('account_id'), nubankId);
     expect(batch.read<int>('total_rows'), 2);
@@ -113,7 +112,7 @@ void main() {
     final linked = await database
         .customSelect(
           'SELECT COUNT(*) AS n FROM transactions WHERE import_batch_id = ?',
-          variables: [Variable(result.batchId)],
+          variables: [Variable(result.batchIds.single)],
         )
         .getSingle();
     expect(linked.read<int>('n'), 2);
@@ -298,25 +297,19 @@ void main() {
     'a prévia conta novos e repetidos, e avisa do arquivo já importado',
     () async {
       final entries = [entry('CAFE', -500), entry('PAO', -300, day: 6)];
-      final before = await imports.preview(
-        AccountMeans(nubankId),
-        entries,
-        fileSha256: 'abc',
-      );
+      final before = await imports.preview({
+        AccountMeans(nubankId): entries,
+      }, fileSha256: 'abc');
       await importInto(AccountMeans(nubankId), [
         entries.first,
       ], fileSha256: 'abc');
 
-      final after = await imports.preview(
-        AccountMeans(nubankId),
-        entries,
-        fileSha256: 'abc',
-      );
-      final otherAccount = await imports.preview(
-        AccountMeans(interId),
-        entries,
-        fileSha256: 'abc',
-      );
+      final after = await imports.preview({
+        AccountMeans(nubankId): entries,
+      }, fileSha256: 'abc');
+      final otherAccount = await imports.preview({
+        AccountMeans(interId): entries,
+      }, fileSha256: 'abc');
 
       expect((before.newCount, before.duplicateCount), (2, 0));
       expect(before.isFileAlreadyImported, isFalse);
@@ -356,26 +349,27 @@ void main() {
   test('lançamento de planilha entra com categoria, estabelecimento e tag, '
       'no lote "planilha"', () async {
     final result = await imports.import(
-      means: AccountMeans(nubankId),
       source: StatementSource.spreadsheet,
-      entries: [
-        StatementEntry(
-          date: DateTime(2026, 12, 5),
-          amount: const Money.fromCents(-4799),
-          description: 'Telefone',
-          merchant: 'TIM',
-          tagName: 'Fixas',
-          classificationName: 'Despesas obrigatórias',
-          categoryName: 'Casa',
-        ),
-        StatementEntry(
-          date: DateTime(2026, 12, 6),
-          amount: const Money.fromCents(-1000),
-          description: 'Categoria que não existe',
-          classificationName: 'Despesas obrigatórias',
-          categoryName: 'Inexistente',
-        ),
-      ],
+      entriesByMeans: {
+        AccountMeans(nubankId): [
+          StatementEntry(
+            date: DateTime(2026, 12, 5),
+            amount: const Money.fromCents(-4799),
+            description: 'Telefone',
+            merchant: 'TIM',
+            tagName: 'Fixas',
+            classificationName: 'Despesas obrigatórias',
+            categoryName: 'Casa',
+          ),
+          StatementEntry(
+            date: DateTime(2026, 12, 6),
+            amount: const Money.fromCents(-1000),
+            description: 'Categoria que não existe',
+            classificationName: 'Despesas obrigatórias',
+            categoryName: 'Inexistente',
+          ),
+        ],
+      },
     );
 
     expect(result.insertedCount, 2);
@@ -414,9 +408,8 @@ void main() {
       ),
     ];
     Future<StatementImportResult> importSpreadsheet() => imports.import(
-      means: AccountMeans(nubankId),
+      entriesByMeans: {AccountMeans(nubankId): entries},
       source: StatementSource.spreadsheet,
-      entries: entries,
     );
 
     await importSpreadsheet();
@@ -424,5 +417,102 @@ void main() {
 
     expect(second.insertedCount, 0);
     expect(second.duplicateCount, 1);
+  });
+
+  test('grava cada lançamento na conta dele, um lote por conta', () async {
+    final result = await imports.import(
+      source: StatementSource.spreadsheet,
+      entriesByMeans: {
+        AccountMeans(nubankId): [entry('Fatura Ana', -155379)],
+        AccountMeans(interId): [entry('Mercado', -1000), entry('Luz', -2000)],
+      },
+    );
+
+    expect(result.insertedCount, 3);
+    expect(result.batchIds, hasLength(2));
+    final saved = await transactions.watchMonth(december).first;
+    expect(
+      {for (final saved in saved) saved.description: saved.means},
+      {
+        'Fatura Ana': AccountMeans(nubankId),
+        'Mercado': AccountMeans(interId),
+        'Luz': AccountMeans(interId),
+      },
+    );
+  });
+
+  test('se uma das contas não existe, não grava em nenhuma', () async {
+    await expectLater(
+      imports.import(
+        source: StatementSource.spreadsheet,
+        entriesByMeans: {
+          AccountMeans(nubankId): [entry('Mercado', -1000)],
+          const AccountMeans('nao-existe'): [entry('Luz', -2000)],
+        },
+      ),
+      throwsStateError,
+    );
+
+    expect(await transactions.watchMonth(december).first, isEmpty);
+  });
+
+  group('fatura do cartão pelo período do arquivo', () {
+    // Como no Nubank: fecha dia 5, e a compra do dia 5 abre a fatura nova.
+    final period = StatementFilePeriod(
+      firstDay: DateTime(2026, 12, 5),
+      lastDay: DateTime(2027, 1, 5),
+      balanceDue: const Money.fromCents(130919),
+    );
+    final entries = [
+      entry('Mercado', -53647, day: 5, externalId: 'c-1'),
+      entry('Farmácia', -81072, day: 9, externalId: 'c-2'),
+      entry('Pagamento recebido', 3800, day: 6, externalId: 'p-1'),
+      entry('Pagamento recebido', 298337, day: 6, externalId: 'p-2'),
+    ];
+
+    Future<StatementImportResult> importCard({StatementFilePeriod? period}) =>
+        imports.import(
+          entriesByMeans: {CardMeans(platinumId): entries},
+          source: StatementSource.ofx,
+          cardPeriod: period,
+        );
+
+    Future<Map<String, (int, int)>> totals() async {
+      final all = await DriftCardStatementRepository(
+        database: database,
+        writer: writer,
+        householdId: householdId,
+      ).watchTotals().first;
+      return {
+        for (final total in all)
+          '${total.month}': (total.charged.cents, total.paid.cents),
+      };
+    }
+
+    const expected = {'2026-12': (0, 298337), '2027-01': (134719, 3800)};
+
+    test('compras ficam na fatura do arquivo e pagamentos não são '
+        'estorno', () async {
+      await importCard(period: period);
+
+      expect(await totals(), expected);
+    });
+
+    test('importar de novo com o período corrige o que estava na fatura '
+        'errada, sem repetir', () async {
+      // Sem período, a compra do dia do fechamento cai em dezembro.
+      await importCard();
+      expect((await totals())['2026-12']?.$1, 53647);
+
+      final preview = await imports.preview({
+        CardMeans(platinumId): entries,
+      }, cardPeriod: period);
+      final result = await importCard(period: period);
+
+      expect(preview.correctedCount, 2);
+      expect((result.insertedCount, result.correctedCount), (0, 2));
+      expect(await totals(), expected);
+      expect((await importCard(period: period)).correctedCount, 0);
+    });
   });
 }

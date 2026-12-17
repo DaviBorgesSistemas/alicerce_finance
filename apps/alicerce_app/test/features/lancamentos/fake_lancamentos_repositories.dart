@@ -24,15 +24,19 @@ final class FakeStatementImportRepository implements StatementImportRepository {
   final Set<String> knownDescriptions;
   final bool isFileAlreadyImported;
 
-  PaymentMeans? importedInto;
+  EntriesByMeans importedByMeans = const {};
+
+  /// O destino, quando é um só.
+  PaymentMeans get importedInto => importedByMeans.keys.single;
   final importedEntries = <StatementEntry>[];
 
   @override
   Future<StatementImportPreview> preview(
-    PaymentMeans means,
-    List<StatementEntry> entries, {
+    EntriesByMeans entriesByMeans, {
+    StatementFilePeriod? cardPeriod,
     String? fileSha256,
   }) async {
+    final entries = entriesByMeans.values.expand((group) => group).toList();
     final duplicateCount = entries.where(_isKnown).length;
     return StatementImportPreview(
       newCount: entries.length - duplicateCount,
@@ -43,16 +47,17 @@ final class FakeStatementImportRepository implements StatementImportRepository {
 
   @override
   Future<StatementImportResult> import({
-    required PaymentMeans means,
+    required EntriesByMeans entriesByMeans,
     required StatementSource source,
-    required List<StatementEntry> entries,
+    StatementFilePeriod? cardPeriod,
     String? fileName,
     String? fileSha256,
   }) async {
-    importedInto = means;
+    importedByMeans = entriesByMeans;
+    final entries = entriesByMeans.values.expand((group) => group).toList();
     importedEntries.addAll(entries.where((entry) => !_isKnown(entry)));
     return StatementImportResult(
-      batchId: 'lote-1',
+      batchIds: const ['lote-1'],
       insertedCount: importedEntries.length,
       duplicateCount: entries.length - importedEntries.length,
       categorizedCount: 0,

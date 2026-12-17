@@ -17,6 +17,7 @@ StatementReading readOfxStatement(String text, {bool invertSigns = false}) {
   }
   final entries = <StatementEntry>[];
   final issues = <StatementIssue>[];
+  final uniqueIds = _UniqueIds();
   for (final block in _transactionBlocks(text)) {
     final fields = _fieldsOf(block.text);
     final lineNumber = _lineNumberAt(text, block.offset);
@@ -34,12 +35,16 @@ StatementReading readOfxStatement(String text, {bool invertSigns = false}) {
       issues.add(_issue(lineNumber, 'Valor zero ignorado.'));
       continue;
     }
+    final description = _descriptionOf(fields);
     entries.add(
       StatementEntry(
         date: date,
         amount: invertSigns ? -amount : amount,
-        description: _descriptionOf(fields),
-        externalId: _nonEmpty(fields['FITID']),
+        description: description,
+        externalId: uniqueIds.idFor(
+          _nonEmpty(fields['FITID']),
+          content: (date, amount.cents, description),
+        ),
       ),
     );
   }
@@ -48,6 +53,42 @@ StatementReading readOfxStatement(String text, {bool invertSigns = false}) {
     profileName: 'OFX',
     entries: entries,
     issues: issues,
+    cardPeriod: _readCardPeriod(text),
+  );
+}
+
+/// Separa lançamentos diferentes que o banco gravou com o mesmo `FITID`: o
+/// Nubank usa o da compra internacional também no IOF dela.
+final class _UniqueIds {
+  final _contentsById = <String, List<Object>>{};
+
+  /// O [id] do banco; do segundo conteúdo diferente em diante, `id#2`,
+  /// `id#3`... Um lançamento repetido por inteiro mantém o mesmo id.
+  String? idFor(String? id, {required Object content}) {
+    if (id == null) return null;
+    final contents = _contentsById.putIfAbsent(id, () => []);
+    if (!contents.contains(content)) contents.add(content);
+    final position = contents.indexOf(content) + 1;
+    return position == 1 ? id : '$id#$position';
+  }
+}
+
+/// O período e o saldo da fatura; `null` se o extrato não é de cartão.
+StatementFilePeriod? _readCardPeriod(String text) {
+  if (!_cardStatement.hasMatch(text)) return null;
+  final fields = <String, String>{};
+  for (final match in _periodField.allMatches(text)) {
+    fields.putIfAbsent(match.group(1)!.toUpperCase(), () => match.group(2)!);
+  }
+  final firstDay = _readDate(fields['DTSTART']?.trim());
+  final lastDay = _readDate(fields['DTEND']?.trim());
+  if (firstDay == null || lastDay == null) return null;
+  // No arquivo, o que se deve ao banco é negativo.
+  final balance = _readAmount(fields['BALAMT']);
+  return StatementFilePeriod(
+    firstDay: firstDay,
+    lastDay: lastDay,
+    balanceDue: balance == null ? null : -balance,
   );
 }
 
@@ -107,6 +148,11 @@ String _decodeEntities(String text) => text
     .replaceAll('&amp;', '&');
 
 final _ofxRoot = RegExp(r'<OFX[\s>]|OFXHEADER', caseSensitive: false);
+final _cardStatement = RegExp(r'<CCSTMTRS>', caseSensitive: false);
+final _periodField = RegExp(
+  r'<(DTSTART|DTEND|BALAMT)>([^<\r\n]*)',
+  caseSensitive: false,
+);
 final _transactionStart = RegExp(r'<STMTTRN>', caseSensitive: false);
 final _transactionEnd = RegExp(r'</STMTTRN>', caseSensitive: false);
 final _field = RegExp(r'<([A-Za-z0-9.]+)>([^<\r\n]*)');

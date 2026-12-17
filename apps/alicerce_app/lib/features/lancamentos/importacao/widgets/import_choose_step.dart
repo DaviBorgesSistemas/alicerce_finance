@@ -17,6 +17,7 @@ class ImportChooseStep extends StatelessWidget {
     required this.errorMessage,
     required this.onMeansChanged,
     required this.onPickFile,
+    required this.onOpenAccounts,
   });
 
   final List<PaymentMeansOption> options;
@@ -24,6 +25,11 @@ class ImportChooseStep extends StatelessWidget {
   final String? errorMessage;
   final ValueChanged<PaymentMeans?> onMeansChanged;
   final VoidCallback onPickFile;
+
+  /// Abre "Contas e cartões", para cadastrar o cartão de um extrato.
+  final VoidCallback onOpenAccounts;
+
+  bool get _isMeansMissing => options.isNotEmpty && means == null;
 
   @override
   Widget build(BuildContext context) {
@@ -40,13 +46,18 @@ class ImportChooseStep extends StatelessWidget {
           'O que já foi importado não se repete.',
           style: AppTypography.body().copyWith(color: colors.ink2),
         ),
-        PaymentMeansField(
-          label: 'Importar para',
-          options: options,
-          selected: means,
-          onChanged: onMeansChanged,
-          helperText: 'A conta ou o cartão a que o extrato se refere.',
-        ),
+        if (options.isEmpty)
+          _NoMeansYet(onOpenAccounts: onOpenAccounts)
+        else
+          PaymentMeansField(
+            label: 'Importar para',
+            options: options,
+            selected: means,
+            onChanged: onMeansChanged,
+            helperText:
+                'A conta ou o cartão do extrato. Na planilha, recebe os '
+                'lançamentos que não dizem a conta.',
+          ),
         if (errorMessage != null)
           NoticeBanner(
             icon: LucideIcons.circleAlert,
@@ -54,16 +65,44 @@ class ImportChooseStep extends StatelessWidget {
             message: errorMessage,
           ),
         FilledButton.icon(
-          onPressed: means == null ? null : onPickFile,
+          onPressed: _isMeansMissing ? null : onPickFile,
           icon: const Icon(LucideIcons.upload, size: 18),
           label: const Text('Escolher arquivo'),
         ),
-        if (means == null)
+        if (_isMeansMissing)
           Text(
             'Escolha primeiro a conta ou o cartão.',
             textAlign: TextAlign.center,
             style: AppTypography.small().copyWith(color: colors.muted),
           ),
+      ],
+    );
+  }
+}
+
+/// Sem conta nem cartão cadastrado: o que acontece depois de escolher o
+/// arquivo.
+class _NoMeansYet extends StatelessWidget {
+  const _NoMeansYet({required this.onOpenAccounts});
+
+  final VoidCallback onOpenAccounts;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 4,
+      children: [
+        const NoticeBanner(
+          icon: LucideIcons.wallet,
+          message:
+              'Você ainda não tem contas. O Alicerce mostra as que encontrar '
+              'no arquivo, para você conferir e cadastrar.',
+        ),
+        TextButton(
+          onPressed: onOpenAccounts,
+          child: const Text('É de um cartão? Cadastre o cartão'),
+        ),
       ],
     );
   }

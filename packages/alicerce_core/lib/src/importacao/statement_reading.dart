@@ -1,4 +1,6 @@
 import '../shared/money.dart';
+import 'card_statement_placement.dart';
+import 'statement_account_hint.dart';
 import 'statement_entry.dart';
 
 /// O formato do arquivo.
@@ -30,6 +32,7 @@ final class StatementReading {
     required this.profileName,
     required this.entries,
     this.issues = const [],
+    this.cardPeriod,
   });
 
   final StatementSource source;
@@ -39,7 +42,19 @@ final class StatementReading {
   final List<StatementEntry> entries;
   final List<StatementIssue> issues;
 
+  /// O período da fatura, se o arquivo é de um cartão e o informa.
+  final StatementFilePeriod? cardPeriod;
+
   bool get isEmpty => entries.isEmpty;
+
+  /// As contas citadas no arquivo, sem repetir, na ordem em que aparecem.
+  Set<StatementAccountHint> get accountHints => {
+    for (final entry in entries) ?entry.accountHint,
+  };
+
+  /// Quantos lançamentos não dizem de que conta são.
+  int get entriesWithoutAccountCount =>
+      entries.where((entry) => entry.accountHint == null).length;
 
   /// Soma das entradas (valores positivos).
   Money get totalIncome => Money.sum(

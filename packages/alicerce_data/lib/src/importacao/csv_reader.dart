@@ -13,10 +13,12 @@ const _headerSearchRows = 20;
 ///
 /// [isForCreditCard] escolhe os perfis de cartão (gastos positivos) ou de
 /// conta (gastos negativos). [invertSigns] vira todos os sinais.
+/// [cardDueMonth] é o mês da fatura, se o nome do arquivo o informa.
 StatementReading readCsvStatement(
   String text, {
   required bool isForCreditCard,
   bool invertSigns = false,
+  Month? cardDueMonth,
 }) {
   final rows = Csv(skipEmptyLines: false).decode(text);
   final target = isForCreditCard ? CsvTarget.creditCard : CsvTarget.account;
@@ -44,11 +46,24 @@ StatementReading readCsvStatement(
         issues.add(StatementIssue(lineNumber: lineNumber, message: message));
     }
   }
-  return StatementReading(
+  final reading = StatementReading(
     source: StatementSource.csv,
     profileName: profile.name,
     entries: entries,
     issues: issues,
+  );
+  final period = reading.period;
+  if (cardDueMonth == null || period == null) return reading;
+  return StatementReading(
+    source: reading.source,
+    profileName: reading.profileName,
+    entries: entries,
+    issues: issues,
+    cardPeriod: StatementFilePeriod(
+      firstDay: period.$1,
+      lastDay: period.$2,
+      dueMonth: cardDueMonth,
+    ),
   );
 }
 

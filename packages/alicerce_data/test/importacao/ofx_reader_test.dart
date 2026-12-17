@@ -106,4 +106,35 @@ void main() {
     expect(period.$1, DateTime(2026, 12, 5));
     expect(period.$2, DateTime(2026, 12, 6));
   });
+
+  test('cartão: lê o período e o saldo da fatura', () {
+    final period = readOfxStatement('''
+<OFX><CCSTMTRS><BANKTRANLIST>
+<DTSTART>20261210000000[-3:BRT]</DTSTART>
+<DTEND>20270110000000[-3:BRT]</DTEND>
+</BANKTRANLIST>
+<LEDGERBAL><BALAMT>-1309.19</BALAMT></LEDGERBAL></CCSTMTRS></OFX>
+''').cardPeriod!;
+
+    expect(period.firstDay, DateTime(2026, 12, 10));
+    expect(period.lastDay, DateTime(2027, 1, 10));
+    expect(period.balanceDue?.cents, 130919);
+    expect(readOfxStatement(_sgml).cardPeriod, isNull);
+  });
+
+  test('compra e IOF com o mesmo id do banco ficam com ids diferentes', () {
+    String transaction(String amount, String memo) =>
+        '<STMTTRN><DTPOSTED>20261212</DTPOSTED><TRNAMT>$amount</TRNAMT>'
+        '<FITID>id-1</FITID><MEMO>$memo</MEMO></STMTTRN>';
+    final reading = readOfxStatement(
+      '<OFX>${transaction('-4.00', 'IOF')}${transaction('-114.40', 'Claude')}'
+      '${transaction('-4.00', 'IOF')}</OFX>',
+    );
+
+    expect(reading.entries.map((entry) => entry.externalId), [
+      'id-1',
+      'id-1#2',
+      'id-1',
+    ]);
+  });
 }
