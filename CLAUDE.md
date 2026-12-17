@@ -64,7 +64,7 @@ rps gen-reference   # depois de mudar docs/banco/schema.sql ou categorias-padrao
 rps format          # formatação
 rps analyze         # análise dos pacotes e do app
 rps test            # todos os testes; um pacote só: test-core, test-data, test-app
-rps start           # abre o app no Windows
+rps start           # abre o app no Windows (start-android: celular por cabo; start-web: Chrome)
 rps check           # verificação completa, uma linha por etapa
 rps bump minor      # aumenta a versão do app (patch, minor ou major)
 rps reset-data      # volta o app à tela de cadastro, guardando cópia do banco (só quando o Davi pedir)

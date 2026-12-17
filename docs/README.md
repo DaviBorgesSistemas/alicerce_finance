@@ -60,6 +60,7 @@ O protótipo navegável (referência visual) está em [`../prototipo/alicerce/`]
 | [0016](adr/0016-dados-de-exemplo-e-dicas-de-primeiro-uso.md) | Dados de exemplo num banco à parte e dicas de primeiro uso por tela | Aceito |
 | [0017](adr/0017-banco-no-navegador-com-sqlite3-multiple-ciphers.md) | Banco criptografado no navegador com SQLite3 Multiple Ciphers (WebAssembly) | Aceito |
 | [0018](adr/0018-distribuicao-interna-sem-lojas.md) | Distribuição interna: instalador no Windows, APK assinado no Android, sem lojas | Aceito |
+| [0019](adr/0019-contas-de-acesso-e-chave-de-recuperacao.md) | Contas de acesso por pessoa (login e senha) e chave de recuperação; o banco abre com chave aleatória | Aceito |
 
 **Aceito** = decidido. **Proposto** (nos documentos) = recomendação técnica que aguarda aprovação.
 Para registrar uma nova decisão, copie [`adr/template.md`](adr/template.md).

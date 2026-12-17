@@ -17,7 +17,7 @@ rps setup        # máquina nova: Flutter do projeto, dependências e código ge
 rps get          # dependências de todos os pacotes
 rps clean        # apaga os arquivos de build e baixa as dependências
 rps gen          # geração de código do drift (rps gen-watch fica observando)
-rps start        # roda o app
+rps start        # roda o app no Windows (start-android no celular, start-web no Chrome)
 rps test         # todos os testes (um pacote só: test-core, test-data, test-app)
 rps check        # verificação completa antes de entregar
 rps bump minor   # aumenta a versão do app (patch, minor ou major)

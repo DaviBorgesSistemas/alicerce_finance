@@ -3,6 +3,7 @@
 - **Status:** Aceito
 - **Data:** 2026-12-12
 - **Decidido por:** Davi
+- **Mudado em parte por:** [ADR 0019](0019-contas-de-acesso-e-chave-de-recuperacao.md) (login por pessoa e recuperação; ainda não implementado)
 
 ## Contexto
 O arquivo do banco fica no computador da família e contém dados financeiros sensíveis. Qualquer pessoa ou programa com acesso ao disco poderia copiá-lo.

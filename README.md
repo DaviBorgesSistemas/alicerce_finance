@@ -72,7 +72,7 @@ Rode sempre na raiz do projeto. `rps ls` lista todos.
 
 | Quero… | Comando |
 |---|---|
-| Abrir o app | `rps start` |
+| Abrir o app | `rps start` (Windows), `rps start-android` (celular), `rps start-web` (Chrome) |
 | Baixar as dependências | `rps get` |
 | Limpar o build e baixar as dependências | `rps clean` |
 | Gerar o código do banco | `rps gen` (ou `rps gen-watch`, que gera a cada arquivo salvo) |

@@ -59,6 +59,9 @@ scripts:
   start:
     $script: cd apps/alicerce_app && fvm flutter run -d windows
     $description: Abre o app no Windows
+  start-android:
+    $script: cd apps/alicerce_app && fvm flutter run -d android
+    $description: Abre o app no celular Android ligado por cabo (ou no emulador aberto)
   start-web:
     $script: cd apps/alicerce_app && fvm flutter run -d chrome
     $description: Abre o app no Chrome (banco no navegador, ADR 0017)
