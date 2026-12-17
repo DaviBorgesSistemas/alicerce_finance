@@ -1,6 +1,7 @@
 import 'package:alicerce_app/app/session/repositories.dart';
 import 'package:alicerce_app/app/theme/app_theme.dart';
 import 'package:alicerce_app/features/lancamentos/lancamentos_page.dart';
+import 'package:alicerce_app/features/lancamentos/widgets/transaction_table_header.dart';
 import 'package:alicerce_app/ui/app_card.dart';
 import 'package:alicerce_core/alicerce_core.dart';
 import 'package:material_ui/material_ui.dart';
@@ -117,8 +118,9 @@ void main() {
     List<Subcategory> subcategories = const [],
     bool shouldFail = false,
     FakeBudgetRepository? budgets,
+    Size windowSize = const Size(1440, 1000),
   }) async {
-    tester.view.physicalSize = const Size(1440, 1000);
+    tester.view.physicalSize = windowSize;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final repository = FakeTransactionRepository(transactions)
@@ -205,6 +207,26 @@ void main() {
     expect(find.text('3 lançamentos'), findsOneWidget);
     expect(find.bySemanticsLabel(r'R$ 8.015,10'), findsOneWidget);
   });
+
+  testWidgets(
+    'no celular, os lançamentos viram cartões, sem cabeçalho nem seleção',
+    (tester) async {
+      await pumpPage(
+        tester,
+        transactions: [supermercado, salarioDezembro],
+        windowSize: const Size(
+          390,
+          2400,
+        ), // alto: a lista só monta o que aparece,
+      );
+
+      expect(find.text('Supermercado Boa Compra'), findsOneWidget);
+      expect(find.text('Salário'), findsOneWidget);
+      expect(find.byType(TransactionTableHeader), findsNothing);
+      expect(find.byType(Checkbox), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('o aviso de sem categoria filtra e volta a mostrar todos', (
     tester,

@@ -51,6 +51,15 @@ class TransactionRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    if (layout.isCards) {
+      return _TransactionCard(
+        transaction: transaction,
+        category: category,
+        means: means,
+        onEdit: onEdit,
+        onPickCategory: onPickCategory,
+      );
+    }
     return Material(
       color: isSelected ? colors.accentSoft : colors.surface,
       child: InkWell(
@@ -303,6 +312,73 @@ class _RowActions extends StatelessWidget {
           onPressed: onDelete,
         ),
       ],
+    );
+  }
+}
+
+/// O lançamento como cartão (celular): categoria, estabelecimento com a
+/// conta embaixo, e valor com a data. Tocar abre a edição, que também tem
+/// duplicar e excluir.
+class _TransactionCard extends StatelessWidget {
+  const _TransactionCard({
+    required this.transaction,
+    required this.category,
+    required this.means,
+    required this.onEdit,
+    required this.onPickCategory,
+  });
+
+  final Transaction transaction;
+  final CategoryOption? category;
+  final PaymentMeansOption? means;
+  final VoidCallback onEdit;
+  final VoidCallback? onPickCategory;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Material(
+      color: colors.surface,
+      child: InkWell(
+        onTap: onEdit,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 64),
+          padding: const EdgeInsets.fromLTRB(8, 8, 14, 8),
+          decoration: BoxDecoration(
+            border: Border(bottom: BorderSide(color: colors.line)),
+          ),
+          child: Row(
+            children: [
+              _CategoryButton(category: category, onPressed: onPickCategory),
+              const SizedBox(width: 6),
+              Expanded(
+                child: _MainText(
+                  transaction: transaction,
+                  means: means,
+                  isCompact: true,
+                ),
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                spacing: 2,
+                children: [
+                  MoneyText(
+                    transaction.amount,
+                    tone: MoneyTone.signed,
+                    size: 14.5,
+                  ),
+                  Text(
+                    Formatters.date(transaction.date),
+                    style: AppTypography.number(
+                      size: 12,
+                    ).copyWith(color: colors.muted),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

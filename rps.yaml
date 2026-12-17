@@ -23,6 +23,15 @@ scripts:
   installer:
     $script: python scripts/build_installer.py
     $description: "3. Gera o instalador, installer/dist/Alicerce-Setup.exe"
+  android-key:
+    $script: python scripts/build_android.py key
+    $description: Cria a chave de assinatura do Android (uma vez; guarde uma cópia)
+  android:
+    $script: python scripts/build_android.py
+    $description: Gera o APK assinado, installer/dist/Alicerce-<versão>.apk
+  build-web:
+    $script: cd apps/alicerce_app && fvm flutter build web --release
+    $description: Gera o site em apps/alicerce_app/build/web
 
   # Dependências e código gerado
   get:
@@ -50,6 +59,9 @@ scripts:
   start:
     $script: cd apps/alicerce_app && fvm flutter run -d windows
     $description: Abre o app no Windows
+  start-web:
+    $script: cd apps/alicerce_app && fvm flutter run -d chrome
+    $description: Abre o app no Chrome (banco no navegador, ADR 0017)
 
   # Qualidade
   format:
@@ -76,6 +88,9 @@ scripts:
   test-data:
     $script: cd packages/alicerce_data && fvm dart test
     $description: Testes do banco e dos repositórios
+  test-web:
+    $script: cd packages/alicerce_data && fvm dart test -p chrome test/web
+    $description: Testes do banco no navegador (Chrome)
   test-app:
     $script: cd apps/alicerce_app && fvm flutter test
     $description: Testes das telas

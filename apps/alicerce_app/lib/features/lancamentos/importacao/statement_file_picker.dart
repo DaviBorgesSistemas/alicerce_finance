@@ -5,6 +5,8 @@ import 'package:alicerce_data/alicerce_data.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../backup/backup_files.dart';
+
 /// O arquivo de extrato escolhido pelo usuário, já lido.
 final class PickedStatementFile {
   const PickedStatementFile({required this.name, required this.bytes});
@@ -29,7 +31,7 @@ Future<PickedStatementFile?> pickStatementFileFromDisk() async {
     label: 'Extratos (CSV, OFX) e planilha do Financeiro (XLSX)',
     extensions: ['csv', 'ofx', 'qfx', 'xlsx'],
   );
-  final file = await openFile(acceptedTypeGroups: [statements]);
+  final file = await openFile(acceptedTypeGroups: acceptedTypesFor(statements));
   if (file == null) return null;
   if (await file.length() > maxStatementBytes) {
     throw const StatementFileTooLarge(

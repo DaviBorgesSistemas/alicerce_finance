@@ -290,19 +290,24 @@ class _Line extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      spacing: 12,
       children: [
-        Expanded(
+        Flexible(
           child: Text(
             label,
             style: AppTypography.small().copyWith(color: colors.muted),
           ),
         ),
-        Text(
-          value,
-          style: AppTypography.number(
-            size: 13,
-            weight: FontWeight.w700,
-          ).copyWith(color: colors.ink),
+        Flexible(
+          child: Text(
+            value,
+            textAlign: TextAlign.right,
+            style: AppTypography.number(
+              size: 13,
+              weight: FontWeight.w700,
+            ).copyWith(color: colors.ink),
+          ),
         ),
       ],
     );

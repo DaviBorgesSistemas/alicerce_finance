@@ -13,6 +13,7 @@ import '../../../ui/skeleton_lines.dart';
 import '../../familia/family_providers.dart';
 import '../relatorios_controller.dart';
 import '../relatorios_providers.dart';
+import '../../../app/theme/screen_size.dart';
 
 /// "Renda por pessoa": quanto cada titular traz por mês (a "Renda 1" e a
 /// "Renda 2" da planilha), pela média dos meses fechados do período.
@@ -92,6 +93,7 @@ class _IncomeRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final share = this.share;
+    final isMobile = context.screenSize.isMobile;
     return Container(
       constraints: const BoxConstraints(minHeight: 48),
       decoration: BoxDecoration(
@@ -107,15 +109,33 @@ class _IncomeRow extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          if (share != null)
+          if (share != null && !isMobile)
             Text(
               '${Formatters.percent(share)} da renda',
               style: AppTypography.small().copyWith(color: colors.muted),
             ),
-          MoneyText(row.average),
-          Text(
-            'por mês',
-            style: AppTypography.small().copyWith(color: colors.muted),
+          // No celular a parte da renda desce para baixo do valor.
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: AppSizes.gap,
+                children: [
+                  MoneyText(row.average),
+                  Text(
+                    'por mês',
+                    style: AppTypography.small().copyWith(color: colors.muted),
+                  ),
+                ],
+              ),
+              if (share != null && isMobile)
+                Text(
+                  '${Formatters.percent(share)} da renda',
+                  style: AppTypography.small().copyWith(color: colors.muted),
+                ),
+            ],
           ),
         ],
       ),

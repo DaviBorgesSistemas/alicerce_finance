@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:alicerce_core/alicerce_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -30,12 +32,14 @@ class AlertsMenu extends ConsumerWidget {
     final isSystemEnabled =
         ref.watch(notificationSettingsProvider).value?.isSystemEnabled ?? true;
     final actions = AlertActions(context, ref);
+    // No celular o menu ocupa a tela, com uma folga nas laterais.
+    final menuWidth = min(_menuWidth, MediaQuery.sizeOf(context).width - 24);
 
     return MenuAnchor(
       alignmentOffset: const Offset(0, 8),
-      style: const MenuStyle(
-        minimumSize: WidgetStatePropertyAll(Size(_menuWidth, 0)),
-        maximumSize: WidgetStatePropertyAll(Size(_menuWidth, 560)),
+      style: MenuStyle(
+        minimumSize: WidgetStatePropertyAll(Size(menuWidth, 0)),
+        maximumSize: WidgetStatePropertyAll(Size(menuWidth, 560)),
       ),
       menuChildren: [
         ..._alertItems(context, alerts, today, actions),
@@ -166,7 +170,9 @@ class _AlertItem extends StatelessWidget {
           color: severityColor,
         ),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 320),
+          constraints: BoxConstraints(
+            maxWidth: min(320, MediaQuery.sizeOf(context).width - 104),
+          ),
           child: Text(message, maxLines: 3, overflow: TextOverflow.ellipsis),
         ),
       ),

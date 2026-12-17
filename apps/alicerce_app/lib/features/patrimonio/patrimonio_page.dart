@@ -9,6 +9,7 @@ import 'widgets/institutions_card.dart';
 import 'widgets/net_worth_evolution_card.dart';
 import 'widgets/net_worth_side_cards.dart';
 import 'widgets/possessions_card.dart';
+import '../../app/theme/screen_size.dart';
 
 /// Patrimônio: "quanto a família tem e quanto deve?". Investimentos por
 /// instituição, evolução do patrimônio líquido, bens e dívidas na coluna
@@ -40,10 +41,10 @@ class PatrimonioPage extends ConsumerWidget {
       children: [NetWorthSideCards(), CompositionCard()],
     );
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(
-        AppSizes.pagePadding,
+      padding: EdgeInsets.fromLTRB(
+        context.pagePadding,
         4,
-        AppSizes.pagePadding,
+        context.pagePadding,
         48,
       ),
       child: Align(

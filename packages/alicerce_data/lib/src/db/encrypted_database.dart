@@ -1,10 +1,5 @@
-import 'dart:io';
-
 import 'package:drift/drift.dart';
-import 'package:drift/native.dart';
-import 'package:sqlite3/sqlite3.dart';
-
-import 'app_database.dart';
+import 'package:sqlite3/common.dart';
 
 /// Código de resultado do SQLite para "o arquivo não é um banco de dados".
 /// Com o SQLCipher, é o que aparece quando a senha não confere.
@@ -39,35 +34,11 @@ final class EncryptionUnavailable extends OpenDatabaseFailure {
       'Esta versão do Alicerce foi gerada sem criptografia e não pode abrir o banco.';
 }
 
-/// Abre (ou cria) o banco em [file] criptografado com [password], para o drift.
-///
-/// A senha é conferida antes de entregar o banco: se não conferir, lança
-/// [WrongPassword] aqui mesmo, e não na primeira consulta.
-///
-/// Se o banco estiver numa versão antiga do esquema, guarda antes uma cópia
-/// do arquivo ([backupFileBeforeMigration]): o drift migra na primeira
-/// consulta, e a cópia permite voltar se a migração der errado.
-Future<QueryExecutor> openEncryptedDatabase(File file, String password) async {
-  _checkPasswordIsNotEmpty(password);
-  if (file.existsSync()) {
-    final existing = _openAndUnlock(file, password);
-    final storedVersion = existing.userVersion;
-    existing.close();
-    _copyIfMigrationIsNeeded(file, storedVersion);
-  } else {
-    file.parent.createSync(recursive: true);
-  }
-  return NativeDatabase.createInBackground(
-    file,
-    setup: (database) => unlockDatabase(database, password),
-  );
-}
-
 /// Destrava um banco recém-aberto: confere se há criptografia, aplica a
 /// senha, confere se ela abre o arquivo e liga as chaves estrangeiras.
 ///
 /// Deve ser a primeira coisa feita na conexão.
-void unlockDatabase(Database database, String password) {
+void unlockDatabase(CommonDatabase database, String password) {
   _checkPasswordIsNotEmpty(password);
   _checkEncryptionIsAvailable(database);
   database.execute('PRAGMA key = ${_quoteSqlString(password)};');
@@ -76,48 +47,21 @@ void unlockDatabase(Database database, String password) {
 }
 
 /// Troca a senha de um banco já destravado. Recifra o arquivo inteiro.
-void changePassword(Database database, String newPassword) {
+void changePassword(CommonDatabase database, String newPassword) {
   _checkPasswordIsNotEmpty(newPassword);
   database.execute('PRAGMA rekey = ${_quoteSqlString(newPassword)};');
 }
 
-/// Troca a senha do banco aberto pelo drift. Confere antes a [currentPassword]
-/// numa conexão separada; se não conferir, lança [WrongPassword] e nada muda.
-Future<void> changeDatabasePassword(
-  GeneratedDatabase database, {
-  required File file,
-  required String currentPassword,
-  required String newPassword,
-}) async {
+/// Troca a senha do banco aberto pelo drift. Quem chama confere antes a senha
+/// atual (cada plataforma abre o arquivo de um jeito).
+Future<void> rekeyDatabase(
+  GeneratedDatabase database,
+  String newPassword,
+) async {
   _checkPasswordIsNotEmpty(newPassword);
-  _openAndUnlock(file, currentPassword).close();
   await database.customStatement(
     'PRAGMA rekey = ${_quoteSqlString(newPassword)};',
   );
-}
-
-/// Onde fica a cópia do banco feita antes de migrar da [fromVersion]:
-/// `alicerce.db.bak-v1`. A cópia continua criptografada com a mesma senha.
-File backupFileBeforeMigration(File file, int fromVersion) =>
-    File('${file.path}.bak-v$fromVersion');
-
-/// Versão 0 é um arquivo novo, ainda sem tabelas: não há o que guardar.
-void _copyIfMigrationIsNeeded(File file, int storedVersion) {
-  final isOlderSchema =
-      storedVersion > 0 && storedVersion < currentSchemaVersion;
-  if (!isOlderSchema) return;
-  file.copySync(backupFileBeforeMigration(file, storedVersion).path);
-}
-
-Database _openAndUnlock(File file, String password) {
-  final database = sqlite3.open(file.path);
-  try {
-    unlockDatabase(database, password);
-    return database;
-  } on Object {
-    database.close();
-    rethrow;
-  }
 }
 
 /// Senha vazia faria o SQLCipher gravar o arquivo sem criptografia.
@@ -127,14 +71,18 @@ void _checkPasswordIsNotEmpty(String password) {
   }
 }
 
-void _checkEncryptionIsAvailable(Database database) {
-  final cipherVersion = database.select('PRAGMA cipher_version;');
-  if (cipherVersion.isEmpty) throw const EncryptionUnavailable();
+void _checkEncryptionIsAvailable(CommonDatabase database) {
+  // SQLCipher responde ao `cipher_version`; o SQLite3 Multiple Ciphers (web)
+  // responde ao `cipher`. O SQLite comum não responde a nenhum dos dois.
+  final hasEncryption =
+      database.select('PRAGMA cipher_version;').isNotEmpty ||
+      database.select('PRAGMA cipher;').isNotEmpty;
+  if (!hasEncryption) throw const EncryptionUnavailable();
 }
 
 /// O SQLCipher só lê o arquivo na primeira consulta; é ali que a senha
 /// errada aparece.
-void _checkPasswordOpensFile(Database database) {
+void _checkPasswordOpensFile(CommonDatabase database) {
   try {
     database.select('SELECT count(*) FROM sqlite_master;');
   } on SqliteException catch (error) {

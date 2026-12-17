@@ -6,6 +6,7 @@ import '../app/theme/app_colors.dart';
 import '../app/theme/app_typography.dart';
 import 'format/formatters.dart';
 import 'hex_color.dart';
+import 'scroll_if_narrow.dart';
 
 /// Meta × gasto × restante por classificação, com as categorias de cada uma
 /// ao expandir (LAN-22, PLA-16). Quanto resta é meta menos gasto; passou da
@@ -39,26 +40,32 @@ class _GoalSummaryTableState extends State<GoalSummaryTable> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const _HeaderRow(),
-        for (final summary in widget.summaries) ...[
-          _GroupRow(
-            summary: summary,
-            isOpen: _isOpen(summary.group.id),
-            onToggle: () => _toggle(summary.group.id),
-          ),
-          if (_isOpen(summary.group.id))
-            for (final category in summary.categories)
-              _CategoryRow(goal: category),
+    return ScrollIfNarrow(
+      minWidth: _minTableWidth,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const _HeaderRow(),
+          for (final summary in widget.summaries) ...[
+            _GroupRow(
+              summary: summary,
+              isOpen: _isOpen(summary.group.id),
+              onToggle: () => _toggle(summary.group.id),
+            ),
+            if (_isOpen(summary.group.id))
+              for (final category in summary.categories)
+                _CategoryRow(goal: category),
+          ],
         ],
-      ],
+      ),
     );
   }
 }
 
 const _amountColumnWidth = 116.0;
+
+/// Nome da classificação (~200) mais as três colunas de valores.
+const _minTableWidth = 548.0;
 
 class _HeaderRow extends StatelessWidget {
   const _HeaderRow();

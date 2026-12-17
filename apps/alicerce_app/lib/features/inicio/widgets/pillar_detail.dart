@@ -150,6 +150,7 @@ class _MessageTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(13),
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 14,
         children: [
           Container(
@@ -167,34 +168,46 @@ class _MessageTile extends StatelessWidget {
             ),
           ),
           Expanded(
-            child: Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(text: text.before),
-                  TextSpan(
-                    text: text.highlight,
-                    style: AppTypography.body(
-                      weight: FontWeight.w700,
-                    ).copyWith(color: colors.ink),
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 14,
+              runSpacing: 8,
+              children: [
+                // Em largura estreita o botão desce para a linha de baixo.
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minWidth: 180),
+                  child: Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(text: text.before),
+                        TextSpan(
+                          text: text.highlight,
+                          style: AppTypography.body(
+                            weight: FontWeight.w700,
+                          ).copyWith(color: colors.ink),
+                        ),
+                        TextSpan(text: text.after),
+                      ],
+                    ),
+                    style: AppTypography.body().copyWith(color: colors.ink2),
                   ),
-                  TextSpan(text: text.after),
-                ],
-              ),
-              style: AppTypography.body().copyWith(color: colors.ink2),
+                ),
+                if (action != null)
+                  OutlinedButton(
+                    onPressed: () => onAction(action),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: 2,
+                      children: [
+                        Text(action.label),
+                        const Icon(LucideIcons.chevronRight, size: 15),
+                      ],
+                    ),
+                  ),
+              ],
             ),
           ),
-          if (action != null)
-            OutlinedButton(
-              onPressed: () => onAction(action),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                spacing: 2,
-                children: [
-                  Text(action.label),
-                  const Icon(LucideIcons.chevronRight, size: 15),
-                ],
-              ),
-            ),
         ],
       ),
     );

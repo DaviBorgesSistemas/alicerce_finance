@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../features/exemplo/example_actions.dart';
 import '../../ui/notice_banner.dart';
 import '../session/session.dart';
-import '../theme/app_sizes.dart';
+import '../theme/screen_size.dart';
 
 /// Faixa que avisa que os dados na tela são de exemplo e oferece a volta aos
 /// dados da família. Não ocupa espaço fora do modo exemplo.
@@ -19,10 +19,10 @@ class ExampleBanner extends ConsumerWidget {
       return const SizedBox.shrink();
     }
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSizes.pagePadding,
+      padding: EdgeInsets.fromLTRB(
+        context.pagePadding,
         0,
-        AppSizes.pagePadding,
+        context.pagePadding,
         12,
       ),
       child: NoticeBanner(

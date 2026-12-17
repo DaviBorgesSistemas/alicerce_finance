@@ -4,6 +4,7 @@ import '../../app/theme/app_sizes.dart';
 import 'widgets/projects_content.dart';
 import 'widgets/projects_header.dart';
 import 'widgets/retirement_section.dart';
+import '../../app/theme/screen_size.dart';
 
 /// Futuro: "estamos no caminho dos nossos planos?". Traz o simulador de
 /// aposentadoria (independência financeira) e, abaixo, os projetos de vida.
@@ -13,10 +14,10 @@ class FuturoPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(
-        AppSizes.pagePadding,
+      padding: EdgeInsets.fromLTRB(
+        context.pagePadding,
         4,
-        AppSizes.pagePadding,
+        context.pagePadding,
         48,
       ),
       child: Align(

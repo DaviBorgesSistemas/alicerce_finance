@@ -58,6 +58,8 @@ O protótipo navegável (referência visual) está em [`../prototipo/alicerce/`]
 | [0014](adr/0014-backup-protegido-e-copia-automatica.md) | Backup protegido por senha, lembrete e cópia automática | Aceito |
 | [0015](adr/0015-notificacoes-locais.md) | Notificações locais: sino no app e aviso do Windows, sem servidor | Aceito |
 | [0016](adr/0016-dados-de-exemplo-e-dicas-de-primeiro-uso.md) | Dados de exemplo num banco à parte e dicas de primeiro uso por tela | Aceito |
+| [0017](adr/0017-banco-no-navegador-com-sqlite3-multiple-ciphers.md) | Banco criptografado no navegador com SQLite3 Multiple Ciphers (WebAssembly) | Aceito |
+| [0018](adr/0018-distribuicao-interna-sem-lojas.md) | Distribuição interna: instalador no Windows, APK assinado no Android, sem lojas | Aceito |
 
 **Aceito** = decidido. **Proposto** (nos documentos) = recomendação técnica que aguarda aprovação.
 Para registrar uma nova decisão, copie [`adr/template.md`](adr/template.md).

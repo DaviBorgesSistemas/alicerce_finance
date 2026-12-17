@@ -4,6 +4,7 @@ import '../../../app/shell/brand_mark.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_sizes.dart';
 import '../../../app/theme/app_typography.dart';
+import '../../../app/theme/screen_size.dart';
 
 /// Moldura das telas antes do app abrir (senha e cadastro da família):
 /// marca no alto e um cartão central com título, explicação e conteúdo.
@@ -27,7 +28,7 @@ class AuthLayout extends StatelessWidget {
     return Scaffold(
       body: Center(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSizes.pagePadding),
+          padding: EdgeInsets.all(context.pagePadding),
           child: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: width),
             child: Column(

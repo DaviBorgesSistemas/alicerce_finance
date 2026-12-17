@@ -3,10 +3,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/navigation/destinations.dart';
 import '../../app/session/repositories.dart';
-import '../../app/theme/app_sizes.dart';
 import '../../ui/first_use_tip.dart';
 import 'first_use_tip_providers.dart';
 import 'first_use_tip_texts.dart';
+import '../../app/theme/screen_size.dart';
 
 /// A dica de primeiro uso de [destination], logo acima da página; não ocupa
 /// espaço se a tela não tem dica, se ela já foi dispensada ou enquanto ainda
@@ -28,10 +28,10 @@ class DestinationTip extends ConsumerWidget {
       return const SizedBox.shrink();
     }
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSizes.pagePadding,
+      padding: EdgeInsets.fromLTRB(
+        context.pagePadding,
         0,
-        AppSizes.pagePadding,
+        context.pagePadding,
         12,
       ),
       child: FirstUseTip(

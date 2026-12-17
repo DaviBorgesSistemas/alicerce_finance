@@ -7,6 +7,7 @@ import 'widgets/agenda_calendar_card.dart';
 import 'widgets/agenda_kpis.dart';
 import 'widgets/day_detail_card.dart';
 import 'widgets/upcoming_events_card.dart';
+import '../../app/theme/screen_size.dart';
 
 /// Agenda: "o que vence e o que já passou no mês?". Indicadores do mês no
 /// topo; o calendário à esquerda e, à direita, o dia escolhido e os
@@ -26,13 +27,13 @@ class AgendaPage extends ConsumerWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final isWide =
-            constraints.maxWidth - 2 * AppSizes.pagePadding >=
+            constraints.maxWidth - 2 * context.pagePadding >=
             AppSizes.twoColumnsMinWidth;
         return SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSizes.pagePadding,
+          padding: EdgeInsets.fromLTRB(
+            context.pagePadding,
             4,
-            AppSizes.pagePadding,
+            context.pagePadding,
             48,
           ),
           child: Align(

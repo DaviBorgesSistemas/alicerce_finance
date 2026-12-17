@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app/theme/app_colors.dart';
 import '../app/theme/app_sizes.dart';
 import '../app/theme/app_typography.dart';
+import 'title_with_actions.dart';
 
 /// Cartão branco do protótipo (`.card`): borda fina, raio 18 e sombra leve.
 ///
@@ -40,18 +41,12 @@ class AppCard extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (title != null) ...[
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      title,
-                      style: AppTypography.cardTitle().copyWith(
-                        color: colors.ink,
-                      ),
-                    ),
-                  ),
-                  ?trailing,
-                ],
+              TitleWithActions(
+                title: Text(
+                  title,
+                  style: AppTypography.cardTitle().copyWith(color: colors.ink),
+                ),
+                actions: [?trailing],
               ),
               const SizedBox(height: 14),
             ],

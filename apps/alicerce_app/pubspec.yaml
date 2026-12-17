@@ -27,6 +27,8 @@ dependencies:
   file_selector: ^1.1.0
   material_ui: ">=1.0.0 <1.4.0"
   local_notifier: ^0.1.6
+  path_provider: ^2.1.6
+  share_plus: ^13.3.1
 
 dev_dependencies:
   flutter_test:

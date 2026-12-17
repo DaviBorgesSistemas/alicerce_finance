@@ -20,7 +20,11 @@ class LinkButton extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         spacing: 2,
-        children: [Text(label), const Icon(LucideIcons.chevronRight, size: 15)],
+        children: [
+          // O texto encolhe em vez de estourar em cartões estreitos (celular).
+          Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
+          const Icon(LucideIcons.chevronRight, size: 15),
+        ],
       ),
     );
   }

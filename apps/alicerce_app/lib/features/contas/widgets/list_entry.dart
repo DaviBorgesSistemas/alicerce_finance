@@ -71,7 +71,7 @@ class ListEntry extends StatelessWidget {
             const SizedBox(height: 10),
             Divider(color: colors.line2, height: 1),
             const SizedBox(height: 4),
-            Row(spacing: 8, children: actions),
+            Wrap(spacing: 8, runSpacing: 4, children: actions),
           ],
         ],
       ),
@@ -88,9 +88,12 @@ class EntryLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Os dois lados encolhem e quebram de linha em vez de estourar (celular).
     return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      spacing: 12,
       children: [
-        Expanded(
+        Flexible(
           child: Text(
             label,
             style: AppTypography.body().copyWith(color: context.colors.ink2),
@@ -115,10 +118,15 @@ class EntryMeta extends StatelessWidget {
   Widget build(BuildContext context) {
     return DefaultTextStyle.merge(
       style: AppTypography.small().copyWith(color: context.colors.muted),
-      child: Row(
+      // Wrap: cada lado fica com a largura que precisa e o da direita desce
+      // para a linha de baixo se não couber (celular).
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
         spacing: 12,
+        runSpacing: 2,
         children: [
-          Expanded(child: Text(start, overflow: TextOverflow.ellipsis)),
+          Text(start, overflow: TextOverflow.ellipsis),
           ?end,
         ],
       ),

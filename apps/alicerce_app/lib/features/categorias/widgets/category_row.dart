@@ -7,6 +7,7 @@ import '../../../app/theme/app_sizes.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../ui/category_bubble.dart';
 import '../categories_provider.dart';
+import '../../../app/theme/screen_size.dart';
 
 enum _CategoryAction { moveUp, moveDown, archive, unarchive }
 
@@ -50,9 +51,17 @@ class CategoryRow extends StatelessWidget {
               child: CategoryBubble(category: categoryOptionOf(category)),
             ),
             Expanded(child: _NameAndDescription(category: category)),
-            Text(
-              _countLabel(),
-              style: AppTypography.small().copyWith(color: colors.muted),
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: context.screenSize.isMobile ? 96 : 260,
+              ),
+              child: Text(
+                _countLabel(),
+                textAlign: TextAlign.end,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.small().copyWith(color: colors.muted),
+              ),
             ),
             _Menu(
               category: category,

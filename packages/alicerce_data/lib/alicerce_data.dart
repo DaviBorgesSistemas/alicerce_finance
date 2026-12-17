@@ -4,17 +4,28 @@ library;
 
 export 'src/db/app_database.dart'
     show AppDatabase, Household, currentSchemaVersion;
-export 'src/db/database_location.dart' show defaultDatabaseFile;
+export 'src/db/database_location.dart'
+    show
+        DatabaseLocation,
+        FileDatabaseLocation,
+        backupFileBeforeMigration,
+        defaultDatabaseFile;
 export 'src/db/encrypted_database.dart'
     show
         EncryptionUnavailable,
-        backupFileBeforeMigration,
         OpenDatabaseFailure,
         WrongPassword,
-        changeDatabasePassword,
         changePassword,
-        openEncryptedDatabase,
         unlockDatabase;
+// O que muda conforme a plataforma: SQLCipher em arquivo (Windows, Android e
+// iOS) ou SQLite3 Multiple Ciphers em WebAssembly no IndexedDB (web, ADR 0017).
+export 'src/db/platform/native/database_platform.dart'
+    if (dart.library.js_interop) 'src/db/platform/web/database_platform.dart'
+    show
+        changeDatabasePassword,
+        databaseLocationIn,
+        defaultDatabaseLocation,
+        openEncryptedDatabase;
 export 'src/familia/family_setup.dart' show createFamily, findHousehold;
 export 'src/importacao/spreadsheet_goals_reader.dart' show readSpreadsheetGoals;
 export 'src/importacao/file_statement_reader.dart'

@@ -221,7 +221,10 @@ void main() {
     test('banco na versão 1 ganha a cópia alicerce.db.bak-v1', () async {
       createEncryptedVersion1File();
 
-      final executor = await openEncryptedDatabase(dbFile, password);
+      final executor = await openEncryptedDatabase(
+        FileDatabaseLocation(dbFile),
+        password,
+      );
       await executor.close();
 
       final backup = backupFileBeforeMigration(dbFile, 1);
@@ -232,12 +235,15 @@ void main() {
 
     test('banco novo ou já atualizado não ganha cópia', () async {
       final created = AppDatabase(
-        await openEncryptedDatabase(dbFile, password),
+        await openEncryptedDatabase(FileDatabaseLocation(dbFile), password),
       );
       await created.customSelect('SELECT 1').get();
       await created.close();
 
-      final reopened = await openEncryptedDatabase(dbFile, password);
+      final reopened = await openEncryptedDatabase(
+        FileDatabaseLocation(dbFile),
+        password,
+      );
       await reopened.close();
 
       expect(tempDir.listSync().map((entry) => entry.uri.pathSegments.last), [

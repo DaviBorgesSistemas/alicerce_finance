@@ -1,5 +1,8 @@
 import 'package:alicerce_app/app/alicerce_app.dart';
 import 'package:alicerce_app/app/session/session.dart';
+import 'package:alicerce_app/app/shell/app_tab_bar.dart';
+import 'package:alicerce_app/app/shell/sidebar.dart';
+import 'package:alicerce_app/ui/side_panel.dart';
 import 'package:alicerce_app/features/agenda/agenda_providers.dart';
 import 'package:alicerce_app/features/ajuda/first_use_tip_providers.dart';
 import 'package:alicerce_app/features/alertas/alert_providers.dart';
@@ -181,5 +184,107 @@ void main() {
     expect(find.text('Patrimônio'), findsNothing);
     expect(find.byTooltip('Patrimônio'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  group('layouts por tamanho de janela', () {
+    Future<void> pumpUnlockedApp(WidgetTester tester, Size size) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final database = AppDatabase(NativeDatabase.memory());
+      addTearDown(database.close);
+      final writer = await tester.runAsync(() => SyncedWriter.open(database));
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            ..._emptyHomeOverrides,
+            sessionProvider.overrideWith(
+              () => _FixedSession(
+                Unlocked(
+                  OpenConnection(database: database, writer: writer!),
+                  const Household(
+                    id: 'h1',
+                    name: 'Família Borges',
+                    emergencyMonths: 6,
+                    monthlyInvestGoalCents: 0,
+                    createdAt: '',
+                    updatedAt: '',
+                  ),
+                ),
+              ),
+            ),
+          ],
+          child: const AlicerceApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('celular: barra inferior no lugar do menu lateral', (
+      tester,
+    ) async {
+      await pumpUnlockedApp(tester, const Size(390, 844));
+
+      expect(find.byType(AppTabBar), findsOneWidget);
+      expect(find.byType(Sidebar), findsNothing);
+      expect(find.byTooltip('Novo lançamento'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('celular: "Mais" abre a gaveta com todas as telas', (
+      tester,
+    ) async {
+      await pumpUnlockedApp(tester, const Size(390, 844));
+
+      await tester.tap(find.bySemanticsLabel('Mais telas'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Futuro'), findsOneWidget);
+
+      await tester.tap(find.text('Futuro'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Aposentadoria e projetos de vida'), findsNothing);
+      expect(find.text('Nenhum projeto cadastrado ainda.'), findsOneWidget);
+      expect(find.byType(Drawer), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('celular: o botão do meio abre o novo lançamento', (
+      tester,
+    ) async {
+      await pumpUnlockedApp(tester, const Size(390, 844));
+
+      await tester.tap(find.byTooltip('Novo lançamento'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+
+      expect(find.byType(SidePanel), findsOneWidget);
+      final panelBox = tester.getRect(find.byType(SidePanel));
+      expect(panelBox.width, 390);
+      expect(panelBox.bottom, 844);
+      expect(tester.takeException(), isNull);
+
+      // Desmonta a árvore ainda dentro do teste: o formulário observa
+      // streams do banco, que fecham com um timer no desmonte.
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(milliseconds: 1));
+    });
+
+    testWidgets('tablet: trilho de ícones, sem barra inferior', (tester) async {
+      await pumpUnlockedApp(tester, const Size(820, 1180));
+
+      expect(find.byType(AppTabBar), findsNothing);
+      expect(find.byTooltip('Patrimônio'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('desktop: menu lateral completo', (tester) async {
+      await pumpUnlockedApp(tester, const Size(1280, 800));
+
+      expect(find.text('Patrimônio'), findsOneWidget);
+      expect(find.byType(AppTabBar), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
   });
 }

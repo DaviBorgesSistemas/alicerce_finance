@@ -54,15 +54,18 @@ class GoalsToolbar extends StatelessWidget {
                   icon: const Icon(LucideIcons.chevronLeft),
                   onPressed: onPrevious,
                 ),
-                Semantics(
-                  header: true,
-                  liveRegion: true,
-                  child: Text(
-                    isAnnual
-                        ? 'Ano de ${view.month.year}'
-                        : Formatters.monthTitle(view.month),
-                    style: AppTypography.cardTitle().copyWith(
-                      color: colors.ink,
+                Flexible(
+                  child: Semantics(
+                    header: true,
+                    liveRegion: true,
+                    child: Text(
+                      isAnnual
+                          ? 'Ano de ${view.month.year}'
+                          : Formatters.monthTitle(view.month),
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.cardTitle().copyWith(
+                        color: colors.ink,
+                      ),
                     ),
                   ),
                 ),
@@ -73,8 +76,8 @@ class GoalsToolbar extends StatelessWidget {
                 ),
               ],
             ),
-            Row(
-              mainAxisSize: MainAxisSize.min,
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
               spacing: 4,
               children: [
                 SegmentedButton<PlanPeriod>(

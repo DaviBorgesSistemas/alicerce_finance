@@ -86,6 +86,7 @@ Rode sempre na raiz do projeto. `rps ls` lista todos.
 | Medir o desempenho das consultas | `rps benchmark` |
 | Aumentar a versão do app | `rps bump patch` (correção), `minor` (novidade) ou `major` (mudança grande) |
 | Gerar o instalador | `rps installer` ([guia](docs/referencia/gerar-instalador-windows.md)) |
+| Gerar o APK do Android | `rps android` ([guia](docs/referencia/distribuir-android-e-web.md)) |
 | Voltar o app à tela de cadastro | `rps reset-data`, com o app fechado; guarda uma cópia do banco |
 
 Os comandos usam o Flutter da versão escrita no `.fvmrc`, instalado pelo [fvm](https://fvm.app), não o do PATH.

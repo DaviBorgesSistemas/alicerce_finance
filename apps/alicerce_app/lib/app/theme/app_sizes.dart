@@ -8,9 +8,6 @@ abstract final class AppSizes {
   /// Espaço entre cartões de uma grade.
   static const gridGap = 16.0;
 
-  /// Margem lateral do conteúdo e da barra superior.
-  static const pagePadding = 32.0;
-
   /// Conteúdo não passa desta largura em telas grandes.
   static const contentMaxWidth = 1380.0;
 
@@ -21,8 +18,15 @@ abstract final class AppSizes {
   static const sidebarWidth = 240.0;
   static const sidebarCompactWidth = 76.0;
 
-  /// Abaixo desta largura de janela, o menu lateral mostra só os ícones.
-  static const compactBreakpoint = 1100.0;
+  /// Abaixo desta largura de janela é celular: barra inferior e gaveta.
+  static const tabletBreakpoint = 768.0;
+
+  /// Abaixo desta largura (e a partir de [tabletBreakpoint]) o menu lateral
+  /// mostra só os ícones.
+  static const desktopBreakpoint = 1280.0;
+
+  /// Largura da gaveta de menu no celular (limitada a 84% da tela).
+  static const drawerWidth = 288.0;
 
   /// Largura mínima do conteúdo para mostrar duas colunas lado a lado
   /// (ex.: contas e cartões); abaixo dela, uma coluna embaixo da outra.

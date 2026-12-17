@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../features/alertas/widgets/alerts_menu.dart';
 import '../../features/backup/automatic_backup_dialog.dart';
 import '../../features/backup/backup_actions.dart';
+import '../../features/backup/backup_files.dart';
 import '../../features/busca/key_cap.dart';
 import '../../features/busca/search_palette.dart';
 import '../../features/exemplo/example_actions.dart';
@@ -14,8 +15,8 @@ import '../session/family_name.dart';
 import '../session/repositories.dart';
 import '../session/session.dart';
 import '../theme/app_colors.dart';
-import '../theme/app_sizes.dart';
 import '../theme/app_typography.dart';
+import '../theme/screen_size.dart';
 
 /// Barra superior: título e subtítulo da página à esquerda; busca, alertas e
 /// menu da família à direita.
@@ -28,12 +29,14 @@ class TopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final screenSize = context.screenSize;
+    final isMobile = screenSize.isMobile;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSizes.pagePadding,
-        22,
-        AppSizes.pagePadding,
-        16,
+      padding: EdgeInsets.fromLTRB(
+        screenSize.pagePadding,
+        isMobile ? 12 : 22,
+        screenSize.pagePadding,
+        isMobile ? 10 : 16,
       ),
       child: Row(
         spacing: 8,
@@ -48,19 +51,23 @@ class TopBar extends StatelessWidget {
                     title,
                     style: AppTypography.pageTitle().copyWith(
                       color: colors.ink,
+                      fontSize: isMobile ? 18 : null,
                     ),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                const SizedBox(height: 3),
-                Text(
-                  subtitle,
-                  style: AppTypography.small().copyWith(
-                    fontSize: 13,
-                    color: colors.muted,
+                // No celular o título basta: o subtítulo tiraria espaço do conteúdo.
+                if (!isMobile) ...[
+                  const SizedBox(height: 3),
+                  Text(
+                    subtitle,
+                    style: AppTypography.small().copyWith(
+                      fontSize: 13,
+                      color: colors.muted,
+                    ),
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  overflow: TextOverflow.ellipsis,
-                ),
+                ],
               ],
             ),
           ),
@@ -80,6 +87,13 @@ class _SearchButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    if (!context.screenSize.isDesktop) {
+      return IconButton(
+        tooltip: 'Buscar em tudo',
+        icon: const Icon(LucideIcons.search, size: 20),
+        onPressed: () => showSearchPalette(context).ignore(),
+      );
+    }
     return Tooltip(
       message: 'Buscar em tudo (Ctrl+K)',
       child: OutlinedButton.icon(
@@ -111,11 +125,12 @@ class _FamilyMenu extends ConsumerWidget {
       onPressed: () => BackupActions(ref).exportBackup(context),
       child: const Text('Exportar backup'),
     ),
-    MenuItemButton(
-      leadingIcon: const Icon(LucideIcons.folderSync, size: 18),
-      onPressed: () => showAutomaticBackupDialog(context),
-      child: const Text('Backup automático'),
-    ),
+    if (ref.watch(canChooseBackupFolderProvider))
+      MenuItemButton(
+        leadingIcon: const Icon(LucideIcons.folderSync, size: 18),
+        onPressed: () => showAutomaticBackupDialog(context),
+        child: const Text('Backup automático'),
+      ),
     MenuItemButton(
       leadingIcon: const Icon(LucideIcons.upload, size: 18),
       onPressed: () => BackupActions(ref).restoreBackup(context),
@@ -188,7 +203,9 @@ class _FamilyMenu extends ConsumerWidget {
             controller.isOpen ? controller.close() : controller.open(),
         style: OutlinedButton.styleFrom(
           backgroundColor: colors.surface,
-          padding: const EdgeInsets.fromLTRB(4, 4, 10, 4),
+          padding: context.screenSize.isMobile
+              ? const EdgeInsets.all(4)
+              : const EdgeInsets.fromLTRB(4, 4, 10, 4),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -209,11 +226,13 @@ class _FamilyMenu extends ConsumerWidget {
                 ).copyWith(fontSize: 13, color: colors.forest),
               ),
             ),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 160),
-              child: Text(familyName, overflow: TextOverflow.ellipsis),
-            ),
-            const Icon(LucideIcons.chevronDown, size: 16),
+            if (!context.screenSize.isMobile) ...[
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 160),
+                child: Text(familyName, overflow: TextOverflow.ellipsis),
+              ),
+              const Icon(LucideIcons.chevronDown, size: 16),
+            ],
           ],
         ),
       ),

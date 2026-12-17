@@ -8,6 +8,7 @@ import '../../app/theme/app_typography.dart';
 import '../regras/regras_page.dart';
 import 'widgets/categories_content.dart';
 import 'widgets/group_form.dart';
+import '../../app/theme/screen_size.dart';
 
 /// Categorias: "como os lançamentos são organizados?". Cada classificação
 /// agrupa categorias, que podem ter subcategorias; a família cria, edita,
@@ -19,10 +20,10 @@ class CategoriasPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(
-        AppSizes.pagePadding,
+      padding: EdgeInsets.fromLTRB(
+        context.pagePadding,
         4,
-        AppSizes.pagePadding,
+        context.pagePadding,
         48,
       ),
       child: Align(

@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:local_notifier/local_notifier.dart';
@@ -52,7 +53,7 @@ final class WindowsSystemNotifier implements SystemNotifier {
   /// Prepara o Windows para receber os avisos do app. Devolve `null` fora do
   /// Windows.
   static Future<WindowsSystemNotifier?> setUp() async {
-    if (!Platform.isWindows) return null;
+    if (kIsWeb || !Platform.isWindows) return null;
     await localNotifier.setup(
       appName: _appName,
       shortcutPolicy: ShortcutPolicy.requireCreate,

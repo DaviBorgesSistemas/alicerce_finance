@@ -8,6 +8,7 @@ import '../../app/theme/app_sizes.dart';
 import '../../app/theme/app_typography.dart';
 import 'widgets/rule_form.dart';
 import 'widgets/rules_content.dart';
+import '../../app/theme/screen_size.dart';
 
 /// Regras de categorização: "o que importar já chega com categoria?". Uma
 /// regra liga um texto ("contém ifood") a uma categoria; a importação de
@@ -22,10 +23,10 @@ class RegrasPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(
-        AppSizes.pagePadding,
+      padding: EdgeInsets.fromLTRB(
+        context.pagePadding,
         4,
-        AppSizes.pagePadding,
+        context.pagePadding,
         48,
       ),
       child: Align(

@@ -6,6 +6,7 @@ import '../../../app/theme/app_typography.dart';
 import '../../../ui/app_card.dart';
 import '../../../ui/format/formatters.dart';
 import 'report_table_parts.dart';
+import '../../../ui/scroll_if_narrow.dart';
 
 /// Os números do fluxo de caixa em tabela, do mês mais recente para o mais
 /// antigo: entradas, saídas, resultado e quanto das entradas sobrou.
@@ -35,54 +36,60 @@ class CashFlowTableCard extends StatelessWidget {
       3 * _amountWidth +
       _savingsWidth;
 
+  /// Abaixo desta largura a tabela desliza para os lados (celular).
+  static const _minTableWidth = 560.0;
+
   @override
   Widget build(BuildContext context) {
     final firstMonth = report.months.first.month;
     return AppCard(
       padding: const EdgeInsets.only(top: 12, bottom: 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const ReportTableHeader(
-            children: [
-              Expanded(child: ReportColumnTitle('Mês')),
-              SizedBox(
-                width: _amountWidth,
-                child: ReportColumnTitle('Entradas', isNumeric: true),
-              ),
-              SizedBox(
-                width: _amountWidth,
-                child: ReportColumnTitle('Saídas', isNumeric: true),
-              ),
-              SizedBox(
-                width: _amountWidth,
-                child: ReportColumnTitle('Resultado', isNumeric: true),
-              ),
-              SizedBox(
-                width: _savingsWidth,
-                child: ReportColumnTitle(
-                  'Poupança',
-                  isNumeric: true,
-                  tooltip: 'Parte das entradas que sobrou no mês',
+      child: ScrollIfNarrow(
+        minWidth: _minTableWidth,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const ReportTableHeader(
+              children: [
+                Expanded(child: ReportColumnTitle('Mês')),
+                SizedBox(
+                  width: _amountWidth,
+                  child: ReportColumnTitle('Entradas', isNumeric: true),
                 ),
-              ),
-            ],
-          ),
-          for (final month in report.months.reversed)
-            _MonthRow(month: month, onTap: () => onMonthTap(month.month)),
-          if (report.startsAfterPeriodStart)
-            Padding(
-              padding: reportTablePadding.add(
-                const EdgeInsets.symmetric(vertical: 10),
-              ),
-              child: Text(
-                'Sem lançamentos antes de ${Formatters.month(firstMonth)}.',
-                style: AppTypography.small().copyWith(
-                  color: context.colors.muted,
+                SizedBox(
+                  width: _amountWidth,
+                  child: ReportColumnTitle('Saídas', isNumeric: true),
                 ),
-              ),
+                SizedBox(
+                  width: _amountWidth,
+                  child: ReportColumnTitle('Resultado', isNumeric: true),
+                ),
+                SizedBox(
+                  width: _savingsWidth,
+                  child: ReportColumnTitle(
+                    'Poupança',
+                    isNumeric: true,
+                    tooltip: 'Parte das entradas que sobrou no mês',
+                  ),
+                ),
+              ],
             ),
-        ],
+            for (final month in report.months.reversed)
+              _MonthRow(month: month, onTap: () => onMonthTap(month.month)),
+            if (report.startsAfterPeriodStart)
+              Padding(
+                padding: reportTablePadding.add(
+                  const EdgeInsets.symmetric(vertical: 10),
+                ),
+                child: Text(
+                  'Sem lançamentos antes de ${Formatters.month(firstMonth)}.',
+                  style: AppTypography.small().copyWith(
+                    color: context.colors.muted,
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

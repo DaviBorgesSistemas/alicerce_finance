@@ -119,9 +119,11 @@ class _PaymentAccount extends StatelessWidget {
       spacing: 4,
       children: [
         Icon(LucideIcons.circleAlert, size: 13, color: warning),
-        Text(
-          'Sem conta para pagar a fatura',
-          style: TextStyle(color: warning, fontWeight: FontWeight.w600),
+        Flexible(
+          child: Text(
+            'Sem conta para pagar a fatura',
+            style: TextStyle(color: warning, fontWeight: FontWeight.w600),
+          ),
         ),
       ],
     );

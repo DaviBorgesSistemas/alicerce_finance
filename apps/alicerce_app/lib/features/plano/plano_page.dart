@@ -9,6 +9,7 @@ import 'widgets/goals_card.dart';
 import 'widgets/group_budgets_card.dart';
 import 'widgets/income_expense_card.dart';
 import 'widgets/plan_kpis.dart';
+import '../../app/theme/screen_size.dart';
 
 /// Plano de gastos: "estamos dentro da meta?". KPIs do plano de hoje, o
 /// gráfico renda × gastos, a reserva de emergência ideal, médias por
@@ -30,13 +31,13 @@ class PlanoPage extends ConsumerWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final isWide =
-            constraints.maxWidth - 2 * AppSizes.pagePadding >=
+            constraints.maxWidth - 2 * context.pagePadding >=
             AppSizes.twoColumnsMinWidth;
         return SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSizes.pagePadding,
+          padding: EdgeInsets.fromLTRB(
+            context.pagePadding,
             4,
-            AppSizes.pagePadding,
+            context.pagePadding,
             48,
           ),
           child: Align(

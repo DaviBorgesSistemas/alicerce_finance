@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../app/theme/app_colors.dart';
 import '../app/theme/app_typography.dart';
+import '../app/theme/screen_size.dart';
 import 'format/formatters.dart';
 
 /// Setas ‹ › com o mês no meio ("Dezembro de 2026"), usadas em
@@ -31,16 +32,22 @@ class MonthNavigator extends StatelessWidget {
           icon: const Icon(LucideIcons.chevronLeft),
           onPressed: onPrevious,
         ),
-        ConstrainedBox(
-          constraints: const BoxConstraints(minWidth: 180),
-          child: Semantics(
-            header: true,
-            liveRegion: true,
-            child: Text(
-              Formatters.monthTitle(month),
-              textAlign: TextAlign.center,
-              style: AppTypography.sectionTitle().copyWith(
-                color: context.colors.ink,
+        // A largura mínima evita que as setas pulem quando o nome do mês muda;
+        // no celular não há espaço para ela.
+        Flexible(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minWidth: context.screenSize.isMobile ? 0 : 180,
+            ),
+            child: Semantics(
+              header: true,
+              liveRegion: true,
+              child: Text(
+                Formatters.monthTitle(month),
+                textAlign: TextAlign.center,
+                style: AppTypography.sectionTitle().copyWith(
+                  color: context.colors.ink,
+                ),
               ),
             ),
           ),

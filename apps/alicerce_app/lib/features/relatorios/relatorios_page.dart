@@ -22,6 +22,7 @@ import 'widgets/person_income_card.dart';
 import 'widgets/report_kpis.dart';
 import 'widgets/report_toolbar.dart';
 import 'widgets/tag_spending_card.dart';
+import '../../app/theme/screen_size.dart';
 
 /// Relatórios: "como o dinheiro andou?". Duas abas: **Período** ("nos
 /// últimos meses": indicadores, fluxo de caixa em gráfico e em tabela, renda
@@ -49,10 +50,10 @@ class RelatoriosPage extends ConsumerWidget {
     final years = ref.watch(reportYearsProvider).value ?? [year];
     final yearIndex = years.indexOf(year);
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(
-        AppSizes.pagePadding,
+      padding: EdgeInsets.fromLTRB(
+        context.pagePadding,
         4,
-        AppSizes.pagePadding,
+        context.pagePadding,
         48,
       ),
       child: Align(

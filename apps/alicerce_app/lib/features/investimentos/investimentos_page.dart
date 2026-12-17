@@ -8,6 +8,7 @@ import 'widgets/investment_headline.dart';
 import 'widgets/portfolio_evolution_card.dart';
 import 'widgets/portfolio_section.dart';
 import 'widgets/unallocated_notice.dart';
+import '../../app/theme/screen_size.dart';
 
 /// Investimentos: "para onde vai o dinheiro guardado?". Total e meta
 /// mensal, os objetivos (reserva, projetos, independência), a evolução da
@@ -23,10 +24,10 @@ class InvestimentosPage extends ConsumerWidget {
       ),
     );
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(
-        AppSizes.pagePadding,
+      padding: EdgeInsets.fromLTRB(
+        context.pagePadding,
         4,
-        AppSizes.pagePadding,
+        context.pagePadding,
         48,
       ),
       child: Align(

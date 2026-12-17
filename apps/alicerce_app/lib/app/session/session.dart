@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:alicerce_core/alicerce_core.dart';
 import 'package:alicerce_data/alicerce_data.dart' hide createFamily;
 import 'package:alicerce_data/alicerce_data.dart' as data show createFamily;
@@ -47,8 +45,19 @@ final class OpenConnection {
   final SyncedWriter writer;
 }
 
-/// Onde fica o arquivo do banco. Os testes trocam por uma pasta temporária.
-final databaseFileProvider = Provider<File>((ref) => defaultDatabaseFile());
+/// Onde fica o banco da família. Os testes trocam por uma pasta temporária.
+final databaseLocationProvider = Provider<DatabaseLocation>(
+  (ref) => defaultDatabaseLocation(),
+);
+
+/// Se o banco já existia quando o app abriu: decide entre pedir a senha e
+/// cadastrar a família. Descobrir isso é assíncrono na web, então o `main`
+/// responde antes de montar o app.
+final databaseExistedAtStartupProvider = Provider<bool>(
+  (ref) => throw UnimplementedError(
+    'O main (ou o teste) precisa informar se o banco já existe.',
+  ),
+);
 
 final sessionProvider = NotifierProvider<SessionController, SessionState>(
   SessionController.new,
@@ -64,7 +73,7 @@ class SessionController extends Notifier<SessionState> {
   /// arquivo com a mesma senha do app (nunca é gravada em disco).
   String? _openPassword;
 
-  File get _file => ref.read(databaseFileProvider);
+  DatabaseLocation get _location => ref.read(databaseLocationProvider);
 
   /// A sessão com os dados reais, guardada enquanto os dados de exemplo
   /// estão na tela.
@@ -74,8 +83,9 @@ class SessionController extends Notifier<SessionState> {
   String? get openPassword => _openPassword;
 
   @override
-  SessionState build() =>
-      _file.existsSync() ? const Locked() : const NeedsPassword();
+  SessionState build() => ref.read(databaseExistedAtStartupProvider)
+      ? const Locked()
+      : const NeedsPassword();
 
   /// Quanto falta para poder tentar a senha de novo.
   Duration get remainingWait => _throttle.remainingWait;
@@ -147,7 +157,7 @@ class SessionController extends Notifier<SessionState> {
     if (current is! Unlocked) throw StateError('O app está bloqueado.');
     await changeDatabasePassword(
       current.connection.database,
-      file: _file,
+      location: _location,
       currentPassword: currentPassword,
       newPassword: newPassword,
     );
@@ -166,7 +176,7 @@ class SessionController extends Notifier<SessionState> {
     await _deleteExampleFile();
     final connection = await _open(
       password,
-      file: _exampleFile,
+      location: _exampleLocation,
       keepsPassword: false,
     );
     try {
@@ -230,22 +240,20 @@ class SessionController extends Notifier<SessionState> {
     if (hadExample) await _deleteExampleFile();
   }
 
-  File get _exampleFile =>
-      File('${_file.parent.path}${Platform.pathSeparator}alicerce-exemplo.db');
+  DatabaseLocation get _exampleLocation =>
+      _location.sibling('alicerce-exemplo.db');
 
-  Future<void> _deleteExampleFile() async {
-    if (await _exampleFile.exists()) await _exampleFile.delete();
-  }
+  Future<void> _deleteExampleFile() => _exampleLocation.delete();
 
-  /// Abre o banco em [file] (o da família, se omitido). [keepsPassword]
+  /// Abre o banco em [location] (o da família, se omitido). [keepsPassword]
   /// guarda a senha na memória; o banco de exemplo não mexe nela.
   Future<OpenConnection> _open(
     String password, {
-    File? file,
+    DatabaseLocation? location,
     bool keepsPassword = true,
   }) async {
     final database = AppDatabase(
-      await openEncryptedDatabase(file ?? _file, password),
+      await openEncryptedDatabase(location ?? _location, password),
     );
     final writer = await SyncedWriter.open(database);
     if (keepsPassword) _openPassword = password;

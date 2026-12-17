@@ -9,6 +9,7 @@ import 'widgets/holder_tabs.dart';
 import 'widgets/life_cover_card.dart';
 import 'widgets/need_blocks_card.dart';
 import 'widgets/policies_card.dart';
+import '../../app/theme/screen_size.dart';
 
 /// Proteção: "quem depende de nós está protegido?". Abas por titular, a
 /// cobertura de vida necessária contra a atual e as apólices.
@@ -19,10 +20,10 @@ class ProtecaoPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final view = ref.watch(protectionViewProvider);
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(
-        AppSizes.pagePadding,
+      padding: EdgeInsets.fromLTRB(
+        context.pagePadding,
         4,
-        AppSizes.pagePadding,
+        context.pagePadding,
         48,
       ),
       child: Align(

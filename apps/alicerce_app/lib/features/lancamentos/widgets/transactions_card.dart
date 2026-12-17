@@ -138,17 +138,18 @@ class TransactionsCard extends ConsumerWidget {
       ];
     }
     return [
-      SliverToBoxAdapter(
-        child: TransactionTableHeader(
-          layout: layout,
-          sort: view.sort,
-          onSort: controller.sortBy,
-          areAllSelected: loaded.areAllVisibleSelected,
-          onSelectAll: (isSelected) => isSelected
-              ? controller.selectAll(loaded.visible.map((t) => t.id))
-              : controller.clearSelection(),
+      if (!layout.isCards)
+        SliverToBoxAdapter(
+          child: TransactionTableHeader(
+            layout: layout,
+            sort: view.sort,
+            onSort: controller.sortBy,
+            areAllSelected: loaded.areAllVisibleSelected,
+            onSelectAll: (isSelected) => isSelected
+                ? controller.selectAll(loaded.visible.map((t) => t.id))
+                : controller.clearSelection(),
+          ),
         ),
-      ),
       SliverList.builder(
         itemCount: loaded.visible.length,
         itemBuilder: (context, index) => _Row(

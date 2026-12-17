@@ -180,8 +180,9 @@ class _EventMarkers extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final hidden = events.length - maxMarkers;
-    return Row(
+    return Wrap(
       spacing: 3,
+      runSpacing: 3,
       children: [
         for (final event in events.take(maxMarkers))
           Container(

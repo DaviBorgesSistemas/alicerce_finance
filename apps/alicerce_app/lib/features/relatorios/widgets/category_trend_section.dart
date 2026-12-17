@@ -94,6 +94,9 @@ class _SortMenu extends StatelessWidget {
       label: 'Ordenar categorias',
       child: Container(
         height: AppSizes.minimumTapTarget,
+        // Cabe o nome mais longo ("Maior alta no último mês fechado"); em
+        // telas estreitas encolhe e o texto é cortado.
+        constraints: const BoxConstraints(maxWidth: 320),
         padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(
           color: colors.surface,
@@ -103,6 +106,7 @@ class _SortMenu extends StatelessWidget {
         child: DropdownButtonHideUnderline(
           child: DropdownButton<TrendSort>(
             value: sort,
+            isExpanded: true,
             borderRadius: BorderRadius.circular(AppSizes.radiusSmall),
             style: AppTypography.body().copyWith(color: colors.ink),
             icon: const Icon(LucideIcons.chevronDown, size: 16),
@@ -110,7 +114,10 @@ class _SortMenu extends StatelessWidget {
               for (final option in TrendSort.values)
                 DropdownMenuItem(
                   value: option,
-                  child: Text(ReportTexts.trendSortLabel(option)),
+                  child: Text(
+                    ReportTexts.trendSortLabel(option),
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
             ],
             onChanged: (value) {

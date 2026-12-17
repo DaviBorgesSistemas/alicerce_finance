@@ -208,5 +208,12 @@ void main() {
 }
 
 ProviderContainer _containerFor(File databaseFile) => ProviderContainer(
-  overrides: [databaseFileProvider.overrideWithValue(databaseFile)],
+  overrides: [
+    databaseLocationProvider.overrideWithValue(
+      FileDatabaseLocation(databaseFile),
+    ),
+    databaseExistedAtStartupProvider.overrideWithValue(
+      databaseFile.existsSync(),
+    ),
+  ],
 );

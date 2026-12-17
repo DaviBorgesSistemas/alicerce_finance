@@ -13,6 +13,7 @@ import 'widgets/month_goal_summary_card.dart';
 import 'widgets/month_kpis.dart';
 import 'widgets/transaction_table_layout.dart';
 import 'widgets/transactions_card.dart';
+import '../../app/theme/screen_size.dart';
 
 /// Lançamentos: "para onde foi o dinheiro?". Indicadores do mês no topo,
 /// a tabela do mês com filtros, ordem e seleção em massa e, embaixo, os
@@ -31,16 +32,16 @@ class LancamentosPage extends ConsumerWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final contentWidth = min(
-          constraints.maxWidth - 2 * AppSizes.pagePadding,
+          constraints.maxWidth - 2 * context.pagePadding,
           AppSizes.contentMaxWidth,
         );
         return CustomScrollView(
           slivers: [
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSizes.pagePadding,
+              padding: EdgeInsets.fromLTRB(
+                context.pagePadding,
                 4,
-                AppSizes.pagePadding,
+                context.pagePadding,
                 48,
               ),
               sliver: SliverConstrainedCrossAxis(

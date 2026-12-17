@@ -7,30 +7,61 @@ import '../theme/app_sizes.dart';
 import '../theme/app_typography.dart';
 import 'brand_mark.dart';
 
-/// Menu lateral verde-floresta. Em janelas estreitas ([isCompact]) mostra
-/// só os ícones, com o nome no tooltip.
+/// Como o menu lateral aparece conforme o tamanho da janela.
+enum SidebarStyle {
+  /// Cartão fixo com ícones e nomes (desktop).
+  full,
+
+  /// Cartão fixo só com ícones, o nome no tooltip (tablet).
+  rail,
+
+  /// Conteúdo da gaveta que abre pelo botão "Mais" (celular); a gaveta
+  /// desenha o fundo.
+  drawer;
+
+  bool get showsLabels => this != rail;
+}
+
+/// Menu lateral verde-floresta. [onNavigated] roda depois de escolher uma
+/// tela (a gaveta usa para se fechar).
 class Sidebar extends StatelessWidget {
-  const Sidebar({super.key, required this.current, required this.isCompact});
+  const Sidebar({
+    super.key,
+    required this.current,
+    required this.style,
+    this.onNavigated,
+  });
 
   final Destination? current;
-  final bool isCompact;
+  final SidebarStyle style;
+  final VoidCallback? onNavigated;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final isCompact = !style.showsLabels;
+    final isDrawer = style == SidebarStyle.drawer;
     return Container(
-      width: isCompact ? AppSizes.sidebarCompactWidth : AppSizes.sidebarWidth,
-      margin: const EdgeInsets.fromLTRB(
-        AppSizes.gap,
-        AppSizes.gap,
-        0,
-        AppSizes.gap,
-      ),
+      width: switch (style) {
+        SidebarStyle.full => AppSizes.sidebarWidth,
+        SidebarStyle.rail => AppSizes.sidebarCompactWidth,
+        SidebarStyle.drawer => null,
+      },
+      margin: isDrawer
+          ? null
+          : const EdgeInsets.fromLTRB(
+              AppSizes.gap,
+              AppSizes.gap,
+              0,
+              AppSizes.gap,
+            ),
       padding: const EdgeInsets.only(top: 24, bottom: 18),
-      decoration: BoxDecoration(
-        color: colors.forest,
-        borderRadius: BorderRadius.circular(24),
-      ),
+      decoration: isDrawer
+          ? null
+          : BoxDecoration(
+              color: colors.forest,
+              borderRadius: BorderRadius.circular(24),
+            ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -47,6 +78,7 @@ class Sidebar extends StatelessWidget {
                 section: MenuSection.main,
                 current: current,
                 isCompact: isCompact,
+                onNavigated: onNavigated,
               ),
             ),
           ),
@@ -62,6 +94,7 @@ class Sidebar extends StatelessWidget {
               section: MenuSection.general,
               current: current,
               isCompact: isCompact,
+              onNavigated: onNavigated,
             ),
           ),
         ],
@@ -75,11 +108,13 @@ class _MenuSectionList extends StatelessWidget {
     required this.section,
     required this.current,
     required this.isCompact,
+    required this.onNavigated,
   });
 
   final MenuSection section;
   final Destination? current;
   final bool isCompact;
+  final VoidCallback? onNavigated;
 
   @override
   Widget build(BuildContext context) {
@@ -103,6 +138,7 @@ class _MenuSectionList extends StatelessWidget {
               destination: destination,
               isActive: destination == current,
               isCompact: isCompact,
+              onNavigated: onNavigated,
             ),
       ],
     );
@@ -114,11 +150,13 @@ class _MenuItem extends StatelessWidget {
     required this.destination,
     required this.isActive,
     required this.isCompact,
+    required this.onNavigated,
   });
 
   final Destination destination;
   final bool isActive;
   final bool isCompact;
+  final VoidCallback? onNavigated;
 
   @override
   Widget build(BuildContext context) {
@@ -137,7 +175,10 @@ class _MenuItem extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppSizes.radiusSmall),
           hoverColor: Colors.white.withValues(alpha: 0.06),
           focusColor: Colors.white.withValues(alpha: 0.12),
-          onTap: () => context.go(destination.path),
+          onTap: () {
+            context.go(destination.path);
+            onNavigated?.call();
+          },
           child: Semantics(
             selected: isActive,
             button: true,

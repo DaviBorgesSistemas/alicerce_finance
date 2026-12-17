@@ -44,7 +44,7 @@ Future<bool> confirmRestoreDialog(
           if (prototypeNotes != null && !prototypeNotes.isEmpty)
             Text(_prototypeNotesText(prototypeNotes)),
           const Text(
-            'Isso substitui todos os dados que estão neste computador agora '
+            'Isso substitui todos os dados que estão neste aparelho agora '
             'e não dá para desfazer. Se não tiver certeza, cancele e exporte '
             'um backup dos dados atuais primeiro.',
           ),

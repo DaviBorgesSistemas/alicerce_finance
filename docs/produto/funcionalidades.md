@@ -30,7 +30,7 @@ Os IDs (`LAN-01`, `PLA-03`…) servem para citar o item no roadmap e nas tarefas
 | GER-05 | Segundo ícone no cabeçalho | Ícone ao lado do sino no app de referência (parece novidades ou tutoriais) | R | Não faremos (decidido em 16/12/2026: nunca se soube o que o ícone faz no app de referência) |
 | GER-06 | Dicas de primeiro uso | Balões explicativos, ex.: "Acompanhe a distribuição dos lançamentos por categorias aqui" | R | Feito no Alicerce (Fase 4, [ADR 0016](../adr/0016-dados-de-exemplo-e-dicas-de-primeiro-uso.md)) |
 | GER-07 | Componentes base | Modal (fecha com Esc ou clique fora), diálogo de confirmação, toast de sucesso/erro, estado vazio com ação, máscara de moeda (R$ 1.234,56) | P | Protótipo |
-| GER-08 | Layout responsivo | Menu lateral recolhível (botão hambúrguer) em telas pequenas | P | Protótipo |
+| GER-08 | Layout responsivo | Três faixas de largura: desktop (1280 ou mais) com menu lateral completo; tablet (768 a 1279) com o menu em trilho de ícones; celular (abaixo de 768) com barra inferior (Início, Lançamentos, novo lançamento, Plano, Mais), gaveta com todas as telas, lançamentos em cartões e formulários que sobem de baixo | P | Feito no Alicerce (Fase 5) |
 | GER-09 | Título da janela por tela | "{Tela} · Alicerce" | P | Protótipo |
 
 ## 2. Perfil e família (FAM)

@@ -5,6 +5,7 @@ import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_sizes.dart';
 import '../../app/theme/app_typography.dart';
 import '../../ui/app_card.dart';
+import '../../app/theme/screen_size.dart';
 
 /// Lugar das telas que ainda não foram construídas: diz o que a tela vai
 /// mostrar e em que fase do roadmap ela chega.
@@ -19,10 +20,10 @@ class ComingSoonPage extends StatelessWidget {
     return Align(
       alignment: Alignment.topLeft,
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(
-          AppSizes.pagePadding,
+        padding: EdgeInsets.fromLTRB(
+          context.pagePadding,
           4,
-          AppSizes.pagePadding,
+          context.pagePadding,
           48,
         ),
         child: ConstrainedBox(

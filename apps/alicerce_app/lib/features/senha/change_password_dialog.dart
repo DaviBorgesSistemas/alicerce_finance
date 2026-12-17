@@ -109,9 +109,10 @@ class _ChangePasswordFormState extends ConsumerState<_ChangePasswordForm> {
                 'a senha antiga deixa de abrir o Alicerce.',
           ),
           const SizedBox(height: 22),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
+          Wrap(
+            alignment: WrapAlignment.end,
             spacing: 10,
+            runSpacing: 10,
             children: [
               OutlinedButton(
                 onPressed: _isSaving ? null : () => Navigator.of(context).pop(),

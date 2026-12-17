@@ -21,7 +21,8 @@ rps start        # roda o app
 rps test         # todos os testes (um pacote só: test-core, test-data, test-app)
 rps check        # verificação completa antes de entregar
 rps bump minor   # aumenta a versão do app (patch, minor ou major)
-rps installer    # gera o executável e o instalador
+rps installer    # gera o executável e o instalador do Windows
+rps android      # gera o APK assinado (antes, uma vez: rps android-key)
 rps reset-data   # volta o app à tela de cadastro, guardando uma cópia do banco
 ```
 Os comandos chamam `fvm flutter` e `fvm dart`, que usam a versão do `.fvmrc`, não a do PATH. O que tem lógica própria fica em [`scripts/`](../../scripts/), em Python. A CI não usa o rps: chama os comandos direto.
@@ -52,6 +53,13 @@ Workflow em [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml), num ru
 | Onde hospedar o código | GitHub (`alicerce_finance`) | Aceito |
 | A cada push | `dart format --set-exit-if-changed`, `flutter analyze`, `flutter test` (GitHub Actions) | Aceito |
 | A cada versão (tag) | `flutter build windows --release` num runner Windows; executável como artefato (o instalador entra quando for escolhido) | Aceito |
+
+## 6.4.1 Celular (Android e iOS)
+- **Distribuição:** interna, sem lojas ([ADR 0018](../adr/0018-distribuicao-interna-sem-lojas.md)). `rps android-key` cria a chave de assinatura (uma vez; guarde uma cópia) e `rps android` gera `installer/dist/Alicerce-<versão>.apk`, assinado. Passo a passo: [Como gerar o APK do Android e o site](../referencia/distribuir-android-e-web.md).
+- **Android:** `fvm flutter build apk --debug` no Windows (precisa do Android SDK; o Gradle baixa o resto). O banco é cifrado pelo SQLCipher que o pacote `sqlite3` compila para o aparelho (`libsqlcipher.so`) e fica na pasta privada do app.
+- **iOS:** só compila num Mac com Xcode (`flutter build ios`); não dá para gerar no Windows.
+- Identificador nas duas: `br.com.dcbsys.alicerce`.
+- **Web:** `rps start-web` abre no Chrome; `rps build-web` gera `apps/alicerce_app/build/web`. O banco é cifrado pelo SQLite3 Multiple Ciphers em WebAssembly ([ADR 0017](../adr/0017-banco-no-navegador-com-sqlite3-multiple-ciphers.md)); o `sqlite3mc.wasm` em `web/` precisa ser o da versão do pacote `sqlite3` (`pubspec.lock`). `rps test-web` roda os testes do banco no Chrome. A publicação do site fica para a Fase 7.
 
 ## 6.5 Requisitos do computador da família
 - Windows 10 (64 bits) ou 11

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/theme/app_sizes.dart';
 import 'widgets/accounts_section.dart';
 import 'widgets/credit_cards_section.dart';
+import '../../app/theme/screen_size.dart';
 
 /// Contas e cartões: saldos informados das contas e, dos cartões, limite,
 /// fechamento, vencimento e a conta que paga a fatura.
@@ -17,13 +18,13 @@ class ContasPage extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final isWide =
-            constraints.maxWidth - 2 * AppSizes.pagePadding >=
+            constraints.maxWidth - 2 * context.pagePadding >=
             AppSizes.twoColumnsMinWidth;
         return SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSizes.pagePadding,
+          padding: EdgeInsets.fromLTRB(
+            context.pagePadding,
             4,
-            AppSizes.pagePadding,
+            context.pagePadding,
             48,
           ),
           child: Align(

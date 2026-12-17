@@ -9,6 +9,7 @@ import '../../../ui/hex_color.dart';
 import '../category_catalog.dart';
 import '../category_catalog_messages.dart';
 import 'category_row.dart';
+import '../../../ui/title_with_actions.dart';
 
 enum _GroupAction { moveUp, moveDown, delete }
 
@@ -120,37 +121,45 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final color = colorFromHex(group.colorHex);
-    return Row(
-      spacing: 10,
-      children: [
-        Container(
-          width: 32,
-          height: 32,
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.16),
-            borderRadius: BorderRadius.circular(9),
+    return TitleWithActions(
+      spacing: 4,
+      title: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 10,
+        children: [
+          Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.16),
+              borderRadius: BorderRadius.circular(9),
+            ),
+            child: Icon(LucideIcons.tags, size: 17, color: color),
           ),
-          child: Icon(LucideIcons.tags, size: 17, color: color),
-        ),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Semantics(
-                header: true,
-                child: Text(
-                  group.name,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.cardTitle().copyWith(color: colors.ink),
+          Flexible(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Semantics(
+                  header: true,
+                  child: Text(
+                    group.name,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.cardTitle().copyWith(
+                      color: colors.ink,
+                    ),
+                  ),
                 ),
-              ),
-              Text(
-                groupKindLabel(group.kind),
-                style: AppTypography.small().copyWith(color: colors.muted),
-              ),
-            ],
+                Text(
+                  groupKindLabel(group.kind),
+                  style: AppTypography.small().copyWith(color: colors.muted),
+                ),
+              ],
+            ),
           ),
-        ),
+        ],
+      ),
+      actions: [
         IconButton(
           tooltip: 'Editar ${group.name}',
           icon: const Icon(LucideIcons.pencil, size: 18),

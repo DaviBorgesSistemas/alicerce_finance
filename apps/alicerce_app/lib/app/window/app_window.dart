@@ -3,17 +3,20 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
+
 import 'package:window_manager/window_manager.dart';
 
 import '../theme/app_sizes.dart';
 
-/// Janela do Windows: título, tamanho mínimo (1024 × 680) e posição e
+/// Janela do Windows (no celular não faz nada): título, tamanho mínimo (1024 × 680) e posição e
 /// tamanho lembrados entre uma abertura e outra.
 ///
 /// A posição fica em `%APPDATA%\Alicerce\janela.json`, fora do banco, porque
 /// a janela abre antes da senha.
 abstract final class AppWindow {
   static Future<void> setUp() async {
+    if (kIsWeb || !Platform.isWindows) return;
     await windowManager.ensureInitialized();
     final saved = _readSavedBounds();
     final options = WindowOptions(

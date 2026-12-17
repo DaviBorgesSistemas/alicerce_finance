@@ -35,8 +35,8 @@ class AgendaCalendarCard extends ConsumerWidget {
             runSpacing: 10,
             spacing: 8,
             children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
+              Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
                 spacing: 8,
                 children: [
                   MonthNavigator(
@@ -131,9 +131,11 @@ class _LegendItem extends StatelessWidget {
             borderRadius: BorderRadius.circular(2),
           ),
         ),
-        Text(
-          label,
-          style: AppTypography.small().copyWith(color: context.colors.muted),
+        Flexible(
+          child: Text(
+            label,
+            style: AppTypography.small().copyWith(color: context.colors.muted),
+          ),
         ),
       ],
     );

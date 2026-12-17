@@ -128,7 +128,10 @@ void main() {
 
   group('pelo drift', () {
     test('abre, grava e lê com a senha certa', () async {
-      final executor = await openEncryptedDatabase(dbFile, 'senha da família');
+      final executor = await openEncryptedDatabase(
+        FileDatabaseLocation(dbFile),
+        'senha da família',
+      );
       final database = _RawDatabase(executor);
       addTearDown(database.close);
 
@@ -145,13 +148,16 @@ void main() {
       createDatabaseWithOneRow('senha da família');
 
       expect(
-        openEncryptedDatabase(dbFile, 'outra senha'),
+        openEncryptedDatabase(FileDatabaseLocation(dbFile), 'outra senha'),
         throwsA(isA<WrongPassword>()),
       );
     });
 
     test('troca a senha pelo drift, conferindo a atual', () async {
-      final executor = await openEncryptedDatabase(dbFile, 'senha antiga');
+      final executor = await openEncryptedDatabase(
+        FileDatabaseLocation(dbFile),
+        'senha antiga',
+      );
       final database = _RawDatabase(executor);
       await database.customStatement(
         'CREATE TABLE notes (text TEXT NOT NULL) STRICT;',
@@ -161,7 +167,7 @@ void main() {
       await expectLater(
         changeDatabasePassword(
           database,
-          file: dbFile,
+          location: FileDatabaseLocation(dbFile),
           currentPassword: 'errada',
           newPassword: 'senha nova',
         ),
@@ -169,7 +175,7 @@ void main() {
       );
       await changeDatabasePassword(
         database,
-        file: dbFile,
+        location: FileDatabaseLocation(dbFile),
         currentPassword: 'senha antiga',
         newPassword: 'senha nova',
       );
@@ -185,7 +191,10 @@ void main() {
     test('cria a pasta do banco se ela não existir', () async {
       final nested = File('${tempDir.path}/Alicerce/alicerce.db');
       final database = _RawDatabase(
-        await openEncryptedDatabase(nested, 'senha da família'),
+        await openEncryptedDatabase(
+          FileDatabaseLocation(nested),
+          'senha da família',
+        ),
       );
       await database.customSelect('SELECT 1').get();
       await database.close();
@@ -194,7 +203,10 @@ void main() {
     });
 
     test('as chaves estrangeiras ficam ligadas', () async {
-      final executor = await openEncryptedDatabase(dbFile, 'senha da família');
+      final executor = await openEncryptedDatabase(
+        FileDatabaseLocation(dbFile),
+        'senha da família',
+      );
       final database = _RawDatabase(executor);
       addTearDown(database.close);
 

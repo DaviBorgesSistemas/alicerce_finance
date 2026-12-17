@@ -9,6 +9,7 @@ import 'widgets/month_goals_card.dart';
 import 'widgets/quick_cards.dart';
 import 'widgets/recent_transactions_card.dart';
 import 'widgets/upcoming_card.dart';
+import '../../app/theme/screen_size.dart';
 
 /// Início: "como estamos?". A nota de saúde financeira com os pilares e os
 /// alertas, os cartões rápidos do mês e três listas curtas: próximos
@@ -25,12 +26,12 @@ class InicioPage extends ConsumerWidget {
     ref.watch(netWorthSnapshotKeeperProvider);
     return LayoutBuilder(
       builder: (context, constraints) {
-        final contentWidth = constraints.maxWidth - 2 * AppSizes.pagePadding;
+        final contentWidth = constraints.maxWidth - 2 * context.pagePadding;
         return SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSizes.pagePadding,
+          padding: EdgeInsets.fromLTRB(
+            context.pagePadding,
             4,
-            AppSizes.pagePadding,
+            context.pagePadding,
             48,
           ),
           child: Align(

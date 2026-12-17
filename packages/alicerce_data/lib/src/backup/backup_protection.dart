@@ -63,17 +63,18 @@ final class BackupProtection {
   /// Cifra [backupJson] com [password]. O resultado é o texto do arquivo.
   ///
   /// A derivação da chave é pesada de propósito, então roda em outro
-  /// isolate para não travar a janela.
+  /// isolate para não travar a janela (na web não há isolate e ela roda na
+  /// própria tela, por alguns segundos).
   Future<String> protect(String backupJson, {required String password}) {
     final cost = this.cost;
-    return Isolate.run(() => _protect(backupJson, password, cost));
+    return _runOffTheMainThread(() => _protect(backupJson, password, cost));
   }
 
   /// Abre um backup protegido. Lança [WrongBackupPassword] se a senha não
   /// confere ou o arquivo foi alterado, e [UnreadableBackup] se o texto não
   /// for um backup protegido do Alicerce.
   Future<String> unprotect(String protectedText, {required String password}) {
-    return Isolate.run(() => _unprotect(protectedText, password));
+    return _runOffTheMainThread(() => _unprotect(protectedText, password));
   }
 
   static Future<String> _protect(
@@ -198,3 +199,10 @@ final class _Header {
     'nonce': base64Encode(nonce),
   };
 }
+
+/// Verdadeiro quando o app foi compilado para o navegador.
+const _isBrowser = bool.fromEnvironment('dart.library.js_interop');
+
+/// Isolates não existem no navegador: lá, [work] roda na thread da tela.
+Future<T> _runOffTheMainThread<T>(Future<T> Function() work) =>
+    _isBrowser ? work() : Isolate.run(work);
